@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^python3 -m http\\.server 4173 --bind 0\\.0\\.0\\.0$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}

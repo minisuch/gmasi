@@ -1,0 +1,132 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - link "Folio home" [ref=e4] [cursor=pointer]:
+        - /url: "#top"
+        - text: Folio
+      - navigation "Main navigation" [ref=e5]:
+        - link "Controls" [ref=e6] [cursor=pointer]:
+          - /url: "#controls"
+        - link "Reading" [ref=e7] [cursor=pointer]:
+          - /url: "#report"
+        - link "Story" [ref=e8] [cursor=pointer]:
+          - /url: "#concept"
+      - status [ref=e9]:
+        - generic [ref=e11]: Sensor offline
+    - main [ref=e12]:
+      - region "Folio introduction" [ref=e13]:
+        - generic [ref=e14]:
+          - heading "Light that opens like a book." [level=1] [ref=e15]
+          - paragraph [ref=e16]: Fold the cover by hand to move between focused and ambient light. Keep the angle with a cord, then see the reading time it gathers.
+        - time [ref=e17]: Sun, Nov 22
+      - region "Lighting controls and reading summary" [ref=e18]:
+        - article [ref=e19]:
+          - generic [ref=e20]:
+            - heading "Light direction" [level=2] [ref=e21]
+            - generic [ref=e22]:
+              - generic [ref=e23]: LED power
+              - switch "Turn LED on" [ref=e24] [cursor=pointer]
+          - generic [ref=e25]:
+            - group "Light direction" [ref=e26]:
+              - button "Direct light" [ref=e27] [cursor=pointer]
+              - button "Indirect light" [pressed] [ref=e28] [cursor=pointer]
+            - figure "Indirect light" [ref=e29]
+          - generic [ref=e32]:
+            - generic [ref=e33]:
+              - generic [ref=e34]: Cover angle
+              - status [ref=e35]: 38 degrees
+            - generic [ref=e36]:
+              - generic [ref=e37]: Closed
+              - slider "Cover angle" [ref=e38] [cursor=pointer]: "38"
+              - generic [ref=e39]: Open
+            - generic [ref=e40]:
+              - generic [ref=e41]: Brightness
+              - status [ref=e42]: 63%
+        - complementary "Today's reading summary" [ref=e43]:
+          - heading "Reading today" [level=2] [ref=e44]
+          - generic [ref=e45]:
+            - heading "44 min" [level=3] [ref=e47]
+            - generic [ref=e48]:
+              - strong [ref=e49]: 0.18 books
+              - text: Time equivalent
+          - paragraph [ref=e50]: One book equals 240 minutes of lamp use.
+          - generic [ref=e51]:
+            - heading "Reading week" [level=3] [ref=e52]
+            - generic [ref=e53]: Example data
+            - generic [ref=e54]: This week, 4h 11m
+          - img "Reading lamp use by day" [ref=e55]:
+            - generic "Mon, 74 minutes" [ref=e56]: Mon
+            - generic "Tue, 0 minutes" [ref=e60]: Tue
+            - generic "Wed, 0 minutes" [ref=e64]: Wed
+            - generic "Thu, 91 minutes" [ref=e68]: Thu
+            - generic "Fri, 0 minutes" [ref=e72]: Fri
+            - generic "Sat, 42 minutes" [ref=e76]: Sat
+            - generic "Sun, 44 minutes" [ref=e80]: Sun
+          - link "View the reading report" [ref=e84] [cursor=pointer]:
+            - /url: "#report"
+            - generic [aria-hidden] [ref=e86]: ↗
+      - generic [ref=e87]:
+        - region "Reading report" [ref=e88]:
+          - generic [ref=e89]:
+            - heading "Your reading week" [level=2] [ref=e90]
+            - paragraph [ref=e91]: Light-on time, gathered into a small record of the week.
+          - generic [ref=e92]:
+            - generic [ref=e93]:
+              - strong [ref=e94]: 4h 11m
+              - generic [ref=e95]: Time under the light
+            - generic [ref=e96]:
+              - strong [ref=e97]: 1.05 books
+              - generic [ref=e98]: Book equivalent
+            - generic [ref=e99]:
+              - strong [ref=e100]: 4 days
+              - generic [ref=e101]: Days with light on
+          - img "Lamp use over the last seven days" [ref=e102]:
+            - generic [ref=e103]: Mon
+            - generic [ref=e106]: Tue
+            - generic [ref=e109]: Wed
+            - generic [ref=e112]: Thu
+            - generic [ref=e115]: Fri
+            - generic [ref=e118]: Sat
+            - generic [ref=e121]: Sun
+          - generic [ref=e124]:
+            - generic [ref=e125]: Light-on time
+            - generic [ref=e126]: Today
+        - region "Folio concept" [ref=e127]:
+          - heading "Fold light, page by page." [level=2] [ref=e128]
+          - paragraph [ref=e129]:
+            - strong [ref=e130]: Folio
+            - text: "means a leaf of a book. The name comes from opening and closing a page: a hand-folded cover shifts the lamp between direct and indirect light. A cord can hold the cover open at the angle you choose."
+          - generic [ref=e131]:
+            - generic [ref=e132]:
+              - strong [ref=e133]: Open
+              - generic [ref=e134]: Unfold the cover for focused light.
+            - generic [ref=e135]:
+              - strong [ref=e136]: Fold
+              - generic [ref=e137]: Change the angle to soften the beam.
+      - generic "Sensor and mobile access" [ref=e138]:
+        - region "Sensor" [ref=e139]:
+          - heading "Sensor" [level=2] [ref=e140]
+          - generic [ref=e141]:
+            - generic [ref=e142]:
+              - paragraph [ref=e143]: Connect a USB serial sensor to read cover angle and light state.
+              - paragraph [ref=e144]: Waiting for a reading.
+            - generic [ref=e145]:
+              - button "Try demo readings" [ref=e146] [cursor=pointer]
+              - button "Connect sensor" [ref=e147] [cursor=pointer]
+        - region "Mobile access" [ref=e148]:
+          - heading "Open on your phone" [level=2] [ref=e149]
+          - generic [ref=e150]:
+            - generic [ref=e151]: QRnot set
+            - generic [ref=e153]:
+              - paragraph [ref=e154]: Enter a network address your phone can reach, then scan the code.
+              - generic [ref=e155]:
+                - generic [ref=e156]: Mobile page address
+                - textbox "Mobile page address" [ref=e157]:
+                  - /placeholder: http://192.168.0.12:4173
+                - button "Make QR" [ref=e158] [cursor=pointer]
+                - button "Copy link" [ref=e159] [cursor=pointer]
+              - paragraph [ref=e160]: A localhost address only opens on this computer.
+    - contentinfo [ref=e161]:
+      - generic [ref=e162]: Folio
+      - generic [ref=e163]: Book equivalents estimate lamp use, not completed books.
+  - status

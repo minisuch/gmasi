@@ -1,0 +1,159 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - banner [ref=f1e3]:
+      - link "Folio 홈" [ref=f1e4] [cursor=pointer]:
+        - /url: "#top"
+        - generic [ref=f1e6]: FOLIO
+      - navigation "주요 메뉴" [ref=f1e7]:
+        - link "컨트롤" [ref=f1e8] [cursor=pointer]:
+          - /url: "#controls"
+        - link "리포트" [ref=f1e9] [cursor=pointer]:
+          - /url: "#report"
+        - link "컨셉" [ref=f1e10] [cursor=pointer]:
+          - /url: "#concept"
+      - status [ref=f1e11]:
+        - generic [ref=f1e13]: SENSOR OFFLINE
+    - main [ref=f1e14]:
+      - region "빛을 접고, 독서를 펼치다." [ref=f1e15]:
+        - generic [ref=f1e16]:
+          - paragraph [ref=f1e17]: LIGHTING JOURNAL / 01
+          - heading "빛을 접고, 독서를 펼치다." [level=1] [ref=f1e18]
+          - paragraph [ref=f1e19]: 책장을 여닫듯 덮개를 움직여 빛의 방향을 바꾸고, 오늘의 독서 시간을 기록합니다.
+        - generic [ref=f1e20]:
+          - text: TODAY
+          - strong [ref=f1e21]: 2026. 11. 21
+      - region "Folio 조명 컨트롤" [ref=f1e22]:
+        - article [ref=f1e23]:
+          - generic [ref=f1e24]:
+            - generic [ref=f1e25]:
+              - paragraph [ref=f1e26]: FOLIO / DESK LIGHT
+              - heading "조명 컨트롤" [level=2] [ref=f1e27]
+            - generic [ref=f1e28]: LIGHT OFF
+          - generic "덮개 각도를 조절하는 Folio 조명 도식" [ref=f1e29]:
+            - generic [ref=f1e30]: HINGED COVER / LIVE VIEW
+            - generic [ref=f1e31]: INDIRECT / 42° / 68%
+            - generic [ref=f1e40]:
+              - generic [ref=f1e41]: FOLD TO SHAPE THE LIGHT
+              - generic [aria-hidden] [ref=f1e42]: /
+              - generic [ref=f1e43]: 0°—70°
+          - generic [ref=f1e44]:
+            - generic [ref=f1e45]:
+              - generic [ref=f1e46]: LIGHT DIRECTION
+              - group "빛 방향 선택" [ref=f1e47]:
+                - button "직접등" [ref=f1e48] [cursor=pointer]
+                - button "간접등" [pressed] [ref=f1e52] [cursor=pointer]
+            - generic [ref=f1e56]:
+              - generic [ref=f1e57]: POWER
+              - switch "조명 켜기" [ref=f1e58] [cursor=pointer]
+          - generic [ref=f1e59]:
+            - generic [ref=f1e60]:
+              - generic [ref=f1e61]: COVER / 덮개 열림
+              - status [ref=f1e62]: 42°
+            - generic [ref=f1e63]:
+              - generic [ref=f1e64]: 닫힘
+              - slider "덮개 열림 각도" [ref=f1e65] [cursor=pointer]: "42"
+              - generic [ref=f1e66]: 열림
+            - button "끈으로 열린 상태 고정" [ref=f1e67] [cursor=pointer]
+        - complementary "오늘의 독서" [ref=f1e71]:
+          - generic [ref=f1e72]:
+            - generic [ref=f1e73]:
+              - paragraph [ref=f1e74]: READING SESSION / TODAY
+              - heading "오늘의 독서" [level=2] [ref=f1e75]
+            - generic [ref=f1e76]: READY
+          - generic [ref=f1e77]:
+            - generic [ref=f1e78]:
+              - paragraph [ref=f1e79]: LIGHT-ON TIME
+              - paragraph [ref=f1e80]: 42분
+            - generic [ref=f1e81]:
+              - text: BOOK EQUIVALENT
+              - strong [ref=f1e82]: 0.17권
+              - text: 독서 시간 환산
+          - paragraph [ref=f1e83]: 책 1권 = 독서등 사용 240분 기준
+          - generic [ref=f1e84]:
+            - generic [ref=f1e85]:
+              - strong [ref=f1e86]: WEEKLY READING
+              - generic [ref=f1e87]: 이번 주 5시간 24분
+            - generic "요일별 독서등 사용 시간 그래프" [ref=f1e88]:
+              - generic "월요일 36분" [ref=f1e89]: 월
+              - generic "화요일 44분" [ref=f1e93]: 화
+              - generic "수요일 0분" [ref=f1e97]: 수
+              - generic "목요일 58분" [ref=f1e101]: 목
+              - generic "금요일 72분" [ref=f1e105]: 금
+              - generic "토요일 42분" [ref=f1e109]: 토
+              - generic "일요일 72분" [ref=f1e113]: 일
+          - link "주간 리포트 자세히 보기" [ref=f1e117] [cursor=pointer]:
+            - /url: "#report"
+            - generic [aria-hidden] [ref=f1e119]: ↗
+      - generic [ref=f1e120]:
+        - article [ref=f1e121]:
+          - generic [ref=f1e122]:
+            - generic [ref=f1e123]:
+              - paragraph [ref=f1e124]: YOUR READING / 7 DAYS
+              - heading "빛을 켠 시간이 쌓이는 기록" [level=2] [ref=f1e125]
+            - paragraph [ref=f1e126]: 조명 사용 시간을 모아 독서 루틴을 돌아봅니다.
+          - generic [ref=f1e127]:
+            - generic [ref=f1e128]:
+              - strong [ref=f1e129]: 5h 24m
+              - generic [ref=f1e130]: 이번 주 사용 시간
+            - generic [ref=f1e131]:
+              - strong [ref=f1e132]: 1.35권
+              - generic [ref=f1e133]: 책 환산량
+            - generic [ref=f1e134]:
+              - strong [ref=f1e135]: 4일
+              - generic [ref=f1e136]: 불을 켠 날
+          - img "최근 7일간 조명 사용 시간 막대 그래프" [ref=f1e137]:
+            - generic [ref=f1e138]: 월
+            - generic [ref=f1e141]: 화
+            - generic [ref=f1e144]: 수
+            - generic [ref=f1e147]: 목
+            - generic [ref=f1e150]: 금
+            - generic [ref=f1e153]: 토
+            - generic [ref=f1e156]: 일
+          - generic [ref=f1e159]:
+            - generic [ref=f1e160]: LIGHT-ON MINUTES
+            - generic [ref=f1e161]: TODAY
+        - article [ref=f1e162]:
+          - generic [ref=f1e164]:
+            - paragraph [ref=f1e165]: WHY FOLIO
+            - heading "책장을 넘기는 빛" [level=2] [ref=f1e166]
+          - paragraph [ref=f1e167]:
+            - emphasis [ref=f1e168]: Folio
+            - text: 는 책의 낱장, 한 장을 뜻합니다. 책을 펼치고 덮는 경험에서 직·간접 조명의 아이디어를 얻었습니다. 손으로 덮개를 여닫아 밝기와 방향을 조절하고, 끈으로 원하는 각도를 고정합니다.
+          - generic "Folio 조명 사용 방식" [ref=f1e169]:
+            - generic [ref=f1e170]:
+              - generic [ref=f1e171]: 01 / OPEN
+              - generic [ref=f1e172]: 덮개를 열어빛을 펼치기
+            - generic [ref=f1e173]:
+              - generic [ref=f1e174]: 02 / FOLD
+              - generic [ref=f1e175]: 각도를 바꿔빛을 접기
+            - generic [ref=f1e176]:
+              - generic [ref=f1e177]: 03 / HOLD
+              - generic [ref=f1e178]: 끈으로 각도고정하기
+      - region "센서 연결 및 모바일 공유" [ref=f1e179]:
+        - generic [ref=f1e184]:
+          - strong [ref=f1e185]: LIVE SENSOR / SERIAL
+          - generic [ref=f1e186]: USB 센서를 연결하면 덮개 각도와 조명 상태를 실시간으로 읽습니다.
+        - generic [ref=f1e187]:
+          - button "데모 신호 보기" [ref=f1e188] [cursor=pointer]
+          - button "센서 연결" [ref=f1e189] [cursor=pointer]
+      - region "스마트폰에서 이어보기" [ref=f1e192]:
+        - generic [ref=f1e193]:
+          - generic [ref=f1e194]:
+            - paragraph [ref=f1e195]: FOLIO / ON YOUR PHONE
+            - heading "스마트폰에서 이어보기" [level=2] [ref=f1e196]
+          - paragraph [ref=f1e197]: 같은 네트워크에서 이 페이지를 열 수 있는 주소를 QR로 공유합니다.
+        - generic [ref=f1e198]:
+          - generic [ref=f1e199]: QR미생성
+          - generic [ref=f1e201]:
+            - paragraph [ref=f1e202]: 스마트폰 카메라로 QR을 스캔해 조명 컨트롤을 엽니다.
+            - generic [ref=f1e203]: localhost 주소는 휴대폰에서 열 수 없습니다. 같은 Wi-Fi에서 접속 가능한 네트워크 주소를 입력하세요.
+            - generic [ref=f1e204]:
+              - generic [ref=f1e205]: 모바일 공유 주소
+              - textbox "모바일 공유 주소" [ref=f1e206]:
+                - /placeholder: "예: http://192.168.0.12:4173"
+              - button "QR 만들기" [ref=f1e207] [cursor=pointer]
+              - button "주소 복사" [ref=f1e208] [cursor=pointer]
+    - contentinfo [ref=f1e209]:
+      - generic [ref=f1e210]: FOLIO / LIGHTING JOURNAL
+      - generic [ref=f1e211]: 조명 사용 시간으로 계산한 기록이며 실제 완독 권수가 아닙니다.
+  - status
