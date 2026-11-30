@@ -215,7 +215,7 @@
     .session-row { display: flex; gap: var(--space-2); }
     .session-row .field { flex: 1; min-width: 0; }
     /* Light screen: Lamp | Reading toggle (Figma: Mobile — Light toggle) */
-    .light-stack { display: grid; gap: var(--space-4); max-width: 560px; }
+    .light-stack { display: grid; gap: var(--space-4); }
     .mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-shell); background: var(--surface-base); box-shadow: var(--effect-inset); }
     .mode-tab { min-height: var(--size-hit); border: 0; border-radius: var(--radius-segment); background: transparent; color: var(--text-secondary); font-weight: 600; transition: background var(--motion-panel) ease-out, color var(--motion-panel) ease-out; }
     .mode-tab[aria-selected="true"] { background: var(--surface-raised); box-shadow: var(--effect-raised); color: var(--text-primary); }
@@ -405,7 +405,8 @@
       .tab { flex-direction: row; gap: var(--space-2); padding-inline: var(--space-3); border-radius: var(--radius-control); font-size: var(--type-body); line-height: var(--lh-body); }
       .tab svg { width: 20px; height: 20px; }
       .tab[aria-current="page"] { background: var(--surface-base); box-shadow: var(--effect-raised); }
-      .page { padding-bottom: var(--space-12); }
+      .page { width: min(100% - var(--space-12), 720px); padding-bottom: var(--space-12); }   /* mobile layout, centered */
+      .topbar-inner { width: min(100% - var(--space-12), var(--size-content)); }
       .toast { bottom: var(--space-6); }
       .grid > .span-half { grid-column: span 4; }
     }
@@ -421,6 +422,11 @@
       .detail-cover { margin-inline: 0; }
       .detail-name { margin-top: 0; text-align: left; }
       .detail-cover + .credit { width: 192px; text-align: left; }
+      .light-stack { max-width: 960px; }
+      .panel-card { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: var(--space-6); align-items: start; }
+      .panel-card .card-head { grid-column: 1 / -1; }
+      .panel-card .control-block { grid-column: 1; grid-row: 2; }
+      .panel-card .nested { grid-column: 2; grid-row: 2; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: 0ms !important; }
@@ -613,8 +619,8 @@
         <article class="card shell pad-end span-4">
           <div class="card-head"><h2 class="card-title">How to use</h2></div>
           <ol class="steps">
-            <li><div><strong>Connect the sensor</strong><span>On the Light tab, choose Connect sensor and pick the USB port.</span></div></li>
-            <li><div><strong>Name the book, then start</strong><span>Time counts while the light is on, with a live brightness graph.</span></div></li>
+            <li><div><strong>Use the lamp</strong><span>On the Light tab, Lamp mode turns the light on and sets the brightness. Connect a USB sensor there if you have one.</span></div></li>
+            <li><div><strong>Switch to Reading</strong><span>Search a book, press Start, and time counts while the light is on.</span></div></li>
             <li><div><strong>Fold the cover</strong><span>Open it for focused direct light. Fold it for soft indirect light.</span></div></li>
             <li><div><strong>See your shelf and report</strong><span>Books land on your shelf. Each week becomes a report.</span></div></li>
           </ol>
@@ -1125,7 +1131,8 @@
 
       function renderChart() {
         const host = $('#liveChart');
-        const W = 320, H = 150, top = 32;
+        const W = Math.max(240, Math.round(host.clientWidth) || 320);
+        const H = W >= 480 ? 200 : 150, top = 32;
         const samples = state.samples;
         const NS = 'http://www.w3.org/2000/svg';
         const make = (tag, attrs) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
