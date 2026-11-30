@@ -172,7 +172,8 @@
       background: var(--surface-raised);
     }
     .field:disabled { background: var(--surface-base); color: var(--text-secondary); }
-    textarea.field { min-height: 96px; padding: var(--space-3); resize: vertical; }
+    /* Grows with its text (see fitTextarea) instead of a resize handle and scrollbar */
+    textarea.field { display: block; min-height: 96px; padding: var(--space-3); overflow: hidden; resize: none; }
     .hint { margin-top: var(--space-2); color: var(--text-secondary); font-size: var(--type-label); line-height: var(--lh-label); }
 
     /* ---------- Light: physical controls ---------- */
@@ -262,6 +263,7 @@
     .book.is-reading.has-cover, .detail-cover.is-reading.has-cover { border-left-color: var(--accent); }
     .detail-cover { position: relative; }
     .credit { margin-top: var(--space-4); }
+    .detail-cover + .credit { text-align: center; }
     .credit[hidden] { display: none; }
 
     /* Book search suggestions */
@@ -300,10 +302,10 @@
     .save-state { min-height: var(--lh-label); margin-top: var(--space-1); text-align: right; }
 
     /* ---------- Report ---------- */
-    .report-card { text-align: center; }
+    .report-card { text-align: left; }
     .report-headline { margin-top: var(--space-2); font-size: var(--type-h2); line-height: var(--lh-h2); font-weight: 600; }
     .report-headline .mono { font-weight: 600; }
-    .week-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-2); height: 176px; max-width: 360px; margin: var(--space-6) auto 0; align-items: end; }
+    .week-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-2); height: 176px; max-width: 360px; margin: var(--space-6) 0 0; align-items: end; }
     .week-bar {
       display: flex; height: var(--h, 20%); min-height: 40px; align-items: end; justify-content: center;
       padding-bottom: var(--space-2);
@@ -316,12 +318,13 @@
     .week-bar.is-top { background: var(--color-shadow); }
     .week-bar.is-today { background: var(--accent); }
     .report-foot { margin-top: var(--space-4); font-weight: 600; }
-    .report-legend { display: flex; justify-content: center; gap: var(--space-4); margin-top: var(--space-3); }
+    .report-legend { display: flex; justify-content: flex-start; gap: var(--space-4); margin-top: var(--space-3); }
     .key { display: inline-flex; align-items: center; gap: var(--space-2); }
     .key::before { width: 8px; height: 8px; border-radius: 2px; background: var(--border-subtle); content: ""; }
     .key.top::before { background: var(--color-shadow); }
     .key.today::before { background: var(--accent); }
     .report-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--border-subtle); }
+    .report-stats > div { text-align: center; }
     .report-stats strong { display: block; font-family: var(--font-mono); font-size: var(--type-title); line-height: var(--lh-title); font-weight: 600; }
 
     .reader-head { display: flex; align-items: center; gap: var(--space-4); }
@@ -332,14 +335,15 @@
     .name-input { width: 6em; min-height: var(--size-hit); padding: 0 var(--space-1); border: 0; border-bottom: 1px solid var(--text-primary); background: transparent; font-weight: 600; text-align: center; }
     .reader-quote { margin: var(--space-2) 0 0; }
     .reader-quote p { color: var(--text-secondary); }
-    .reader-quote cite { display: block; margin-top: var(--space-1); font-style: normal; }
-    .reader-sub { margin-top: var(--space-6); }
-    .rec-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+    .reader-quote cite { display: block; margin-top: var(--space-2); font-style: normal; }
+    .reader-sub { margin-top: var(--space-8); }
+    .rec-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
     .rec-list .book { width: 100%; height: auto; aspect-ratio: 2 / 3; }
     .rec-author { margin-top: var(--space-2); text-align: center; }
 
     /* ---------- About ---------- */
     .about-card p + p { margin-top: var(--space-3); }
+    .card.pad-end { padding-bottom: var(--space-6); }
     .steps { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; counter-reset: step; }
     .steps li { display: grid; grid-template-columns: 32px 1fr; gap: var(--space-3); counter-increment: step; }
     .steps li::before { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; background: var(--surface-raised); box-shadow: var(--effect-raised); content: counter(step, decimal-leading-zero); font-family: var(--font-mono); font-size: var(--type-label); font-weight: 600; }
@@ -389,7 +393,8 @@
       .grid > .span-8 { grid-column: span 8; }
       .grid > .span-half { grid-column: span 6; }
       .detail-cover { margin-inline: 0; }
-      .detail-name { text-align: left; }
+      .detail-name { margin-top: 0; text-align: left; }
+      .detail-cover + .credit { width: 192px; text-align: left; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: 0ms !important; }
@@ -460,7 +465,7 @@
             <label class="sr-only" for="bookInput">Book title</label>
             <div class="session-row">
               <input class="field" id="bookInput" type="text" maxlength="80" placeholder="Search a book title" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bookSuggest">
-              <button class="btn" id="sessionButton" type="submit">Start</button>
+              <button class="btn is-active" id="sessionButton" type="submit" aria-pressed="false">Start</button>
             </div>
             <ul class="suggest" id="bookSuggest" role="listbox" aria-label="Book suggestions" hidden></ul>
             <p class="hint" id="sessionHint">Start turns the light on. Time counts while the light is on.</p>
@@ -516,7 +521,7 @@
         <h1 class="view-title" id="reportTitle">Weekly report</h1>
       </div>
       <div class="grid">
-        <article class="card shell report-card span-7" aria-label="Reading this week">
+        <article class="card shell report-card pad-end span-7" aria-label="Reading this week">
           <p class="label">My reading report</p>
           <p class="report-headline" id="reportHeadline"></p>
           <div class="week-bars" id="weekBars" role="img"></div>
@@ -529,7 +534,7 @@
           </div>
         </article>
 
-        <article class="card shell span-5" aria-label="Reader type">
+        <article class="card shell reader-card pad-end span-5" aria-label="Reader type">
           <div class="reader-head">
             <span class="reader-badge" id="readerBadge" aria-hidden="true"></span>
             <div class="reader-head-text">
@@ -553,13 +558,13 @@
         <h1 class="view-title" id="aboutTitle">About Folio</h1>
       </div>
       <div class="grid">
-        <article class="card shell about-card span-4">
+        <article class="card shell about-card pad-end span-4">
           <div class="card-head"><h2 class="card-title">Concept</h2></div>
           <p><strong>Folio</strong> means a leaf of a book. Like opening and closing a page, a hand-folded cover moves the lamp between direct and indirect light.</p>
           <p class="body-secondary">The time the light is on becomes your reading time, a quiet record of what you read and when.</p>
         </article>
 
-        <article class="card shell span-4">
+        <article class="card shell pad-end span-4">
           <div class="card-head"><h2 class="card-title">How to use</h2></div>
           <ol class="steps">
             <li><div><strong>Connect the sensor</strong><span>On the Light tab, choose Connect sensor and pick the USB port.</span></div></li>
@@ -1024,7 +1029,9 @@
         $('#bookInput').disabled = active;
         if (active) $('#bookInput').value = state.active.title;
         $('#sessionButton').textContent = active ? 'Stop' : 'Start';
-        $('#sessionButton').classList.toggle('is-active', active && state.on);
+        // Start = amber call to action; while recording, Stop shows the Pressed state (session is on)
+        $('#sessionButton').classList.toggle('is-active', !active);
+        $('#sessionButton').setAttribute('aria-pressed', String(active));
         $('#sessionHint').textContent = active
           ? (state.on ? 'Recording. Turning the light off pauses the timer.' : 'The light is off, so the timer is paused.')
           : state.pick && state.pick.title === $('#bookInput').value
@@ -1156,6 +1163,11 @@
           input.value = state.notes[noteKey] || '';
           input.dataset.key = noteKey;
         }
+        fitTextarea(input);
+      }
+      function fitTextarea(node) {
+        node.style.height = 'auto';
+        node.style.height = `${node.scrollHeight + 2}px`;   // +2 for the 1px top and bottom border
       }
 
       /* ---------- render: report ---------- */
@@ -1271,7 +1283,12 @@
       $('#sessionForm').addEventListener('submit', (event) => {
         event.preventDefault();
         if (state.active) { endSession(); return; }
-        const title = $('#bookInput').value.trim();
+        let title = $('#bookInput').value.trim();
+        // A Korean/Japanese IME can append its last composing character after a suggestion is picked
+        if (state.pick && title !== state.pick.title && title.startsWith(state.pick.title)) {
+          title = state.pick.title;
+          $('#bookInput').value = title;
+        }
         if (!title) { toast('Enter a book title first.'); $('#bookInput').focus(); return; }
         startSession(title);
       });
@@ -1317,18 +1334,34 @@
         list.hidden = !items.length && !status;
         $('#bookInput').setAttribute('aria-expanded', String(!list.hidden));
       }
+      // IME guard: while a Korean syllable is still composing, picking a suggestion must not let the
+      // IME commit that syllable on top of the chosen title.
+      let composing = false;
+      let pickLockUntil = 0;
+      $('#bookInput').addEventListener('compositionstart', () => { composing = true; });
+      $('#bookInput').addEventListener('compositionend', () => {
+        composing = false;
+        if (state.pick && Date.now() < pickLockUntil) setTimeout(() => { $('#bookInput').value = state.pick.title; render(); }, 0);
+      });
       function choose(i) {
         const item = suggestItems[i];
         if (!item) return;
-        $('#bookInput').value = item.title;
+        const input = $('#bookInput');
+        if (composing) { input.blur(); input.focus(); }   // end the composition before writing the title
         const known = state.covers[item.title];
         state.pick = item.url ? { title: item.title, url: item.url, author: item.author, source: item.source } : { title: item.title, url: known ? known.url : null };
+        pickLockUntil = Date.now() + 800;
+        input.value = item.title;
         closeSuggest();
         render();
       }
       $('#bookInput').addEventListener('input', (event) => {
+        if (state.pick && Date.now() < pickLockUntil) {   // the IME's late commit right after a pick
+          if (event.target.value !== state.pick.title) event.target.value = state.pick.title;
+          return;
+        }
         const q = event.target.value.trim();
-        if (state.pick && state.pick.title !== event.target.value) state.pick = null;
+        if (state.pick && state.pick.title !== event.target.value && !event.isComposing) state.pick = null;
         clearTimeout(suggestTimer);
         const seq = ++suggestSeq;
         const lower = q.toLowerCase();
@@ -1364,6 +1397,7 @@
       $('#bookInput').addEventListener('blur', () => setTimeout(closeSuggest, 120));
       $('#connectButton').addEventListener('click', connectSerial);
       $('#noteInput').addEventListener('input', (event) => {
+        fitTextarea(event.target);
         const key = event.target.dataset.key;
         if (!key) return;
         const cut = key.lastIndexOf('|');
