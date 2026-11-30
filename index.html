@@ -293,7 +293,8 @@
     }
     .detail-cover.is-reading { --cover: var(--accent); }
     .detail-cover strong { font-size: var(--type-title); line-height: var(--lh-title); font-weight: 600; overflow-wrap: anywhere; }
-    .detail-name { margin-top: var(--space-6); font-family: var(--font-mono); font-size: var(--type-h2); line-height: var(--lh-h2); font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+    #view-book .grid { row-gap: var(--space-4); }   /* cover credit → title: 16px when stacked */
+    .detail-name { margin-top: 0; font-family: var(--font-mono); font-size: var(--type-h2); line-height: var(--lh-h2); font-weight: 600; text-align: center; overflow-wrap: anywhere; }
     .date-chips { display: flex; gap: var(--space-2); margin-top: var(--space-6); padding: var(--space-2) var(--space-2) var(--space-3); overflow-x: auto; }
     .date-chips .btn { flex: none; font-family: var(--font-mono); font-size: var(--type-label); }
     .detail-block { margin-top: var(--space-6); }
