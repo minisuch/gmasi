@@ -452,11 +452,6 @@
         <h1 class="view-title" id="lightTitle">Light</h1>
       </div>
       <div class="light-stack">
-        <button class="rec-banner" id="recBanner" type="button" hidden>
-          <span class="rec-status"><span class="rec-dot" id="recDot"></span><span id="recBannerText">Recording</span></span>
-          <span class="rec-open">Open →</span>
-        </button>
-
         <div class="mode-toggle" role="tablist" aria-label="Light mode">
           <button class="mode-tab" id="tabLamp" type="button" role="tab" aria-selected="true" aria-controls="panelLamp" data-mode="lamp">Lamp</button>
           <button class="mode-tab" id="tabReading" type="button" role="tab" aria-selected="false" aria-controls="panelReading" data-mode="reading">Reading</button>
@@ -464,6 +459,10 @@
 
         <!-- Lamp mode: just use the light -->
         <div class="mode-panel" id="panelLamp" role="tabpanel" aria-labelledby="tabLamp">
+          <button class="rec-banner" id="recBanner" type="button" hidden>
+            <span class="rec-status"><span class="rec-dot" id="recDot"></span><span id="recBannerText">Recording</span></span>
+            <span class="rec-open">Open →</span>
+          </button>
           <article class="card shell lamp-card" aria-label="Lamp">
             <div class="sensor-row">
               <div>
