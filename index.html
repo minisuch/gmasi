@@ -212,12 +212,29 @@
     /* ---------- Light: reading now ---------- */
     .session-row { display: flex; gap: var(--space-2); }
     .session-row .field { flex: 1; min-width: 0; }
-    /* Control card: 24px between its parts (Figma: Card / Control, gap 24) */
-    .control-card .card-head { margin-bottom: var(--space-6); }
-    .control-card .slider-card { margin-top: 0; }
-    .sensor-block { margin-top: var(--space-6); }
-    .connect-button { width: 100%; }
-    .sensor-block .hint { margin-top: var(--space-6); }
+    /* Light screen: Lamp | Reading toggle (Figma: Mobile — Light toggle) */
+    .light-stack { display: grid; gap: var(--space-4); max-width: 560px; }
+    .mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); padding: var(--space-1); border-radius: 12px; background: var(--surface-base); box-shadow: var(--effect-inset); }
+    .mode-tab { min-height: var(--size-hit); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--text-secondary); font-weight: 600; transition: background var(--motion-panel) ease-out, color var(--motion-panel) ease-out; }
+    .mode-tab[aria-selected="true"] { background: var(--surface-raised); box-shadow: var(--effect-raised); color: var(--text-primary); }
+    .mode-panel { display: grid; gap: var(--space-6); }
+    .mode-panel[hidden] { display: none; }
+    .lamp-card { display: grid; gap: var(--space-4); }
+    .lamp-card .slider-card { margin-top: 0; }
+    .lamp-card .hint { margin-top: 0; }
+    .sensor-row, .led-row, .lamp-strip, .rec-banner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+    .sensor-status { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); }
+    .sensor-status .status-dot.is-on { background: var(--accent); }
+    .lamp-strip { padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--surface-base); box-shadow: var(--effect-raised); }
+    .led-inline { display: flex; align-items: center; gap: var(--space-3); }
+    .strip-brightness { display: flex; align-items: baseline; gap: var(--space-2); }
+    .rec-banner { width: 100%; min-height: var(--size-hit); padding: var(--space-3) var(--space-4); border: 0; border-radius: 12px; background: var(--surface-raised); box-shadow: var(--effect-raised); font-weight: 600; text-align: left; }
+    .rec-banner[hidden] { display: none; }
+    .rec-status { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+    .rec-status span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rec-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--accent); }
+    .rec-dot.is-paused { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-secondary); }
+    .rec-open { flex: none; color: var(--text-secondary); }
     /* Reading now: input on top, today's record in its own raised panel */
     .today-panel { display: grid; gap: var(--space-3); margin-top: var(--space-4); padding: var(--space-4); border-radius: var(--radius-card); background: var(--surface-base); box-shadow: var(--effect-raised); }
     .panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
@@ -434,51 +451,74 @@
       <div class="view-head">
         <h1 class="view-title" id="lightTitle">Light</h1>
       </div>
-      <div class="grid">
-        <article class="card shell control-card span-7" aria-labelledby="controlTitle">
-          <div class="card-head">
-            <h2 class="card-title" id="controlTitle">Control</h2>
-            <div class="power-control">
-              <label class="label" for="powerSwitch" id="powerLabel">LED power</label>
+      <div class="light-stack">
+        <button class="rec-banner" id="recBanner" type="button" hidden>
+          <span class="rec-status"><span class="rec-dot" id="recDot"></span><span id="recBannerText">Recording</span></span>
+          <span class="rec-open">Open →</span>
+        </button>
+
+        <div class="mode-toggle" role="tablist" aria-label="Light mode">
+          <button class="mode-tab" id="tabLamp" type="button" role="tab" aria-selected="true" aria-controls="panelLamp" data-mode="lamp">Lamp</button>
+          <button class="mode-tab" id="tabReading" type="button" role="tab" aria-selected="false" aria-controls="panelReading" data-mode="reading">Reading</button>
+        </div>
+
+        <!-- Lamp mode: just use the light -->
+        <div class="mode-panel" id="panelLamp" role="tabpanel" aria-labelledby="tabLamp">
+          <article class="card shell lamp-card" aria-label="Lamp">
+            <div class="sensor-row">
+              <div>
+                <p class="label">Sensor</p>
+                <p class="sensor-status"><span class="status-dot" id="sensorDot"></span><span id="sensorStatus">Not connected</span></p>
+              </div>
+              <button class="btn" id="connectButton" type="button">Connect</button>
+            </div>
+            <div class="led-row">
+              <span class="label" id="powerLabel">LED power</span>
               <button class="power-switch" id="powerSwitch" type="button" role="switch" aria-checked="false" aria-labelledby="powerLabel"></button>
             </div>
-          </div>
-
-          <div class="slider-card">
-            <div class="slider-head">
-              <label class="label" for="brightnessRange">Brightness</label>
-              <output class="slider-value" id="brightnessValue" for="brightnessRange">62%</output>
-              <span class="label slider-source" id="brightnessSource">Manual</span>
+            <div class="slider-card">
+              <div class="slider-head">
+                <label class="label" for="brightnessRange">Brightness</label>
+                <output class="slider-value" id="brightnessValue" for="brightnessRange">62%</output>
+                <span class="label slider-source" id="brightnessSource">Manual</span>
+              </div>
+              <input class="range" id="brightnessRange" type="range" min="0" max="100" step="1" value="62">
+              <div class="slider-scale label"><span>Off</span><span>100%</span></div>
             </div>
-            <input class="range" id="brightnessRange" type="range" min="0" max="100" step="1" value="62">
-            <div class="slider-scale label"><span>Off</span><span>100%</span></div>
-          </div>
+            <p class="hint" id="sensorHint">Optional: a USB sensor reports the light by itself (desktop Chrome or Edge).</p>
+          </article>
+        </div>
 
-          <div class="sensor-block">
-            <button class="btn is-active connect-button" id="connectButton" type="button">Connect sensor</button>
-            <p class="hint" id="sensorHint">USB serial sensor, 9600 baud. Desktop Chrome or Edge.</p>
-          </div>
-        </article>
-
-        <article class="card shell reading-card span-5" aria-labelledby="readingTitle">
-          <div class="card-head"><h2 class="card-title" id="readingTitle">Reading now</h2></div>
-          <form id="sessionForm" class="session-form">
-            <label class="sr-only" for="bookInput">Book title</label>
-            <div class="session-row">
-              <input class="field" id="bookInput" type="text" maxlength="80" placeholder="Search a book title" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bookSuggest">
-              <button class="btn is-active" id="sessionButton" type="submit" aria-pressed="false">Start</button>
+        <!-- Reading mode: log a book while the light is on -->
+        <div class="mode-panel" id="panelReading" role="tabpanel" aria-labelledby="tabReading" hidden>
+          <div class="lamp-strip">
+            <div class="led-inline">
+              <span class="label" id="powerLabelStrip">LED power</span>
+              <button class="power-switch" id="powerSwitchStrip" type="button" role="switch" aria-checked="false" aria-labelledby="powerLabelStrip"></button>
             </div>
-            <ul class="suggest" id="bookSuggest" role="listbox" aria-label="Book suggestions" hidden></ul>
-            <p class="hint" id="sessionHint">Start turns the light on. Time counts while the light is on.</p>
-          </form>
+            <p class="strip-brightness"><span class="label">Brightness</span> <span class="slider-value" id="stripBrightness">62%</span></p>
+          </div>
 
-          <section class="today-panel" aria-label="Today's reading">
-            <div class="panel-head"><p class="label" id="liveBook">Today</p><span class="label mono" id="liveClock">--:--</span></div>
-            <p class="live-metric" id="liveMetric">0<small>m</small></p>
-            <div class="goal" aria-hidden="true"><span class="goal-track"><i id="goalBar"></i></span><span class="label">Goal 60m</span></div>
-            <div class="live-chart" id="liveChart" role="img" aria-label="Lamp brightness over the last 3 minutes"></div>
-          </section>
-        </article>
+          <article class="card shell reading-card" aria-labelledby="readingTitle">
+            <div class="card-head"><h2 class="card-title" id="readingTitle">Reading now</h2></div>
+            <form id="sessionForm" class="session-form">
+              <label class="sr-only" for="bookInput">Book title</label>
+              <div class="session-row">
+                <input class="field" id="bookInput" type="text" maxlength="80" placeholder="Search a book title" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bookSuggest">
+                <button class="btn is-active" id="sessionButton" type="submit" aria-pressed="false">Start</button>
+              </div>
+              <ul class="suggest" id="bookSuggest" role="listbox" aria-label="Book suggestions" hidden></ul>
+              <p class="hint" id="sessionHint">Search and pick a book to add its cover. Start turns the light on.</p>
+            </form>
+
+            <section class="today-panel" aria-label="Today's reading">
+              <div class="panel-head"><p class="label" id="liveBook">Today</p><span class="label mono" id="liveClock">--:--</span></div>
+              <p class="live-metric" id="liveMetric">0<small>m</small></p>
+              <div class="goal" aria-hidden="true"><span class="goal-track"><i id="goalBar"></i></span><span class="label">Goal 60m</span></div>
+              <div class="live-chart" id="liveChart" role="img" aria-label="Lamp brightness over the last 3 minutes"></div>
+            </section>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -684,6 +724,7 @@
 
       const state = {
         on: false,
+        lightMode: store.get('folio-light-mode', 'lamp'),   // 'lamp' | 'reading', remembered between visits
         brightness: store.get('folio-brightness', 62),
         sensorBrightness: false,      // true while the sensor is reporting brightness
         serialPort: null,
@@ -1013,7 +1054,24 @@
       }
       /* ---------- render: light ---------- */
       function renderLight() {
-        $('#powerSwitch').setAttribute('aria-checked', String(state.on));
+        ['#powerSwitch', '#powerSwitchStrip'].forEach((id) => $(id).setAttribute('aria-checked', String(state.on)));
+        const reading = state.lightMode === 'reading';
+        $('#tabLamp').setAttribute('aria-selected', String(!reading));
+        $('#tabReading').setAttribute('aria-selected', String(reading));
+        $('#tabLamp').tabIndex = reading ? -1 : 0;
+        $('#tabReading').tabIndex = reading ? 0 : -1;
+        $('#panelLamp').hidden = reading;
+        $('#panelReading').hidden = !reading;
+        // While a session is open, Lamp mode keeps its status visible
+        const banner = $('#recBanner');
+        banner.hidden = !(state.active && !reading);
+        if (state.active && !reading) {
+          $('#recBannerText').textContent = `${state.on ? 'Recording' : 'Paused'} “${state.active.title}” · ${formatDuration(state.active.seconds)}`;
+          $('#recDot').classList.toggle('is-paused', !state.on);
+        }
+        $('#stripBrightness').textContent = `${state.brightness}%`;
+        $('#sensorStatus').textContent = state.serialPort ? 'Connected' : 'Not connected';
+        $('#sensorDot').classList.toggle('is-on', Boolean(state.serialPort));
 
         const range = $('#brightnessRange');
         const fromDevice = state.sensorBrightness;
@@ -1023,7 +1081,7 @@
         $('#brightnessValue').textContent = `${state.brightness}%`;
         $('#brightnessSource').textContent = state.serialPort && fromDevice ? 'From sensor' : 'Manual';
 
-        $('#connectButton').textContent = state.serialPort ? 'Sensor connected' : 'Connect sensor';
+        $('#connectButton').textContent = state.serialPort ? 'Connected' : 'Connect';
         $('#connectButton').disabled = Boolean(state.serialPort);
 
         const active = Boolean(state.active);
@@ -1034,7 +1092,7 @@
         $('#sessionButton').classList.toggle('is-active', !active);
         $('#sessionButton').setAttribute('aria-pressed', String(active));
         $('#sessionHint').textContent = active
-          ? (state.on ? 'Recording. Turning the light off pauses the timer.' : 'The light is off, so the timer is paused.')
+          ? (state.on ? 'Recording. Turn the light off to pause.' : 'Paused while the light is off. Turn it on to keep recording, or press Stop to finish.')
           : state.pick && state.pick.title === $('#bookInput').value
             ? (state.pick.url ? `Cover found for “${state.pick.title}”. Press Start.` : `No cover found for “${state.pick.title}”. A plain cover will be used.`)
             : hasSamples() ? 'The shelf and report show example data until you save your first session.' : 'Search and pick a book to add its cover. Start turns the light on.';
@@ -1253,7 +1311,7 @@
 
       function render() {
         $('#statusPill').classList.toggle('is-on', state.on);
-        $('#statusLabel').textContent = state.serialPort ? 'Sensor connected' : state.active ? 'Recording' : 'Sensor offline';
+        $('#statusLabel').textContent = state.serialPort ? 'Sensor connected' : state.active ? (state.on ? 'Recording' : 'Paused') : 'Sensor offline';
         if (state.view === 'light') renderLight();
         else if (state.view === 'shelf') renderShelf();
         else if (state.view === 'book') renderBook(state.bookTitle);
@@ -1274,7 +1332,20 @@
       }
 
       /* ---------- events ---------- */
-      $('#powerSwitch').addEventListener('click', () => setPower(!state.on));
+      ['#powerSwitch', '#powerSwitchStrip'].forEach((id) => $(id).addEventListener('click', () => setPower(!state.on)));
+      function setLightMode(mode, focus) {
+        state.lightMode = mode;
+        store.set('folio-light-mode', mode);
+        render();
+        if (focus) $(mode === 'reading' ? '#tabReading' : '#tabLamp').focus();
+      }
+      document.querySelectorAll('.mode-tab').forEach((tab) => tab.addEventListener('click', () => setLightMode(tab.dataset.mode)));
+      $('.mode-toggle').addEventListener('keydown', (event) => {   // arrow keys move between the two tabs
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        setLightMode(state.lightMode === 'lamp' ? 'reading' : 'lamp', true);
+      });
+      $('#recBanner').addEventListener('click', () => setLightMode('reading'));
       $('#brightnessRange').addEventListener('input', (event) => {
         state.brightness = Number(event.target.value);
         store.set('folio-brightness', state.brightness);
