@@ -78,7 +78,7 @@
     }
 
     * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
+    html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }   /* switching Lamp/Reading never shifts the layout sideways */
     body {
       min-width: 320px;
       margin: 0;
@@ -219,18 +219,23 @@
     .mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-shell); background: var(--surface-base); box-shadow: var(--effect-inset); }
     .mode-tab { min-height: var(--size-hit); border: 0; border-radius: var(--radius-segment); background: transparent; color: var(--text-secondary); font-weight: 600; transition: background var(--motion-panel) ease-out, color var(--motion-panel) ease-out; }
     .mode-tab[aria-selected="true"] { background: var(--surface-raised); box-shadow: var(--effect-raised); color: var(--text-primary); }
-    .mode-panel { display: grid; gap: var(--space-6); }
+    .mode-panel { display: grid; gap: var(--space-6); }                 /* strip → card: 24 */
     .mode-panel[hidden] { display: none; }
-    .lamp-card { display: grid; gap: var(--space-4); }
-    .lamp-card .slider-card { margin-top: 0; }
-    .lamp-card .hint { margin-top: 0; }
-    .sensor-row, .led-row, .lamp-strip, .rec-banner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-    .sensor-status { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); }
-    .sensor-status .status-dot.is-on { background: var(--accent); }
-    .lamp-strip { padding: var(--space-3) var(--space-4); border-radius: var(--radius-shell); background: var(--surface-base); box-shadow: var(--effect-raised); }
+    /* Lamp and Reading share one hierarchy: strip, then a titled card with
+       title → control block (row + hint, 8 apart) → nested panel, 16 apart */
+    .mode-strip { display: flex; min-height: 68px; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-shell); background: var(--surface-base); box-shadow: var(--effect-raised); }
+    .panel-card { display: grid; gap: var(--space-4); }
+    .panel-card .card-head { margin-bottom: 0; }
+    .control-block { display: grid; gap: var(--space-2); }
+    .control-block .hint { margin-top: 0; }
+    .control-row { display: flex; min-height: var(--size-hit); align-items: center; justify-content: space-between; gap: var(--space-3); }
+    .panel-card .nested { margin-top: 0; }
+    .strip-status { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+    .strip-status .label { margin-right: var(--space-1); }
+    .strip-status .status-dot.is-on { background: var(--accent); }
     .led-inline { display: flex; align-items: center; gap: var(--space-3); }
     .strip-brightness { display: flex; align-items: baseline; gap: var(--space-2); }
-    .rec-banner { width: 100%; min-height: var(--size-hit); padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-shell); background: var(--surface-raised); box-shadow: var(--effect-raised); font-weight: 600; text-align: left; }
+    .rec-banner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: var(--size-hit); padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-shell); background: var(--surface-raised); box-shadow: var(--effect-raised); font-weight: 600; text-align: left; }
     .rec-banner[hidden] { display: none; }
     .rec-status { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
     .rec-status span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -460,25 +465,26 @@
           <button class="mode-tab" id="tabReading" type="button" role="tab" aria-selected="false" aria-controls="panelReading" data-mode="reading">Reading</button>
         </div>
 
-        <!-- Lamp mode: just use the light -->
+        <!-- Lamp mode: just use the light. Same structure as Reading: strip, then a titled card -->
         <div class="mode-panel" id="panelLamp" role="tabpanel" aria-labelledby="tabLamp">
           <button class="rec-banner" id="recBanner" type="button" hidden>
             <span class="rec-status"><span class="rec-dot" id="recDot"></span><span id="recBannerText">Recording</span></span>
             <span class="rec-open">Open →</span>
           </button>
-          <article class="card shell lamp-card" aria-label="Lamp">
-            <div class="sensor-row">
-              <div>
-                <p class="label">Sensor</p>
-                <p class="sensor-status"><span class="status-dot" id="sensorDot"></span><span id="sensorStatus">Not connected</span></p>
+          <div class="mode-strip">
+            <p class="strip-status"><span class="label">Sensor</span><span class="status-dot" id="sensorDot"></span><span id="sensorStatus">Not connected</span></p>
+            <button class="btn" id="connectButton" type="button">Connect</button>
+          </div>
+          <article class="card shell panel-card" aria-labelledby="lampTitle">
+            <div class="card-head"><h2 class="card-title" id="lampTitle">Lamp</h2></div>
+            <div class="control-block">
+              <div class="control-row">
+                <span class="label" id="powerLabel">LED power</span>
+                <button class="power-switch" id="powerSwitch" type="button" role="switch" aria-checked="false" aria-labelledby="powerLabel"></button>
               </div>
-              <button class="btn" id="connectButton" type="button">Connect</button>
+              <p class="hint" id="sensorHint">Optional: connect a USB sensor to follow the lamp automatically (desktop Chrome or Edge).</p>
             </div>
-            <div class="led-row">
-              <span class="label" id="powerLabel">LED power</span>
-              <button class="power-switch" id="powerSwitch" type="button" role="switch" aria-checked="false" aria-labelledby="powerLabel"></button>
-            </div>
-            <div class="slider-card">
+            <div class="slider-card nested">
               <div class="slider-head">
                 <label class="label" for="brightnessRange">Brightness</label>
                 <output class="slider-value" id="brightnessValue" for="brightnessRange">62%</output>
@@ -487,23 +493,21 @@
               <input class="range" id="brightnessRange" type="range" min="0" max="100" step="1" value="62">
               <div class="slider-scale label"><span>Off</span><span>100%</span></div>
             </div>
-            <p class="hint" id="sensorHint">Optional: a USB sensor reports the light by itself (desktop Chrome or Edge).</p>
           </article>
         </div>
 
         <!-- Reading mode: log a book while the light is on -->
         <div class="mode-panel" id="panelReading" role="tabpanel" aria-labelledby="tabReading" hidden>
-          <div class="lamp-strip">
+          <div class="mode-strip">
             <div class="led-inline">
               <span class="label" id="powerLabelStrip">LED power</span>
               <button class="power-switch" id="powerSwitchStrip" type="button" role="switch" aria-checked="false" aria-labelledby="powerLabelStrip"></button>
             </div>
             <p class="strip-brightness"><span class="label">Brightness</span> <span class="slider-value" id="stripBrightness">62%</span></p>
           </div>
-
-          <article class="card shell reading-card" aria-labelledby="readingTitle">
+          <article class="card shell panel-card" aria-labelledby="readingTitle">
             <div class="card-head"><h2 class="card-title" id="readingTitle">Reading now</h2></div>
-            <form id="sessionForm" class="session-form">
+            <form id="sessionForm" class="session-form control-block">
               <label class="sr-only" for="bookInput">Book title</label>
               <div class="session-row">
                 <input class="field" id="bookInput" type="text" maxlength="80" placeholder="Search a book title" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bookSuggest">
@@ -512,8 +516,7 @@
               <ul class="suggest" id="bookSuggest" role="listbox" aria-label="Book suggestions" hidden></ul>
               <p class="hint" id="sessionHint">Search and pick a book to add its cover. Start turns the light on.</p>
             </form>
-
-            <section class="today-panel" aria-label="Today's reading">
+            <section class="today-panel nested" aria-label="Today's reading">
               <div class="panel-head"><p class="label" id="liveBook">Today</p><span class="label mono" id="liveClock">--:--</span></div>
               <p class="live-metric" id="liveMetric">0<small>m</small></p>
               <div class="goal" aria-hidden="true"><span class="goal-track"><i id="goalBar"></i></span><span class="label">Goal 60m</span></div>
@@ -1074,6 +1077,9 @@
         $('#stripBrightness').textContent = `${state.brightness}%`;
         $('#sensorStatus').textContent = state.serialPort ? 'Connected' : 'Not connected';
         $('#sensorDot').classList.toggle('is-on', Boolean(state.serialPort));
+        $('#sensorHint').textContent = state.serialPort
+          ? 'The sensor is reporting the light. LED power and brightness follow it.'
+          : 'Optional: connect a USB sensor to follow the lamp automatically (desktop Chrome or Edge).';
 
         const range = $('#brightnessRange');
         const fromDevice = state.sensorBrightness;
