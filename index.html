@@ -411,6 +411,10 @@
       .grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--space-6); }
       .card { padding: var(--space-6); }
       .light-stack .card { padding: var(--pad-card); }
+      /* wordmark | tabs | status: the tabs stay centred however long the status label is */
+      .topbar-inner { display: grid; grid-template-columns: 1fr auto 1fr; }
+      .wordmark { justify-self: start; }
+      .status-pill { grid-column: 3; justify-self: end; }
       .tabbar {
         position: static; display: flex; height: auto; gap: var(--space-1); padding: 0;
         background: transparent; border: 0;
@@ -998,6 +1002,8 @@
       function endSession() {
         const a = state.active;
         state.active = null;
+        setPower(false);        // Stop turns the lamp off too
+        state.samples = [];     // and ends the live graph
         if (a.seconds < 10) {
           persist();
           toast('Under 10 seconds, so nothing was saved.');
@@ -1160,7 +1166,7 @@
         svg.append(make('path', { d: [0, .5, 1].map((r) => `M0 ${top + (H - top) * r}H${W}`).join(''), stroke: 'var(--border-subtle)', 'stroke-dasharray': '2 4' }));
         host.replaceChildren(svg);
         if (samples.length < 2 || samples.every((s) => s.v === 0)) {
-          host.append(el('div', 'chart-empty', 'Turn the light on to draw brightness live.'));
+          host.append(el('div', 'chart-empty', state.active ? 'Turn the light on to draw brightness live.' : 'Press Start to draw brightness live.'));
           return;
         }
         const x = (i) => (i / (SAMPLE_COUNT - 1)) * W;
@@ -1580,8 +1586,10 @@
         if (state.view === 'light') renderLight();
       }, 1000);
       setInterval(() => {
-        state.samples.push({ t: Date.now(), v: currentBrightness() });
-        if (state.samples.length > SAMPLE_COUNT) state.samples.shift();
+        if (state.active) {     // the graph records only during a reading session
+          state.samples.push({ t: Date.now(), v: currentBrightness() });
+          if (state.samples.length > SAMPLE_COUNT) state.samples.shift();
+        }
         if (state.view === 'light') renderChart();
       }, SAMPLE_MS);
 
