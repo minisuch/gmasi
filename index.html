@@ -218,7 +218,12 @@
     /* Lamp off: brightness reads as inactive (gray, no amber) but stays usable — moving it turns the lamp on */
     .slider-card.is-off .range { --track-fill: var(--color-shadow); --thumb: var(--color-shadow); }
     .slider-card.is-off .slider-value, .strip-brightness.is-off .slider-value { color: var(--text-secondary); }
-    .range:disabled { opacity: .6; }
+    /* No lamp connected: controls cannot move anything, so they use the Disabled look (flat, gray, no amber) */
+    .range:disabled { cursor: not-allowed; --track-fill: var(--border-subtle); --thumb: var(--border-subtle); }
+    .power-switch:disabled, .power-switch[aria-checked="true"]:disabled { cursor: not-allowed; border-color: var(--border-subtle); background: var(--surface-base); box-shadow: none; }
+    .power-switch:disabled::after { background: var(--border-subtle); box-shadow: none; }
+    .is-unlinked .label, .is-unlinked .slider-value { color: var(--text-secondary); }
+    .slider-card.is-unlinked { box-shadow: none; border: 1px solid var(--border-subtle); }   /* flat = nothing to press */
     .slider-scale { display: flex; justify-content: space-between; }
 
     /* ---------- Light: reading now ---------- */
@@ -1162,20 +1167,24 @@
         $('#readingDot').classList.toggle('is-paused', Boolean(state.active && !state.on));
         $('#readingState').textContent = state.active ? (state.on ? ', recording' : ', paused') : '';
         $('#stripBrightness').textContent = `${state.brightness}%`;
-        $('.strip-brightness').classList.toggle('is-off', !state.on);
+        const linked = Boolean(state.serialPort);
+        $('.strip-brightness').classList.toggle('is-off', !state.on || !linked);
         $('#panelLamp .slider-card').classList.toggle('is-off', !state.on);
+        ['#powerSwitch', '#powerSwitchStrip'].forEach((id) => { $(id).disabled = !linked; });
+        $('#brightnessRange').disabled = !linked;
+        ['#panelLamp .control-row', '#panelLamp .slider-card', '#panelReading .mode-strip'].forEach((sel) => $(sel).classList.toggle('is-unlinked', !linked));
         $('#sensorStatus').textContent = state.serialPort ? 'Connected' : 'Not connected';
         $('#sensorDot').classList.toggle('is-on', Boolean(state.serialPort));
         $('#sensorHint').textContent = state.serialPort
           ? 'The sensor is reporting the light. LED power and brightness follow it.'
-          : 'Optional: connect a USB sensor to follow the lamp automatically (desktop Chrome or Edge).';
+          : 'Connect your lamp to turn it on and set the brightness (desktop Chrome or Edge).';
 
         const range = $('#brightnessRange');
         const fromDevice = state.sensorBrightness;
         if (document.activeElement !== range) range.value = String(state.brightness);
         range.style.setProperty('--fill', `${state.brightness}%`);
         $('#brightnessValue').textContent = `${state.brightness}%`;
-        $('#brightnessSource').textContent = !state.on ? 'Off' : state.serialPort && fromDevice ? 'Lamp' : 'Manual';
+        $('#brightnessSource').textContent = !linked ? 'Not connected' : !state.on ? 'Off' : fromDevice ? 'Lamp' : 'Manual';
 
         $('#connectButton').textContent = state.serialPort ? 'Connected' : 'Connect';
         $('#connectButton').disabled = Boolean(state.serialPort);
