@@ -1030,7 +1030,7 @@
         const a = state.active;
         if (a.light) a.light.v.push(currentBrightness());   // last value at the moment of Stop
         state.active = null;
-        setPower(false);        // Stop turns the lamp off too
+        setPower(false, { force: true });   // Stop always turns the lamp off, even if the page thought it was off
         state.samples = [];     // and ends the live graph
         if (a.seconds < 10) {
           persist();
@@ -1049,27 +1049,35 @@
 
       /* ---------- light & sensor ---------- */
       const currentBrightness = () => (state.on ? state.brightness : 0);
-      function setPower(on) {
-        if (state.on === on) return;
+      // force: send the command even if the page already thinks the lamp is in that state (Stop always sends P0)
+      // fromLamp: the lamp itself reported this state, so do not echo a command back
+      function setPower(on, { force = false, fromLamp = false } = {}) {
+        if (state.on === on && !force) return;
         state.on = on;
-        if (state.serialPort) sendCommand({ command: 'power', on });
+        if (state.serialPort && !fromLamp) sendCommand({ command: 'power', on });
         render();
       }
-      async function sendCommand(command) {
-        if (!state.serialPort || !state.serialPort.writable) return;
-        const writer = state.serialPort.writable.getWriter();
+      // Commands go out one at a time, in order, so a quick slider move followed by Stop never drops a message
+      let writeQueue = Promise.resolve();
+      function sendCommand(command) {
         // Lamp protocol (matches the Arduino sketch): power "P1"/"P0", brightness "B0".."B100", one per line
         const text = command.command === 'power' ? `P${command.on ? 1 : 0}`
           : command.command === 'brightness' ? `B${Math.round(command.value)}`
           : null;
-        if (!text) { writer.releaseLock(); return; }
-        try { await writer.write(new TextEncoder().encode(`${text}\n`)); }
-        catch (error) { toast(`Command failed: ${error.message}`); }
-        finally { writer.releaseLock(); }
+        if (!text) return writeQueue;
+        writeQueue = writeQueue.then(async () => {
+          const port = state.serialPort;
+          if (!port || !port.writable) return;
+          const writer = port.writable.getWriter();
+          try { await writer.write(new TextEncoder().encode(`${text}\n`)); }
+          catch (error) { toast(`Command failed: ${error.message}`); }
+          finally { writer.releaseLock(); }
+        });
+        return writeQueue;
       }
       function applyReading(reading) {
-        if (typeof reading.on === 'boolean') setPower(reading.on);
-        else if (Number.isFinite(reading.lux)) setPower(reading.lux > 0);
+        if (typeof reading.on === 'boolean') setPower(reading.on, { fromLamp: true });
+        else if (Number.isFinite(reading.lux)) setPower(reading.lux > 0, { fromLamp: true });
         if (Number.isFinite(reading.brightness)) {
           state.brightness = Math.max(0, Math.min(100, Math.round(reading.brightness)));
           state.sensorBrightness = true;   // the slider shows the lamp's real value; it stays usable
