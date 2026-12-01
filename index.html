@@ -338,6 +338,14 @@
     .detail-block { margin-top: var(--space-6); }
     .detail-block h3 { margin-bottom: var(--space-2); }
     .detail-time { font-family: var(--font-mono); font-size: var(--type-h2); line-height: var(--lh-h2); font-weight: 600; }
+    /* Light while reading: every session of the book, the selected day in amber */
+    .history-panel { display: grid; gap: var(--space-4); padding: var(--space-4); border-radius: var(--radius-shell); background: var(--surface-base); box-shadow: var(--effect-raised); }
+    .history-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+    .history-stats strong { display: block; font-family: var(--font-mono); font-size: var(--type-title); line-height: var(--lh-title); font-weight: 600; }
+    .history-chart { position: relative; }
+    .history-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .history-chart text { font-family: var(--font-mono); font-size: 11px; fill: var(--text-secondary); }
+    .history-panel .hint { margin-top: 0; }
     .save-state { min-height: var(--lh-label); margin-top: var(--space-1); text-align: right; }
 
     /* ---------- Report ---------- */
@@ -579,6 +587,18 @@
             <p class="detail-time" id="detailTime">0m</p>
           </div>
           <div class="detail-block">
+            <h3 class="label">Light while reading</h3>
+            <section class="history-panel" aria-label="Lamp brightness across every session of this book">
+              <div class="history-stats">
+                <div><strong id="histAvg">–</strong><span class="label">Average</span></div>
+                <div><strong id="histMax">–</strong><span class="label">Brightest</span></div>
+                <div><strong id="histCount">0</strong><span class="label">Sessions</span></div>
+              </div>
+              <div class="history-chart" id="historyChart" role="img"></div>
+              <p class="hint" id="historyNote"></p>
+            </section>
+          </div>
+          <div class="detail-block">
             <h3 class="label"><label for="noteInput">One line</label></h3>
             <textarea class="field" id="noteInput" maxlength="300" placeholder="A line about what you read that day."></textarea>
             <p class="label save-state" id="saveState" aria-live="polite"></p>
@@ -695,6 +715,7 @@
      *     author text,
      *     source text
      *   );
+     *   alter table reading_sessions add column light jsonb;   -- brightness every 30 s: {"step":30,"v":[62,64,…]}
      *   alter table book_covers enable row level security;
      *   create policy "folio anon" on book_covers for all to anon using (true) with check (true);
      *
@@ -724,6 +745,7 @@
       const SAMPLE_COUNT = 90;   // live graph: 90 samples × 2 s = 3 minutes
       const SAMPLE_MS = 2000;
       const GOAL_SECONDS = 3600;
+      const LIGHT_STEP = 30;     // seconds between saved brightness values during a session
       const COVERS = ['var(--color-raised)', 'var(--color-surface)', 'var(--color-line)'];
 
       const READER_TYPES = {
@@ -824,7 +846,13 @@
           start.setHours(hour, 10, 0, 0);
           if (start > new Date()) start.setTime(Date.now() - minutes * 60000);
           const end = new Date(start.getTime() + minutes * 60000);
-          return { id: `sample-${i}`, title, startedAt: start.toISOString(), endedAt: end.toISOString(), seconds: minutes * 60, sample: true };
+          const n = Math.round((minutes * 60) / LIGHT_STEP) + 1;
+          const base = 52 + ((i * 17) % 30);
+          const values = Array.from({ length: n }, (_, k) => {
+            if (k > n * 0.55 && k < n * 0.55 + 3 && i % 3 === 1) return 0;           // a short pause
+            return Math.max(10, Math.min(100, Math.round(base + Math.sin((k + i * 5) / 6) * 10 + ((k * 13 + i * 7) % 9) - 4)));
+          });
+          return { id: `sample-${i}`, title, startedAt: start.toISOString(), endedAt: end.toISOString(), seconds: minutes * 60, sample: true, light: { step: LIGHT_STEP, v: values } };
         });
       }
       if (!Array.isArray(state.sessions) || state.sessions.some((s) => s.sample)) {
@@ -949,7 +977,7 @@
             sb('book_notes?select=*'),
             sb('book_covers?select=*').catch((error) => { console.error(error); return null; })   // table is optional
           ]);
-          state.sessions = rows.map((r) => ({ id: String(r.id), title: r.title, startedAt: r.started_at, endedAt: r.ended_at, seconds: r.seconds }));
+          state.sessions = rows.map((r) => ({ id: String(r.id), title: r.title, startedAt: r.started_at, endedAt: r.ended_at, seconds: r.seconds, light: r.light || null }));
           state.notes = {};
           notes.forEach((n) => { state.notes[`${n.title}|${n.read_date}`] = n.note; });
           if (covers) covers.forEach((c) => { state.covers[c.title] = { url: c.cover_url, author: c.author, source: c.source }; });
@@ -962,10 +990,11 @@
       }
       function saveSessionRemote(session) {
         if (!remoteEnabled) return;
-        sb('reading_sessions', {
-          method: 'POST', headers: { Prefer: 'return=minimal' },
-          body: JSON.stringify({ title: session.title, started_at: session.startedAt, ended_at: session.endedAt, seconds: session.seconds })
-        }).catch((error) => { toast('Supabase save failed. Saved on this device.'); console.error(error); });
+        const row = { title: session.title, started_at: session.startedAt, ended_at: session.endedAt, seconds: session.seconds };
+        const post = (body) => sb('reading_sessions', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(body) });
+        post({ ...row, light: session.light || null })
+          .catch(() => post(row))   // older tables without the "light" column
+          .catch((error) => { toast('Supabase save failed. Saved on this device.'); console.error(error); });
       }
       function saveCoverRemote(title, cover) {
         if (!remoteEnabled) return;
@@ -990,14 +1019,16 @@
         }
         state.pick = null;
         closeSuggest();
-        state.active = { title, startedAt: new Date().toISOString(), seconds: 0 };
+        state.active = { title, startedAt: new Date().toISOString(), seconds: 0, tick: 0, light: { step: LIGHT_STEP, v: [] } };
         setPower(true);
+        state.active.light.v.push(currentBrightness());   // first value at the start
         persist();
         toast(`Reading “${title}”.`);
         render();
       }
       function endSession() {
         const a = state.active;
+        if (a.light) a.light.v.push(currentBrightness());   // last value at the moment of Stop
         state.active = null;
         setPower(false);        // Stop turns the lamp off too
         state.samples = [];     // and ends the live graph
@@ -1008,7 +1039,7 @@
           return;
         }
         if (hasSamples()) state.sessions = state.sessions.filter((s) => !s.sample);
-        const session = { id: `local-${Date.now()}`, title: a.title, startedAt: a.startedAt, endedAt: new Date().toISOString(), seconds: a.seconds };
+        const session = { id: `local-${Date.now()}`, title: a.title, startedAt: a.startedAt, endedAt: new Date().toISOString(), seconds: a.seconds, light: a.light };
         state.sessions.push(session);
         persist();
         saveSessionRemote(session);
@@ -1257,6 +1288,7 @@
           return chip;
         }));
         $('#detailTime').textContent = formatDuration(book.dates.get(state.detailDate));
+        renderLightHistory(title);
         const noteKey = `${title}|${state.detailDate}`;
         const input = $('#noteInput');
         if (document.activeElement !== input || input.dataset.key !== noteKey) {
@@ -1286,6 +1318,69 @@
         };
         node.textContent = format(0);
         requestAnimationFrame(step);
+      }
+
+      /* Light while reading: every session of one book, laid end to end, the selected day highlighted */
+      function renderLightHistory(title) {
+        const host = $('#historyChart');
+        const all = allSessions()
+          .filter((s) => s.title === title)
+          .map((s) => (s.live && state.active ? { ...s, light: state.active.light } : s))
+          .sort((a, b) => new Date(a.startedAt) - new Date(b.startedAt));
+        const withLight = all.filter((s) => s.light && s.light.v && s.light.v.length);
+        const missing = all.length - withLight.length;
+        const values = withLight.flatMap((s) => s.light.v);
+        const lit = values.filter((v) => v > 0);
+        $('#histAvg').textContent = lit.length ? `${Math.round(lit.reduce((a, b) => a + b, 0) / lit.length)}%` : '–';
+        $('#histMax').textContent = lit.length ? `${Math.max(...lit)}%` : '–';
+        $('#histCount').textContent = String(all.length);
+        $('#historyNote').textContent = !withLight.length
+          ? 'Brightness is saved from your next session with this book.'
+          : missing ? `${missing} earlier ${missing === 1 ? 'session has' : 'sessions have'} no light record.`
+          : `Highlighted: ${formatChipDate(state.detailDate)}.`;
+        host.setAttribute('aria-label', withLight.length
+          ? `Brightness across ${withLight.length} sessions. Average ${$('#histAvg').textContent}, brightest ${$('#histMax').textContent}.`
+          : 'No brightness recorded yet.');
+
+        const NS = 'http://www.w3.org/2000/svg';
+        const make = (tag, attrs) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
+        const W = Math.max(240, Math.round(host.clientWidth) || 320);
+        const H = 150, top = 8, plotH = H - top - 24;
+        const svg = make('svg', { viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
+        svg.append(make('path', { d: [0, .5, 1].map((r) => `M0 ${top + plotH * r}H${W}`).join(''), stroke: 'var(--border-subtle)', 'stroke-dasharray': '2 4' }));
+        host.replaceChildren(svg);
+        if (!withLight.length) return;
+
+        const GAP = 8;
+        const weights = withLight.map((s) => Math.max(1, s.light.v.length - 1));
+        const total = weights.reduce((a, b) => a + b, 0);
+        const usable = W - GAP * (withLight.length - 1);
+        const defs = make('defs', {});
+        defs.innerHTML = '<linearGradient id="histFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4b93f" stop-opacity=".6"/><stop offset="1" stop-color="#f4b93f" stop-opacity="0"/></linearGradient>';
+        svg.append(defs);
+        let x0 = 0;
+        let lastLabel = null;
+        withLight.forEach((s, idx) => {
+          const w = (usable * weights[idx]) / total;
+          const v = s.light.v.length === 1 ? [s.light.v[0], s.light.v[0]] : s.light.v;
+          const pts = v.map((val, i) => [x0 + (i / (v.length - 1)) * w, top + (1 - val / 100) * plotH]);
+          const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('');
+          const day = dateKey(new Date(s.startedAt));
+          const on = day === state.detailDate;
+          svg.append(
+            make('path', { d: `${line}L${(x0 + w).toFixed(1)} ${top + plotH}L${x0.toFixed(1)} ${top + plotH}Z`, fill: on ? 'url(#histFill)' : 'var(--border-subtle)', 'fill-opacity': on ? 1 : 0.7 }),
+            make('path', { d: line, fill: 'none', stroke: on ? 'var(--text-primary)' : 'var(--color-shadow)', 'stroke-width': on ? 2 : 1.5, 'stroke-linejoin': 'round' })
+          );
+          if (day !== lastLabel && w >= 36) {   // one date label per day, only when there is room
+            const [, mm, dd] = day.split('-').map(Number);
+            const label = make('text', { x: x0.toFixed(1), y: H - 6 });
+            label.textContent = `${mm}/${dd}`;
+            if (on) label.setAttribute('style', 'fill: var(--text-primary); font-weight: 600');
+            svg.append(label);
+            lastLabel = day;
+          }
+          x0 += w + GAP;
+        });
       }
 
       /* ---------- render: report ---------- */
@@ -1584,9 +1679,14 @@
 
       /* ---------- timers ---------- */
       setInterval(() => {
-        if (state.active && state.on) {
-          state.active.seconds += 1;
-          if (state.active.seconds % 10 === 0) store.set('folio-active', state.active);
+        if (state.active) {
+          state.active.tick = (state.active.tick || 0) + 1;            // wall-clock seconds, pauses included
+          if (state.on) state.active.seconds += 1;                      // reading time counts only with the light on
+          if (!state.active.light) state.active.light = { step: LIGHT_STEP, v: [] };
+          if (state.active.tick % LIGHT_STEP === 0) {
+            state.active.light.v.push(currentBrightness());
+            store.set('folio-active', state.active);
+          } else if (state.active.seconds % 10 === 0 && state.on) store.set('folio-active', state.active);
         }
         if (state.view === 'light') renderLight();
       }, 1000);
