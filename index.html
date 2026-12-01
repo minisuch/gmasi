@@ -689,43 +689,48 @@
   <script>
     /*
      * Supabase (optional)
-     * Fill in both values to store sessions and notes in Supabase. Leave them empty to keep data in this browser (localStorage).
-     * Run once in the Supabase SQL Editor:
+     * Fill in both values to store sessions, notes and covers in Supabase. Leave them empty to keep data in
+     * this browser only (localStorage). Shelf, Report and the book page read whichever store is active.
+     *   SUPABASE_URL      Project Settings → Data API → Project URL   (https://xxxx.supabase.co)
+     *   SUPABASE_ANON_KEY Project Settings → API Keys → publishable key (sb_publishable_…) or legacy anon key (eyJ…)
      *
-     *   create table reading_sessions (
+     * Run once in the Supabase SQL Editor (copy everything between the lines):
+     * ------------------------------------------------------------------------------------------------------------
+     *   create table if not exists reading_sessions (
      *     id bigint generated always as identity primary key,
      *     title text not null,
      *     started_at timestamptz not null,
      *     ended_at timestamptz not null,
-     *     seconds integer not null
+     *     seconds integer not null,
+     *     light jsonb                     -- brightness every 30 s: {"step":30,"v":[62,64,…]}
      *   );
-     *   create table book_notes (
+     *   create table if not exists book_notes (
      *     title text not null,
      *     read_date date not null,
      *     note text not null default '',
      *     primary key (title, read_date)
      *   );
-     *   alter table reading_sessions enable row level security;
-     *   alter table book_notes enable row level security;
-     *   create policy "folio anon" on reading_sessions for all to anon using (true) with check (true);
-     *   create policy "folio anon" on book_notes for all to anon using (true) with check (true);
-     *   create table book_covers (
+     *   create table if not exists book_covers (
      *     title text primary key,
      *     cover_url text not null,
      *     author text,
      *     source text
      *   );
-     *   alter table reading_sessions add column light jsonb;   -- brightness every 30 s: {"step":30,"v":[62,64,…]}
+     *   alter table reading_sessions enable row level security;
+     *   alter table book_notes enable row level security;
      *   alter table book_covers enable row level security;
+     *   create policy "folio anon" on reading_sessions for all to anon using (true) with check (true);
+     *   create policy "folio anon" on book_notes for all to anon using (true) with check (true);
      *   create policy "folio anon" on book_covers for all to anon using (true) with check (true);
+     * ------------------------------------------------------------------------------------------------------------
+     * Note: these policies let anyone with the key read and write, and every visitor shares one set of records.
+     * That suits a single lamp / class demo. Add Supabase Auth before using it with several people.
      *
      * Book covers are looked up live from Google Books (no key) with Open Library as a fallback.
      * Only the cover URL is stored, never the image itself.
-     *
-     * Note: these policies let anyone with the anon key read and write. Use them for class demos only.
      */
-    const SUPABASE_URL = '';
-    const SUPABASE_ANON_KEY = '';
+    const SUPABASE_URL = 'https://vbtykomgxyhkyqlizukf.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_pkhYmyMeofWz78EgX1koXQ_XLEJGBgp';   // publishable key: safe to ship in the page
     // Optional. Without a key, Google Books shares a small public quota and may answer 429 (too many requests);
     // the page then falls back to Open Library. A free key from Google Cloud Console (Books API) avoids that.
     // Restrict the key to your site's address, because it is visible in the page source.
@@ -856,7 +861,7 @@
         });
       }
       if (!Array.isArray(state.sessions) || state.sessions.some((s) => s.sample)) {
-        state.sessions = makeSampleSessions();
+        state.sessions = remoteEnabled ? [] : makeSampleSessions();   // with Supabase, show only real records
         store.set('folio-sessions', state.sessions);
       }
       const hasSamples = () => state.sessions.some((s) => s.sample);
@@ -963,7 +968,13 @@
       async function sb(path, options = {}) {
         const response = await fetch(`${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/${path}`, {
           ...options,
-          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json', ...(options.headers || {}) }
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            // legacy anon keys are JWTs and also go in Authorization; new publishable keys (sb_publishable_…) must not
+            ...(SUPABASE_ANON_KEY.startsWith('eyJ') ? { Authorization: `Bearer ${SUPABASE_ANON_KEY}` } : {}),
+            'Content-Type': 'application/json',
+            ...(options.headers || {})
+          }
         });
         if (!response.ok) throw new Error(`${response.status} ${await response.text()}`);
         return response.status === 204 ? null : response.json().catch(() => null);
