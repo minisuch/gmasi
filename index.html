@@ -252,13 +252,10 @@
     .strip-status .status-dot.is-on { background: var(--text-primary); box-shadow: none; }                          /* connected: solid ink */
     .led-inline { display: flex; align-items: center; gap: var(--space-3); }
     .strip-brightness { display: flex; align-items: baseline; gap: var(--space-2); }
-    .rec-banner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: var(--size-hit); padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-shell); background: var(--surface-raised); box-shadow: var(--effect-raised); font-weight: 600; text-align: left; }
-    .rec-banner[hidden] { display: none; }
-    .rec-status { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
-    .rec-status span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .rec-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--accent); }
-    .rec-dot.is-paused { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-secondary); }
-    .rec-open { flex: none; color: var(--text-secondary); }
+    /* Recording signal sits on the tab that opens it: amber = recording, hollow = paused */
+    .tab-dot { display: inline-block; width: 8px; height: 8px; margin-left: var(--space-2); border-radius: 50%; background: var(--accent); vertical-align: middle; }
+    .tab-dot[hidden] { display: none; }
+    .tab-dot.is-paused { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-secondary); }
     /* Reading now: input on top, today's record in its own raised panel */
     .today-panel { display: grid; gap: var(--space-3); margin-top: var(--space-4); padding: var(--space-4); border-radius: var(--radius-nested); background: var(--surface-base); box-shadow: var(--effect-raised); }
     .panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
@@ -495,15 +492,11 @@
       <div class="light-stack">
         <div class="mode-toggle" role="tablist" aria-label="Light mode">
           <button class="mode-tab" id="tabLamp" type="button" role="tab" aria-selected="true" aria-controls="panelLamp" data-mode="lamp">Lamp</button>
-          <button class="mode-tab" id="tabReading" type="button" role="tab" aria-selected="false" aria-controls="panelReading" data-mode="reading">Reading</button>
+          <button class="mode-tab" id="tabReading" type="button" role="tab" aria-selected="false" aria-controls="panelReading" data-mode="reading">Reading<span class="tab-dot" id="readingDot" aria-hidden="true" hidden></span><span class="sr-only" id="readingState"></span></button>
         </div>
 
         <!-- Lamp mode: just use the light. Same structure as Reading: strip, then a titled card -->
         <div class="mode-panel" id="panelLamp" role="tabpanel" aria-labelledby="tabLamp">
-          <button class="rec-banner" id="recBanner" type="button" hidden>
-            <span class="rec-status"><span class="rec-dot" id="recDot"></span><span id="recBannerText">Recording</span></span>
-            <span class="rec-open">Open →</span>
-          </button>
           <div class="mode-strip">
             <p class="strip-status"><span class="label">Sensor</span><span class="status-dot" id="sensorDot"></span><span id="sensorStatus">Not connected</span></p>
             <button class="btn" id="connectButton" type="button">Connect</button>
@@ -1110,13 +1103,10 @@
         $('#tabReading').tabIndex = reading ? 0 : -1;
         $('#panelLamp').hidden = reading;
         $('#panelReading').hidden = !reading;
-        // While a session is open, Lamp mode keeps its status visible
-        const banner = $('#recBanner');
-        banner.hidden = !(state.active && !reading);
-        if (state.active && !reading) {
-          $('#recBannerText').textContent = `${state.on ? 'Recording' : 'Paused'} “${state.active.title}” · ${formatDuration(state.active.seconds)}`;
-          $('#recDot').classList.toggle('is-paused', !state.on);
-        }
+        // A reading session shows as a dot on the Reading tab
+        $('#readingDot').hidden = !state.active;
+        $('#readingDot').classList.toggle('is-paused', Boolean(state.active && !state.on));
+        $('#readingState').textContent = state.active ? (state.on ? ', recording' : ', paused') : '';
         $('#stripBrightness').textContent = `${state.brightness}%`;
         $('#sensorStatus').textContent = state.serialPort ? 'Connected' : 'Not connected';
         $('#sensorDot').classList.toggle('is-on', Boolean(state.serialPort));
@@ -1435,7 +1425,6 @@
         event.preventDefault();
         setLightMode(state.lightMode === 'lamp' ? 'reading' : 'lamp', true);
       });
-      $('#recBanner').addEventListener('click', () => setLightMode('reading'));
       $('#brightnessRange').addEventListener('input', (event) => {
         state.brightness = Number(event.target.value);
         store.set('folio-brightness', state.brightness);
