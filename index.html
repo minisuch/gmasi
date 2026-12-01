@@ -119,7 +119,10 @@
       color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--type-label); line-height: var(--lh-label);
     }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-secondary); }
-    .status-pill.is-on .status-dot { background: var(--accent); }
+    .status-pill.is-on .status-dot { background: var(--accent); }                 /* amber = the light is on, nothing else */
+    .status-pill.is-paused .status-dot { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-secondary); }
+    .link-icon { width: 14px; height: 14px; flex: none; fill: none; stroke: var(--text-primary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .link-icon[hidden] { display: none; }
 
     .tabbar {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
@@ -245,7 +248,8 @@
     .panel-card .nested { margin-top: 0; }
     .strip-status { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
     .strip-status .label { margin-right: var(--space-1); }
-    .strip-status .status-dot.is-on { background: var(--accent); }
+    .strip-status .status-dot { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-secondary); }   /* not connected: hollow */
+    .strip-status .status-dot.is-on { background: var(--text-primary); box-shadow: none; }                          /* connected: solid ink */
     .led-inline { display: flex; align-items: center; gap: var(--space-3); }
     .strip-brightness { display: flex; align-items: baseline; gap: var(--space-2); }
     .rec-banner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: var(--size-hit); padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-shell); background: var(--surface-raised); box-shadow: var(--effect-raised); font-weight: 600; text-align: left; }
@@ -478,7 +482,7 @@
           <span>About</span>
         </a>
       </nav>
-      <div class="status-pill" id="statusPill" role="status" aria-live="polite"><span class="status-dot"></span><span id="statusLabel">Sensor offline</span></div>
+      <div class="status-pill" id="statusPill" role="status" aria-live="polite"><svg class="link-icon" id="linkIcon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/></svg><span class="status-dot"></span><span id="statusLabel">Light off</span><span class="sr-only" id="linkText"></span></div>
     </div>
   </header>
 
@@ -1382,8 +1386,14 @@
       }
 
       function render() {
+        // Top-right status = the light only. Connection is a separate plug icon.
+        const paused = Boolean(state.active && !state.on);
         $('#statusPill').classList.toggle('is-on', state.on);
-        $('#statusLabel').textContent = state.serialPort ? 'Sensor connected' : state.active ? (state.on ? 'Recording' : 'Paused') : 'Sensor offline';
+        $('#statusPill').classList.toggle('is-paused', paused);
+        $('#statusLabel').textContent = state.active ? (state.on ? 'Recording' : 'Paused') : (state.on ? 'Light on' : 'Light off');
+        $('#linkIcon').toggleAttribute('hidden', !state.serialPort);   // SVG has no .hidden property
+        $('#linkText').textContent = state.serialPort ? ', lamp connected' : '';
+        $('#statusPill').title = state.serialPort ? 'Lamp connected' : 'Lamp not connected';
         if (state.view === 'light') renderLight();
         else if (state.view === 'shelf') renderShelf();
         else if (state.view === 'book') renderBook(state.bookTitle);
