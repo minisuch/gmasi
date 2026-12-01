@@ -1030,7 +1030,12 @@
       async function sendCommand(command) {
         if (!state.serialPort || !state.serialPort.writable) return;
         const writer = state.serialPort.writable.getWriter();
-        try { await writer.write(new TextEncoder().encode(`${JSON.stringify(command)}\n`)); }
+        // Lamp protocol (matches the Arduino sketch): power "P1"/"P0", brightness "B0".."B100", one per line
+        const text = command.command === 'power' ? `P${command.on ? 1 : 0}`
+          : command.command === 'brightness' ? `B${Math.round(command.value)}`
+          : null;
+        if (!text) { writer.releaseLock(); return; }
+        try { await writer.write(new TextEncoder().encode(`${text}\n`)); }
         catch (error) { toast(`Command failed: ${error.message}`); }
         finally { writer.releaseLock(); }
       }
@@ -1039,13 +1044,15 @@
         else if (Number.isFinite(reading.lux)) setPower(reading.lux > 0);
         if (Number.isFinite(reading.brightness)) {
           state.brightness = Math.max(0, Math.min(100, Math.round(reading.brightness)));
-          state.sensorBrightness = true;
+          state.sensorBrightness = true;   // the slider shows the lamp's real value; it stays usable
         }
         render();
       }
       function parseLine(line) {
         const value = line.trim();
         if (!value) return null;
+        const status = value.match(/^S([01]),(\d{1,3})$/);   // e.g. "S1,62" = on, 62 %
+        if (status) return { on: status[1] === '1', brightness: Number(status[2]) };
         try {
           const record = JSON.parse(value);
           return { lux: Number(record.lux), brightness: Number(record.brightness), on: typeof record.on === 'boolean' ? record.on : undefined };
@@ -1116,10 +1123,9 @@
         const range = $('#brightnessRange');
         const fromDevice = state.sensorBrightness;
         if (document.activeElement !== range) range.value = String(state.brightness);
-        range.disabled = fromDevice;
         range.style.setProperty('--fill', `${state.brightness}%`);
         $('#brightnessValue').textContent = `${state.brightness}%`;
-        $('#brightnessSource').textContent = state.serialPort && fromDevice ? 'From sensor' : 'Manual';
+        $('#brightnessSource').textContent = state.serialPort && fromDevice ? 'Lamp' : 'Manual';
 
         $('#connectButton').textContent = state.serialPort ? 'Connected' : 'Connect';
         $('#connectButton').disabled = Boolean(state.serialPort);
