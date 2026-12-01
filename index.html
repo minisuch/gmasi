@@ -216,9 +216,19 @@
     .session-row .field { flex: 1; min-width: 0; }
     /* Light screen: Lamp | Reading toggle (Figma: Mobile — Light toggle) */
     .light-stack { display: grid; gap: var(--space-4); }
-    .mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-shell); background: var(--surface-base); box-shadow: var(--effect-inset); }
-    .mode-tab { min-height: var(--size-hit); border: 0; border-radius: var(--radius-segment); background: transparent; color: var(--text-secondary); font-weight: 600; transition: background var(--motion-panel) ease-out, color var(--motion-panel) ease-out; }
-    .mode-tab[aria-selected="true"] { background: var(--surface-raised); box-shadow: var(--effect-raised); color: var(--text-primary); }
+    .mode-toggle { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-shell); background: var(--surface-base); box-shadow: var(--effect-inset); }
+    /* The raised white segment is one element that slides between the two tabs (panel motion, 180ms) */
+    .mode-toggle::before {
+      position: absolute; top: var(--space-1); bottom: var(--space-1); left: var(--space-1);
+      width: calc(50% - var(--space-1) * 1.5);
+      border-radius: var(--radius-segment); background: var(--surface-raised); box-shadow: var(--effect-raised);
+      content: ""; transition: transform var(--motion-panel) ease-out;
+    }
+    .mode-toggle[data-mode="reading"]::before { transform: translateX(calc(100% + var(--space-1))); }
+    .mode-tab { position: relative; z-index: 1; min-height: var(--size-hit); border: 0; border-radius: var(--radius-segment); background: transparent; color: var(--text-secondary); font-weight: 600; transition: color var(--motion-panel) ease-out; }
+    .mode-tab[aria-selected="true"] { color: var(--text-primary); }
+    .mode-panel.is-entering { animation: panel-in var(--motion-panel) ease-out; }
+    @keyframes panel-in { from { opacity: 0; transform: translateY(var(--space-1)); } to { opacity: 1; transform: none; } }
     .mode-panel { display: grid; gap: var(--space-6); }                 /* strip → card: 24 */
     .mode-panel[hidden] { display: none; }
     /* Lamp and Reading share one hierarchy: strip, then a titled card with
@@ -431,8 +441,11 @@
     @media (min-width: 1440px) {
       .topbar-inner, .page { width: min(88%, 1760px); }
     }
+    /* Report entrance: each bar is revealed from the bottom (fold motion 240ms, 40ms apart) */
+    .week-bar.rise { animation: bar-rise var(--motion-fold) ease-out both; animation-delay: var(--delay, 0ms); }
+    @keyframes bar-rise { from { clip-path: inset(100% 0 0 0 round var(--radius-pill)); } to { clip-path: inset(0 0 0 0 round var(--radius-pill)); } }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition-duration: 0ms !important; }
+      *, *::before, *::after { transition-duration: 0ms !important; animation: none !important; }
     }
   </style>
 </head>
@@ -1070,6 +1083,7 @@
       function renderLight() {
         ['#powerSwitch', '#powerSwitchStrip'].forEach((id) => $(id).setAttribute('aria-checked', String(state.on)));
         const reading = state.lightMode === 'reading';
+        $('.mode-toggle').dataset.mode = state.lightMode;
         $('#tabLamp').setAttribute('aria-selected', String(!reading));
         $('#tabReading').setAttribute('aria-selected', String(reading));
         $('#tabLamp').tabIndex = reading ? -1 : 0;
@@ -1247,6 +1261,23 @@
         node.style.height = `${node.scrollHeight + 2}px`;   // +2 for the 1px top and bottom border
       }
 
+      /* Count a number up from 0 (480ms, ease-out). A later call cancels a running count. */
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      function countTo(node, target, format, animate) {
+        node._count = (node._count || 0) + 1;
+        const id = node._count;
+        if (!animate || reduceMotion.matches || !target) { node.textContent = format(target); return; }
+        const start = performance.now();
+        const step = (now) => {
+          if (node._count !== id) return;
+          const t = Math.min(1, (now - start) / 480);
+          node.textContent = format(target * (1 - Math.pow(1 - t, 3)));
+          if (t < 1) requestAnimationFrame(step);
+        };
+        node.textContent = format(0);
+        requestAnimationFrame(step);
+      }
+
       /* ---------- render: report ---------- */
       function renderReport() {
         const start = weekStart();
@@ -1263,9 +1294,13 @@
         const top = max > 0 ? week.indexOf(max) : -1;
         const todayIdx = weekdayIndex(new Date());
 
+        const animateIn = state.animateReport;   // true only on the render right after entering the tab
+        state.animateReport = false;
+        const daysNode = el('span', 'mono', String(days));
         $('#reportHeadline').replaceChildren(
-          'You spent ', el('span', 'mono', String(days)), ` ${days === 1 ? 'day' : 'days'}`, el('br'), 'with Folio this week.'
+          'You spent ', daysNode, ` ${days === 1 ? 'day' : 'days'}`, el('br'), 'with Folio this week.'
         );
+        countTo(daysNode, days, (n) => String(Math.round(n)), animateIn);
         const bars = $('#weekBars');
         bars.setAttribute('aria-label', `Reading time by day: ${week.map((v, i) => `${DAY_NAMES[i]} ${formatDuration(v)}`).join(', ')}`);
         bars.replaceChildren(...week.map((v, i) => {
@@ -1273,15 +1308,17 @@
           if (v === 0) cls.push('is-empty');
           if (i === top) cls.push('is-top');
           if (i === todayIdx) cls.push('is-today');
+          if (animateIn) cls.push('rise');
           const bar = el('div', cls.join(' '), DAY_NAMES[i]);
           bar.style.setProperty('--h', `${max ? Math.max(22, (v / max) * 100) : 22}%`);
+          if (animateIn) bar.style.setProperty('--delay', `${i * 40}ms`);
           bar.title = `${DAY_FULL[i]}, ${formatDuration(v)}`;
           return bar;
         }));
         $('#reportFoot').textContent = top >= 0 ? `We met most on ${DAY_FULL[top]}.` : 'We have not met yet this week.';
-        $('#statTotal').textContent = formatDuration(total);
-        $('#statBooks').textContent = String(titles.size);
-        $('#statAvg').textContent = formatDuration(days ? total / days : 0);
+        countTo($('#statTotal'), total, formatDuration, animateIn);
+        countTo($('#statBooks'), titles.size, (n) => String(Math.round(n)), animateIn);
+        countTo($('#statAvg'), days ? total / days : 0, formatDuration, animateIn);
 
         const buckets = { dawn: 0, morning: 0, day: 0, evening: 0, night: 0 };
         allSessions().forEach((s) => {
@@ -1317,6 +1354,7 @@
         if (hash.startsWith('book/')) { view = 'book'; bookTitle = hash.slice(5); }
         else if (['light', 'shelf', 'report', 'about'].includes(hash)) view = hash;
         if (state.view !== view) window.scrollTo(0, 0);
+        if (state.view !== view && view === 'report') state.animateReport = true;
         state.view = view;
         state.bookTitle = bookTitle;
         document.querySelectorAll('.view').forEach((v) => { v.hidden = v.id !== `view-${view}`; });
@@ -1352,9 +1390,17 @@
       /* ---------- events ---------- */
       ['#powerSwitch', '#powerSwitchStrip'].forEach((id) => $(id).addEventListener('click', () => setPower(!state.on)));
       function setLightMode(mode, focus) {
+        const changed = state.lightMode !== mode;
         state.lightMode = mode;
         store.set('folio-light-mode', mode);
         render();
+        if (changed) {   // fade the newly shown panel in
+          const panel = $(mode === 'reading' ? '#panelReading' : '#panelLamp');
+          panel.classList.remove('is-entering');
+          void panel.offsetWidth;
+          panel.classList.add('is-entering');
+          panel.addEventListener('animationend', () => panel.classList.remove('is-entering'), { once: true });
+        }
         if (focus) $(mode === 'reading' ? '#tabReading' : '#tabLamp').focus();
       }
       document.querySelectorAll('.mode-tab').forEach((tab) => tab.addEventListener('click', () => setLightMode(tab.dataset.mode)));
