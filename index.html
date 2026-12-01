@@ -67,7 +67,7 @@
       --motion-press: 160ms;      /* slowed from 120 */
       --motion-panel: 300ms;      /* slowed from 180 */
       --motion-fold: 400ms;       /* slowed from 240 */
-      --motion-toggle: 800ms;     /* Lamp | Reading segment slide */
+      --motion-toggle: 400ms;     /* Lamp | Reading segment slide */
       --motion-count: 800;        /* number count-up, ms (read by JS) */
       --stagger-bar: 100ms;       /* delay between report bars */
 
@@ -220,7 +220,7 @@
     /* Light screen: Lamp | Reading toggle (Figma: Mobile — Light toggle) */
     .light-stack { display: grid; gap: var(--space-4); }
     .mode-toggle { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-shell); background: var(--surface-base); box-shadow: var(--effect-inset); }
-    /* The raised white segment is one element that slides between the two tabs (800ms) */
+    /* The raised white segment is one element that slides between the two tabs (400ms) */
     .mode-toggle::before {
       position: absolute; top: var(--space-1); bottom: var(--space-1); left: var(--space-1);
       width: calc(50% - var(--space-1) * 1.5);
