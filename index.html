@@ -210,10 +210,14 @@
       background: transparent; appearance: none; -webkit-appearance: none;
       --fill: 62%;
     }
-    .range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--fill), var(--border-subtle) var(--fill)); }
-    .range::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--fill), var(--border-subtle) var(--fill)); }
-    .range::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--text-primary); -webkit-appearance: none; }
-    .range::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--text-primary); }
+    .range { --track-fill: var(--accent); --thumb: var(--text-primary); }
+    .range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--track-fill) var(--fill), var(--border-subtle) var(--fill)); }
+    .range::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--track-fill) var(--fill), var(--border-subtle) var(--fill)); }
+    .range::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--thumb); -webkit-appearance: none; transition: background var(--motion-panel) ease-out; }
+    .range::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--thumb); }
+    /* Lamp off: brightness reads as inactive (gray, no amber) but stays usable — moving it turns the lamp on */
+    .slider-card.is-off .range { --track-fill: var(--color-shadow); --thumb: var(--color-shadow); }
+    .slider-card.is-off .slider-value, .strip-brightness.is-off .slider-value { color: var(--text-secondary); }
     .range:disabled { opacity: .6; }
     .slider-scale { display: flex; justify-content: space-between; }
 
@@ -1158,6 +1162,8 @@
         $('#readingDot').classList.toggle('is-paused', Boolean(state.active && !state.on));
         $('#readingState').textContent = state.active ? (state.on ? ', recording' : ', paused') : '';
         $('#stripBrightness').textContent = `${state.brightness}%`;
+        $('.strip-brightness').classList.toggle('is-off', !state.on);
+        $('#panelLamp .slider-card').classList.toggle('is-off', !state.on);
         $('#sensorStatus').textContent = state.serialPort ? 'Connected' : 'Not connected';
         $('#sensorDot').classList.toggle('is-on', Boolean(state.serialPort));
         $('#sensorHint').textContent = state.serialPort
@@ -1169,7 +1175,7 @@
         if (document.activeElement !== range) range.value = String(state.brightness);
         range.style.setProperty('--fill', `${state.brightness}%`);
         $('#brightnessValue').textContent = `${state.brightness}%`;
-        $('#brightnessSource').textContent = state.serialPort && fromDevice ? 'Lamp' : 'Manual';
+        $('#brightnessSource').textContent = !state.on ? 'Off' : state.serialPort && fromDevice ? 'Lamp' : 'Manual';
 
         $('#connectButton').textContent = state.serialPort ? 'Connected' : 'Connect';
         $('#connectButton').disabled = Boolean(state.serialPort);
@@ -1543,6 +1549,7 @@
         state.brightness = Number(event.target.value);
         store.set('folio-brightness', state.brightness);
         if (state.serialPort) sendCommand({ command: 'brightness', value: state.brightness });
+        if (!state.on) setPower(true);   // adjusting brightness while off turns the lamp on at that level
         render();
       });
       $('#sessionForm').addEventListener('submit', (event) => {
