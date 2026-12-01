@@ -64,9 +64,12 @@
       --type-body: 14px;    --lh-body: 21px;
       --type-label: 12px;   --lh-label: 16px;
 
-      --motion-press: 120ms;
-      --motion-panel: 180ms;
-      --motion-fold: 240ms;
+      --motion-press: 160ms;      /* slowed from 120 */
+      --motion-panel: 300ms;      /* slowed from 180 */
+      --motion-fold: 400ms;       /* slowed from 240 */
+      --motion-toggle: 800ms;     /* Lamp | Reading segment slide */
+      --motion-count: 800;        /* number count-up, ms (read by JS) */
+      --stagger-bar: 100ms;       /* delay between report bars */
 
       --size-hit: 44px;
       --size-content: 1280px;
@@ -217,12 +220,12 @@
     /* Light screen: Lamp | Reading toggle (Figma: Mobile — Light toggle) */
     .light-stack { display: grid; gap: var(--space-4); }
     .mode-toggle { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-shell); background: var(--surface-base); box-shadow: var(--effect-inset); }
-    /* The raised white segment is one element that slides between the two tabs (panel motion, 180ms) */
+    /* The raised white segment is one element that slides between the two tabs (800ms) */
     .mode-toggle::before {
       position: absolute; top: var(--space-1); bottom: var(--space-1); left: var(--space-1);
       width: calc(50% - var(--space-1) * 1.5);
       border-radius: var(--radius-segment); background: var(--surface-raised); box-shadow: var(--effect-raised);
-      content: ""; transition: transform var(--motion-panel) ease-out;
+      content: ""; transition: transform var(--motion-toggle) ease-out;
     }
     .mode-toggle[data-mode="reading"]::before { transform: translateX(calc(100% + var(--space-1))); }
     .mode-tab { position: relative; z-index: 1; min-height: var(--size-hit); border: 0; border-radius: var(--radius-segment); background: transparent; color: var(--text-secondary); font-weight: 600; transition: color var(--motion-panel) ease-out; }
@@ -441,7 +444,7 @@
     @media (min-width: 1440px) {
       .topbar-inner, .page { width: min(88%, 1760px); }
     }
-    /* Report entrance: each bar is revealed from the bottom (fold motion 240ms, 40ms apart) */
+    /* Report entrance: each bar is revealed from the bottom (fold motion 400ms, 100ms apart) */
     .week-bar.rise { animation: bar-rise var(--motion-fold) ease-out both; animation-delay: var(--delay, 0ms); }
     @keyframes bar-rise { from { clip-path: inset(100% 0 0 0 round var(--radius-pill)); } to { clip-path: inset(0 0 0 0 round var(--radius-pill)); } }
     @media (prefers-reduced-motion: reduce) {
@@ -1261,7 +1264,8 @@
         node.style.height = `${node.scrollHeight + 2}px`;   // +2 for the 1px top and bottom border
       }
 
-      /* Count a number up from 0 (480ms, ease-out). A later call cancels a running count. */
+      /* Count a number up from 0 (--motion-count, ease-out). A later call cancels a running count. */
+      const COUNT_MS = Number(getComputedStyle(document.documentElement).getPropertyValue('--motion-count')) || 800;
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       function countTo(node, target, format, animate) {
         node._count = (node._count || 0) + 1;
@@ -1270,7 +1274,7 @@
         const start = performance.now();
         const step = (now) => {
           if (node._count !== id) return;
-          const t = Math.min(1, (now - start) / 480);
+          const t = Math.min(1, (now - start) / COUNT_MS);
           node.textContent = format(target * (1 - Math.pow(1 - t, 3)));
           if (t < 1) requestAnimationFrame(step);
         };
@@ -1311,7 +1315,7 @@
           if (animateIn) cls.push('rise');
           const bar = el('div', cls.join(' '), DAY_NAMES[i]);
           bar.style.setProperty('--h', `${max ? Math.max(22, (v / max) * 100) : 22}%`);
-          if (animateIn) bar.style.setProperty('--delay', `${i * 40}ms`);
+          if (animateIn) bar.style.setProperty('--delay', `calc(var(--stagger-bar) * ${i})`);
           bar.title = `${DAY_FULL[i]}, ${formatDuration(v)}`;
           return bar;
         }));
