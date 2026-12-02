@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="454" viewBox="0 0 390 454" font-family="'Noto Sans KR', 'Pretendard', 'Apple SD Gothic Neo', sans-serif">
+  <rect width="390" height="454" fill="#FFFFFF"/>
+
+  <!-- 헤더 -->
+  <text x="20" y="52" font-size="20" font-weight="700" fill="#18181B">보유 중인 카트리지</text>
+  <text x="370" y="52" font-size="14" fill="#6B7280" text-anchor="end">4개</text>
+
+  <!-- 1. 강릉 보헤미안 박이추 커피 80% -->
+  <g>
+    <circle cx="104.5" cy="116" r="28" fill="none" stroke="#F1F1F3" stroke-width="8"/>
+    <circle cx="104.5" cy="116" r="28" fill="none" stroke="#3F3F46" stroke-width="8" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="35.2" transform="rotate(-90 104.5 116)"/>
+    <text x="104.5" y="122" font-size="17" font-weight="700" fill="#18181B" text-anchor="middle">80%</text>
+    <text x="104.5" y="182" font-size="15" font-weight="700" fill="#18181B" text-anchor="middle">보헤미안 박이추 커피</text>
+    <text x="104.5" y="202" font-size="13" fill="#6B7280" text-anchor="middle">강릉 · 커피</text>
+  </g>
+
+  <!-- 2. 평창 유기농 메밀차 34% -->
+  <g>
+    <circle cx="285.5" cy="116" r="28" fill="none" stroke="#F1F1F3" stroke-width="8"/>
+    <circle cx="285.5" cy="116" r="28" fill="none" stroke="#3F3F46" stroke-width="8" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="116.1" transform="rotate(-90 285.5 116)"/>
+    <text x="285.5" y="122" font-size="17" font-weight="700" fill="#18181B" text-anchor="middle">34%</text>
+    <text x="285.5" y="182" font-size="15" font-weight="700" fill="#18181B" text-anchor="middle">유기농 메밀차</text>
+    <text x="285.5" y="202" font-size="13" fill="#6B7280" text-anchor="middle">평창 · 차</text>
+  </g>
+
+  <!-- 3. 이천 달콤 쌀 라떼 55% -->
+  <g>
+    <circle cx="104.5" cy="266" r="28" fill="none" stroke="#F1F1F3" stroke-width="8"/>
+    <circle cx="104.5" cy="266" r="28" fill="none" stroke="#3F3F46" stroke-width="8" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="79.2" transform="rotate(-90 104.5 266)"/>
+    <text x="104.5" y="272" font-size="17" font-weight="700" fill="#18181B" text-anchor="middle">55%</text>
+    <text x="104.5" y="332" font-size="15" font-weight="700" fill="#18181B" text-anchor="middle">달콤 쌀 라떼</text>
+    <text x="104.5" y="352" font-size="13" fill="#6B7280" text-anchor="middle">이천 · 라떼</text>
+  </g>
+
+  <!-- 4. 강릉 사과 에이드 2% (소진 임박) -->
+  <g>
+    <circle cx="285.5" cy="266" r="28" fill="none" stroke="#FFE4E8" stroke-width="8"/>
+    <circle cx="285.5" cy="266" r="28" fill="none" stroke="#E11D48" stroke-width="8" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="172.4" transform="rotate(-90 285.5 266)"/>
+    <text x="285.5" y="272" font-size="17" font-weight="700" fill="#E11D48" text-anchor="middle">2%</text>
+    <text x="285.5" y="332" font-size="15" font-weight="700" fill="#18181B" text-anchor="middle">사과 에이드</text>
+    <text x="285.5" y="352" font-size="13" font-weight="500" fill="#BE123C" text-anchor="middle">강릉 · 곧 소진</text>
+  </g>
+
+  <!-- 재주문 버튼 -->
+  <rect x="20" y="378" width="350" height="52" rx="26" fill="#18181B"/>
+  <text x="195" y="409" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">강릉 사과 에이드 재주문하기</text>
+</svg>

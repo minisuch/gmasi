@@ -1,0 +1,207 @@
+[ 3912503ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3A%EC%95%84%EB%AA%AC%EB%93%9C&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 3930544ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AThe%20Old%20Man%20and%20the%20Sea%20inauthor%3AErnest%20Hemingway&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 3930649ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3ADemian%20inauthor%3AHermann%20Hesse&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 3930651ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AThe%20Stranger%20inauthor%3AAlbert%20Camus&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 3975541ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3ADemian&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 4076984ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3A%EC%95%84%EB%AA%AC%EB%93%9C&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 5154968ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5155968ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5155968ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5156969ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5157968ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5157969ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5158967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5159967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5159968ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5160968ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5161967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5161968ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5162968ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5163968ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5163969ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5164967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5165967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5165968ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5166967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5167967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5167968ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5168967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5169967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5169967ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5170967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5171967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5171968ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5172967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5173967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5173967ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5174967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5175967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5175967ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5176968ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5177968ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5177969ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5178966ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5179967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5179967ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5180968ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5181967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5181967ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5182968ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5183967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5183968ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5184966ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5185968ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5185968ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5186967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5187967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5187968ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5188967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5189967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5189968ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5190967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5191967ms] TypeError: Cannot read properties of null (reading 'setAttribute')
+    at renderLight (http://folio.test/:1027:26)
+    at http://folio.test/:1422:37
+[ 5191967ms] TypeError: Cannot read properties of null (reading 'replaceChildren')
+    at renderChart (http://folio.test/:1082:14)
+    at http://folio.test/:1427:37
+[ 5192617ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3APachinko%20inauthor%3AMin%20Jin%20Lee&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 5193325ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AAlmond%20inauthor%3ASohn%20Won-pyung&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 5193444ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AThe%20Dallergut%20Dream%20Department%20Store%20inauthor%3ALee%20Mi-ye&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 5953774ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3ACosmos%20inauthor%3ACarl%20Sagan&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 5953777ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AAlmond%20inauthor%3ASohn%20Won-pyung&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 5953893ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3ADemian%20inauthor%3AHermann%20Hesse&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 5954768ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AThe%20Dallergut%20Dream%20Department%20Store%20inauthor%3ALee%20Mi-ye&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 5954768ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3APachinko%20inauthor%3AMin%20Jin%20Lee&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 6154785ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AAlmond%20inauthor%3ASohn%20Won-pyung&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 6576821ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3ADemian%20inauthor%3AHermann%20Hesse&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 6803533ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3A%EC%95%84%EB%AA%AC%EB%93%9C&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 6880898ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3A%EC%95%84%EB%AA%AC%EB%93%9C&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 6937816ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3A%EC%95%84%EB%AA%AC%EB%93%9C&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 7214603ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AThe%20Stranger%20inauthor%3AAlbert%20Camus&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 7214623ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AThe%20Old%20Man%20and%20the%20Sea%20inauthor%3AErnest%20Hemingway&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 7215324ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3ADemian%20inauthor%3AHermann%20Hesse&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 8683927ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AAlmond%20inauthor%3ASohn%20Won-pyung&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[ 9238944ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AAlmond%20inauthor%3ASohn%20Won-pyung&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[10337079ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AThe%20Dallergut%20Dream%20Department%20Store%20inauthor%3ALee%20Mi-ye&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[10341257ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3APachinko%20inauthor%3AMin%20Jin%20Lee&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[10341983ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AAlmond%20inauthor%3ASohn%20Won-pyung&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[10346224ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3APachinko%20inauthor%3AMin%20Jin%20Lee&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[10351844ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AAlmond%20inauthor%3ASohn%20Won-pyung&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[10651802ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AThe%20Dallergut%20Dream%20Department%20Store%20inauthor%3ALee%20Mi-ye&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[10652384ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AAlmond%20inauthor%3ASohn%20Won-pyung&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[10652807ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3ACosmos%20inauthor%3ACarl%20Sagan&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[10657789ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AThe%20Dallergut%20Dream%20Department%20Store%20inauthor%3ALee%20Mi-ye&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[10657789ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AAlmond%20inauthor%3ASohn%20Won-pyung&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[10658260ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3AAlmond%20inauthor%3ASohn%20Won-pyung&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
+[10658261ms] [ERROR] Failed to load resource: the server responded with a status of 429 () @ https://www.googleapis.com/books/v1/volumes?q=intitle%3ADemian%20inauthor%3AHermann%20Hesse&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail)):1
