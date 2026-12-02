@@ -1032,7 +1032,10 @@
             } finally { reader.releaseLock(); }
           }
         } catch (error) {
-          if (error.name !== 'NotFoundError') toast(`Sensor connection failed: ${error.message}`);
+          // NotFoundError = no port chosen. Chrome also returns it without showing the picker when serial ports are blocked.
+          if (error.name === 'NotFoundError') toast('No lamp chosen. If no window opened, allow serial ports for this site in Chrome (lock icon → Site settings).');
+          else if (error.name === 'SecurityError') toast('Chrome blocked serial ports for this site. Allow them via the lock icon → Site settings.');
+          else toast(`Sensor connection failed: ${error.message}`);
           if (state.serialPort) { try { await state.serialPort.close(); } catch (_) {} }
           state.serialPort = null;
           state.sensorBrightness = false;
