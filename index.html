@@ -8,12 +8,13 @@
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     /*
      * Folio — e-ink design system (matches the Figma "e-ink design system" page)
      * Paper and ink only, in grays. No shadows, no gradients; depth comes from 2px ink lines.
-     * Selection is inverted (ink fill, paper text). One typeface: Familjen Grotesk, default spacing and leading.
+     * Selection is inverted (ink fill, paper text). Familjen Grotesk for text; DotGothic16 (single weight) for
+     * status, labels, numbers and time. Default spacing and leading.
      * Letter case: CAPS only on .label / .tag (1–3 words that name, tag or date something).
      * Never put a sentence or a proper noun (book titles, people, typefaces) in caps.
      */
@@ -33,7 +34,8 @@
       --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px; --space-12: 48px;
 
       --font: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
-      --t-display: 36px; --t-metric: 48px; --t-h2: 20px; --t-value: 16px; --t-title: 16px; --t-body: 14px; --t-caption: 12px; --t-label: 12px;
+      --font-dot: "DotGothic16", ui-monospace, monospace;   /* status, labels, numbers, time */
+      --t-display: 36px; --t-metric: 64px; --t-h2: 20px; --t-value: 16px; --t-title: 16px; --t-body: 14px; --t-caption: 12px; --t-label: 12px;
 
       --motion-press: 160ms;
       --motion-panel: 300ms;
@@ -254,7 +256,7 @@
     .history-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2); }
     .history-stats strong { display: block; font-size: var(--t-h2); font-weight: 700; font-variant-numeric: tabular-nums; }
     .history-chart { position: relative; }
-    .history-chart text { font-family: var(--font); font-size: 11px; fill: var(--ink-60); }
+    .history-chart text { font-size: 11px; fill: var(--ink-60); }
     .save-state { min-height: 16px; margin-top: var(--space-1); text-align: right; }
 
     /* ---------- Report ---------- */
@@ -312,6 +314,13 @@
       transition: opacity var(--motion-panel) ease-out, transform var(--motion-panel) ease-out;
     }
     .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+    /* DotGothic16: status, labels, tags, numbers, time. It has one weight, so never bold. */
+    .label, .tag, .tab, .mode-tab, .week-bar, .book-time, .back-link, .chart-tip, .live-metric, .live-metric small,
+    .slider-value, .big-numbers strong, .report-stats strong, .history-stats strong, .detail-time, .steps li::before,
+    .history-chart text, .meta-line {
+      font-family: var(--font-dot); font-weight: 400; font-synthesis: none;
+    }
 
     /* ---------- Tablet 640–1023: the mobile layout, centred; tabs move to the top bar ---------- */
     @media (min-width: 640px) {
@@ -1295,7 +1304,7 @@
             const [, mm, dd] = day.split('-').map(Number);
             const label = make('text', { x: x0.toFixed(1), y: H - 6 });
             label.textContent = `${mm}/${dd}`;
-            if (on) label.setAttribute('style', 'fill: var(--ink); font-weight: 700');
+            if (on) label.setAttribute('style', 'fill: var(--ink)');
             svg.append(label);
             lastLabel = day;
           }
