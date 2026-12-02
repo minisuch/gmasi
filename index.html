@@ -1085,7 +1085,7 @@
         $('#bookInput').disabled = active;
         if (active) $('#bookInput').value = state.active.title;
         $('#sessionButton').textContent = active ? 'Stop' : 'Start';
-        // Start = amber call to action; while recording, Stop shows the Pressed state (session is on)
+        // Start = inverted primary action; while recording, Stop is a plain outlined button
         $('#sessionButton').classList.toggle('is-active', !active);
         $('#sessionButton').setAttribute('aria-pressed', String(active));
         $('#sessionHint').textContent = active
@@ -1146,7 +1146,7 @@
 
       /* ---------- render: shelf ---------- */
       function bookNode(tag, title, sub, cover) {
-        const reading = tag === 'a' && isReading(title);   // amber marks only the book on your shelf being read now
+        const reading = tag === 'a' && isReading(title);   // the book being read now is shown inverted on the shelf
         const node = el(tag, `book${reading ? ' is-reading' : ''}`);
         if (tag === 'a') node.href = `#book/${encodeURIComponent(title)}`;
         if (!reading) node.style.setProperty('--cover', coverFor(title));
