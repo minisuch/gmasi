@@ -510,7 +510,7 @@
               </div>
               <ul class="suggest" id="bookSuggest" role="listbox" aria-label="Book suggestions" hidden></ul>
               <p class="hint" id="sessionHint">Search and pick a book to add its cover. Start turns the light on.</p>
-              <!-- the app suggests a light for the book; after Apply it shows what is on, with Undo and Change -->
+              <!-- the app suggests a light for the book; after Apply it shows what is on, with Change -->
               <div class="light-box nested" id="suggestBox" hidden>
                 <div class="card-head"><span class="label">Suggested light</span><span class="tag is-outline" id="suggestTag" hidden></span></div>
                 <p class="preset-line"><span class="preset-name" id="suggestName">–</span><span class="slider-value" id="suggestPct"></span></p>
@@ -524,7 +524,6 @@
                 <div class="applied-row">
                   <p class="preset-line"><span class="preset-name" id="appliedName">–</span><span class="slider-value" id="appliedPct"></span></p>
                   <div class="applied-actions">
-                    <button class="btn" id="appliedUndo" type="button">Undo</button>
                     <button class="btn" id="appliedChange" type="button" aria-expanded="false" aria-controls="readingPresets">Change</button>
                   </div>
                 </div>
@@ -2018,7 +2017,6 @@
       const readingTitle = () => (state.active ? state.active.title : $('#bookInput').value.trim());
       $('#suggestApply').addEventListener('click', () => { const t = readingTitle(); if (t) applyLight(t, suggestionFor(t).preset); });
       ['#suggestOther', '#appliedChange'].forEach((id) => $(id).addEventListener('click', () => { state.presetPicker = !state.presetPicker; render(); }));
-      $('#appliedUndo').addEventListener('click', undoLight);
       $('#presetEdit').addEventListener('click', () => { state.presetEditing = !state.presetEditing; render(); });
       $('#presetNew').addEventListener('click', () => openEditor(null));
       $('#presetRange').addEventListener('input', (event) => {
