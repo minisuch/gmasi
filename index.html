@@ -854,7 +854,7 @@
         presets: store.get('folio-presets', null) || DEFAULT_PRESETS.map((p) => ({ ...p, genres: [...p.genres] })),
         presetId: store.get('folio-preset', null),        // the preset last chosen (counts as on only while brightness matches it)
         genres: store.get('folio-genres', {}),            // title → genre key, from the book search
-        applied: null,                                   // { title, prev } after Apply, so Undo can go back
+        applied: null,                                   // { title } after Apply: the Reading card shows the light with Change
         presetPicker: false,                             // the preset list open inside the Reading card
         presetEditing: false,                            // Lamp card: tapping a preset opens the editor
         coverCache: store.get('folio-cover-cache', {}),  // automatic lookups for example and recommended books
@@ -869,7 +869,7 @@
       let noteTimer;
 
       /* ---------- helpers ---------- */
-      // action: { label, run } adds one button (e.g. Undo) and keeps the message up a little longer
+      // action: { label, run } adds one button and keeps the message up a little longer
       function toast(message, action) {
         const node = $('#toast');
         node.replaceChildren(el('span', '', message));
@@ -1114,11 +1114,6 @@
         if (!quiet) toast(`Saved ${fav.brightness}% as the light for “${title}”.`);
         render();
       }
-      function removeFav(title) {
-        delete state.favs[title];
-        persist();
-        if (remoteEnabled) sb(`book_lights?title=eq.${encodeURIComponent(title)}`, { method: 'DELETE' }).catch(() => {});
-      }
       // Set the lamp to the saved brightness and turn it on (works without a lamp too: the page uses it)
       function applyFav(title, { quiet = false } = {}) {
         const fav = state.favs[title];
@@ -1157,31 +1152,15 @@
         store.set('folio-preset', state.presetId);
         if (state.serialPort) sendCommand({ command: 'brightness', value: state.brightness });
       }
-      // Apply a preset for a book: the lamp changes, the book remembers it, and Undo can go back
+      // Apply a preset for a book: the lamp changes and the book remembers it
       function applyLight(title, preset, { quiet = false } = {}) {
-        const prev = { brightness: state.brightness, on: state.on, presetId: state.presetId, fav: state.favs[title] || null,
-          applied: state.applied && state.applied.title === title ? state.applied : null };   // Change → Undo goes back to the last applied light
+        const was = state.on && state.brightness !== preset.brightness ? ` (was ${state.brightness}%)` : '';
         setLight(preset.brightness, preset.id);
         setPower(true);
         saveFav(title, preset.brightness, { preset: preset.id, quiet: true });
-        state.applied = { title, prev };
+        state.applied = { title };
         state.presetPicker = false;
-        if (!quiet) {
-          const was = prev.on && prev.brightness !== preset.brightness ? ` (was ${prev.brightness}%)` : '';
-          toast(`${preset.name} applied · ${preset.brightness}%${was}`, { label: 'Undo', run: undoLight });
-        }
-        render();
-      }
-      function undoLight() {
-        const a = state.applied;
-        if (!a) return;
-        state.applied = a.prev.applied;
-        state.presetPicker = false;
-        setLight(a.prev.brightness, a.prev.presetId);
-        if (a.prev.fav) { state.favs[a.title] = a.prev.fav; persist(); saveFavRemote(a.title, a.prev.fav); }
-        else removeFav(a.title);
-        setPower(state.active ? true : a.prev.on);   // during a session the light stays on
-        toast(state.on ? `Back to ${state.brightness}%.` : 'Back to light off.');
+        if (!quiet) toast(`${preset.name} applied · ${preset.brightness}%${was}`);
         render();
       }
       // Preset buttons. Rebuilt only when something changed, so keyboard focus survives the 1 s refresh.
@@ -1487,7 +1466,7 @@
         renderChart();
       }
 
-      // Lamp card: the preset grid. Reading card: the suggested light, or the applied one with Undo / Change.
+      // Lamp card: the preset grid. Reading card: the suggested light, or the applied one with Change.
       function renderPresets() {
         renderPresetGrid($('#lampPresets'), (p) => {
           if (state.presetEditing) { openEditor(p); return; }
