@@ -195,6 +195,16 @@
     .chart-tip { position: absolute; top: 0; padding: 2px 6px; border-radius: 2px; background: var(--ink); color: var(--paper); font-size: var(--t-label); font-weight: 600; white-space: nowrap; transform: translateX(-50%); }
     .chart-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-4); color: var(--ink-60); font-size: var(--t-caption); text-align: center; }
 
+    /* Favorite light per book */
+    .fav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); padding-top: var(--space-3); border-top: var(--hair) dashed var(--ink-30); }
+    .fav-row[hidden] { display: none; }
+    .fav-info { display: flex; align-items: baseline; gap: var(--space-2); }
+    .fav-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .fav-actions .btn[hidden] { display: none; }
+    .fav-card { display: grid; gap: var(--space-3); }
+    .fav-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); }
+    .fav-big { font-size: var(--t-display); }
+
     /* book search */
     .suggest { position: absolute; left: 0; right: 0; top: calc(var(--size-hit) + var(--space-1)); z-index: 4; max-height: 320px; margin: 0; padding: var(--space-1); overflow-y: auto; list-style: none; border: var(--line) solid var(--ink); border-radius: var(--r-box); background: var(--paper); }
     .suggest[hidden] { display: none; }
@@ -317,7 +327,7 @@
 
     /* DotGothic16: status, labels, tags, numbers, time. It has one weight, so never bold. */
     .label, .tag, .tab, .mode-tab, .week-bar, .book-time, .back-link, .chart-tip, .live-metric, .live-metric small,
-    .slider-value, .big-numbers strong, .report-stats strong, .history-stats strong, .detail-time, .steps li::before,
+    .slider-value, .fav-big, .big-numbers strong, .report-stats strong, .history-stats strong, .detail-time, .steps li::before,
     .history-chart text, .meta-line {
       font-family: var(--font-dot); font-weight: 400; font-synthesis: none;
     }
@@ -446,6 +456,13 @@
               </div>
               <ul class="suggest" id="bookSuggest" role="listbox" aria-label="Book suggestions" hidden></ul>
               <p class="hint" id="sessionHint">Search and pick a book to add its cover. Start turns the light on.</p>
+              <div class="fav-row" id="favRow" hidden>
+                <p class="fav-info"><span class="label">Favorite light</span> <span class="slider-value" id="favValue">–</span></p>
+                <div class="fav-actions">
+                  <button class="btn" id="favApply" type="button">Apply</button>
+                  <button class="btn" id="favSave" type="button">Save 62%</button>
+                </div>
+              </div>
             </form>
             <section class="today-panel nested" aria-label="Today's reading">
               <div class="panel-head"><p class="caption" id="liveBook">Today</p><span class="label mono" id="liveClock">--:--</span></div>
@@ -482,6 +499,21 @@
           <div class="detail-inline">
             <h3 class="label">Time read</h3>
             <p class="detail-time" id="detailTime">0m</p>
+          </div>
+          <div class="detail-block">
+            <section class="card fav-card" aria-labelledby="favTitle">
+              <div class="card-head"><h3 class="label" id="favTitle">Favorite light</h3><span class="tag" id="favTag" hidden>Saved</span></div>
+              <div class="fav-main">
+                <p class="fav-big" id="favBig">–</p>
+                <p class="caption" id="favWhen">Nothing saved for this book yet.</p>
+              </div>
+              <p class="caption" id="favSuggest" hidden></p>
+              <div class="fav-actions">
+                <button class="btn is-active" id="favBookApply" type="button">Apply</button>
+                <button class="btn" id="favBookSaveAvg" type="button" hidden>Save average</button>
+                <button class="btn" id="favBookSaveNow" type="button">Save current</button>
+              </div>
+            </section>
           </div>
           <div class="detail-block">
             <section class="card history-panel" aria-label="Lamp brightness across every session of this book">
@@ -616,6 +648,13 @@
      *     note text not null default '',
      *     primary key (title, read_date)
      *   );
+     *   create table if not exists book_lights (     -- favorite light per book
+     *     title text primary key,
+     *     brightness integer not null,
+     *     saved_at timestamptz not null default now()
+     *   );
+     *   alter table book_lights enable row level security;
+     *   create policy "folio anon" on book_lights for all to anon using (true) with check (true);
      *   create table if not exists book_covers (
      *     title text primary key,
      *     cover_url text not null,
@@ -697,6 +736,7 @@
         active: store.get('folio-active', null),
         name: store.get('folio-name', 'Reader'),
         covers: store.get('folio-covers', {}),           // title → { url, author, source } picked by the reader
+        favs: store.get('folio-favs', {}),               // title → { brightness, savedAt }: the light that felt right for that book
         coverCache: store.get('folio-cover-cache', {}),  // automatic lookups for example and recommended books
         pick: null,                                      // suggestion chosen in the search list, before Start
         samples: [],
@@ -852,6 +892,7 @@
         store.set('folio-notes', state.notes);
         store.set('folio-active', state.active);
         store.set('folio-covers', state.covers);
+        store.set('folio-favs', state.favs);
       }
       function allSessions() {
         if (!state.active || state.active.seconds <= 0) return state.sessions;
@@ -889,18 +930,23 @@
         if (!remoteEnabled) return;
         try {
           const since = new Date(Date.now() - 90 * 86400000).toISOString();
-          const [rows, notes, covers] = await Promise.all([
+          const [rows, notes, covers, favs] = await Promise.all([
             sb(`reading_sessions?select=*&started_at=gte.${encodeURIComponent(since)}&order=started_at.asc`),
             sb('book_notes?select=*'),
-            sb('book_covers?select=*').catch((error) => { console.error(error); return null; })   // table is optional
+            sb('book_covers?select=*').catch((error) => { console.error(error); return null; }),   // table is optional
+            sb('book_lights?select=*').catch(() => null)                                            // table is optional
           ]);
           state.sessions = rows.map((r) => ({ id: String(r.id), title: r.title, startedAt: r.started_at, endedAt: r.ended_at, seconds: r.seconds, light: r.light || null }));
           state.notes = {};
           notes.forEach((n) => { state.notes[`${n.title}|${n.read_date}`] = n.note; });
           if (covers) covers.forEach((c) => { state.covers[c.title] = { url: c.cover_url, author: c.author, source: c.source }; });
+          if (favs) favs.forEach((f) => { state.favs[f.title] = { brightness: f.brightness, savedAt: f.saved_at }; });
+          state.remoteLoaded = true;
           persist();
           render();
         } catch (error) {
+          state.remoteLoaded = true;
+          render();
           toast('Could not load from Supabase. Showing records on this device.');
           console.error(error);
         }
@@ -920,6 +966,46 @@
           body: JSON.stringify({ title, cover_url: cover.url, author: cover.author || null, source: cover.source || null })
         }).catch((error) => console.error(error));
       }
+      function saveFavRemote(title, fav) {
+        if (!remoteEnabled) return;
+        sb('book_lights?on_conflict=title', {
+          method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify({ title, brightness: fav.brightness, saved_at: fav.savedAt })
+        }).catch((error) => console.error('book_lights not available; favorite kept on this device', error));
+      }
+
+      /* ---------- favorite light per book ---------- */
+      const clampPct = (v) => Math.max(0, Math.min(100, Math.round(v)));
+      function saveFav(title, brightness) {
+        const fav = { brightness: clampPct(brightness), savedAt: new Date().toISOString() };
+        state.favs[title] = fav;
+        persist();
+        saveFavRemote(title, fav);
+        toast(`Saved ${fav.brightness}% as the light for “${title}”.`);
+        render();
+      }
+      // Set the lamp to the saved brightness and turn it on (works without a lamp too: the page uses it)
+      function applyFav(title, { quiet = false } = {}) {
+        const fav = state.favs[title];
+        if (!fav) return false;
+        state.brightness = fav.brightness;
+        store.set('folio-brightness', state.brightness);
+        if (state.serialPort) sendCommand({ command: 'brightness', value: state.brightness });
+        setPower(true);
+        if (!quiet) toast(`Light set to ${fav.brightness}% for “${title}”.`);
+        render();
+        return true;
+      }
+      // Average brightness while the light was on, across every session of a book
+      function averageLight(title) {
+        const v = allSessions()
+          .filter((s) => s.title === title)
+          .map((s) => (s.live && state.active ? state.active.light : s.light))
+          .flatMap((l) => (l && l.v ? l.v : []))
+          .filter((x) => x > 0);
+        return v.length ? clampPct(v.reduce((a, b) => a + b, 0) / v.length) : null;
+      }
+
       function saveNoteRemote(title, date, note) {
         if (!remoteEnabled) return Promise.resolve();
         return sb('book_notes?on_conflict=title,read_date', {
@@ -937,10 +1023,11 @@
         state.pick = null;
         closeSuggest();
         state.active = { title, startedAt: new Date().toISOString(), seconds: 0, tick: 0, light: { step: LIGHT_STEP, v: [] } };
+        const usedFav = applyFav(title, { quiet: true });   // a saved favorite light for this book is used automatically
         setPower(true);
         state.active.light.v.push(currentBrightness());   // first value at the start
         persist();
-        toast(`Reading “${title}”.`);
+        toast(usedFav ? `Reading “${title}” at your saved ${state.brightness}%.` : `Reading “${title}”.`);
         render();
       }
       function endSession() {
@@ -1067,6 +1154,14 @@
         $('#readingDot').classList.toggle('is-paused', Boolean(state.active && !state.on));
         $('#readingState').textContent = state.active ? (state.on ? ', recording' : ', paused') : '';
         $('#stripBrightness').textContent = `${state.brightness}%`;
+        // favorite light for the book in the Reading card (the active book, or the title typed / picked)
+        const favTitle = state.active ? state.active.title : $('#bookInput').value.trim();
+        const fav = favTitle ? state.favs[favTitle] : null;
+        $('#favRow').hidden = !favTitle || (!fav && !state.active);
+        $('#favValue').textContent = fav ? `${fav.brightness}%` : '–';
+        $('#favApply').hidden = !fav || (state.on && state.brightness === fav.brightness);
+        $('#favSave').hidden = !state.active || (fav && fav.brightness === state.brightness);
+        $('#favSave').textContent = `Save ${state.brightness}%`;
         $('#lampTag').textContent = state.on ? 'On' : 'Off';
         $('#recTag').hidden = !state.active;
         $('#recTag').textContent = state.active && !state.on ? 'Paused' : 'Rec';
@@ -1199,7 +1294,7 @@
       /* ---------- render: book detail ---------- */
       function renderBook(title) {
         const book = booksFromSessions().find((b) => b.title === title);
-        if (!book) { location.hash = '#shelf'; return; }
+        if (!book) { if (remoteEnabled && !state.remoteLoaded) return; location.hash = '#shelf'; return; }   // wait for Supabase before deciding the book is missing
         const cover = $('#detailCover');
         cover.classList.toggle('is-reading', isReading(title));
         cover.style.setProperty('--cover', coverFor(title));
@@ -1223,6 +1318,7 @@
         }));
         $('#detailTime').textContent = formatDuration(book.dates.get(state.detailDate));
         renderLightHistory(title);
+        renderFavCard(title);
         const noteKey = `${title}|${state.detailDate}`;
         const input = $('#noteInput');
         if (document.activeElement !== input || input.dataset.key !== noteKey) {
@@ -1252,6 +1348,22 @@
         };
         node.textContent = format(0);
         requestAnimationFrame(step);
+      }
+
+      function renderFavCard(title) {
+        const fav = state.favs[title];
+        const avg = averageLight(title);
+        const when = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+        $('#favTag').hidden = !fav;
+        $('#favBig').textContent = fav ? `${fav.brightness}%` : '–';
+        $('#favWhen').textContent = fav ? `Saved on ${when.format(new Date(fav.savedAt))}. Start reading this book and the lamp uses it.` : 'Nothing saved for this book yet.';
+        $('#favSuggest').hidden = avg === null || (fav && fav.brightness === avg);
+        $('#favSuggest').textContent = avg === null ? '' : `While reading this book the light averaged ${avg}%.`;
+        $('#favBookApply').hidden = !fav;
+        $('#favBookSaveAvg').hidden = avg === null || (fav && fav.brightness === avg);
+        $('#favBookSaveAvg').textContent = avg === null ? 'Save average' : `Save ${avg}%`;
+        $('#favBookSaveNow').textContent = `Save current ${state.brightness}%`;
+        $('#favBookSaveNow').hidden = fav && fav.brightness === state.brightness;
       }
 
       /* Light while reading: every session of one book, laid end to end, the selected day highlighted */
@@ -1598,6 +1710,11 @@
             .catch((error) => { $('#saveState').textContent = 'Saved on this device only (Supabase failed)'; console.error(error); });
         }, 600);
       });
+      $('#favApply').addEventListener('click', () => { const t = state.active ? state.active.title : $('#bookInput').value.trim(); if (t) applyFav(t); });
+      $('#favSave').addEventListener('click', () => { if (state.active) saveFav(state.active.title, state.brightness); });
+      $('#favBookApply').addEventListener('click', () => { if (state.bookTitle) applyFav(state.bookTitle); });
+      $('#favBookSaveAvg').addEventListener('click', () => { const a = state.bookTitle && averageLight(state.bookTitle); if (a !== null && a !== false) saveFav(state.bookTitle, a); });
+      $('#favBookSaveNow').addEventListener('click', () => { if (state.bookTitle) saveFav(state.bookTitle, state.brightness); });
       $('#nameInput').addEventListener('input', (event) => {
         state.name = event.target.value.trim() || 'Reader';
         store.set('folio-name', state.name);
