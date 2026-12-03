@@ -8,13 +8,13 @@
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
   <style>
     /*
      * Folio — e-ink design system (matches the Figma "e-ink design system" page)
      * Paper and ink only, in grays. No shadows, no gradients; depth comes from 2px ink lines.
-     * Selection is inverted (ink fill, paper text). Familjen Grotesk for text; DotGothic16 (single weight) for
-     * status, labels, numbers and time. Default spacing and leading.
+     * Selection is inverted (ink fill, paper text). One typeface: DotGothic16. It has a single weight, so nothing
+     * is bold; hierarchy comes from size, case and ink-60 gray. Default spacing and leading.
      * Letter case: CAPS only on .label / .tag (1–3 words that name, tag or date something).
      * Never put a sentence or a proper noun (book titles, people, typefaces) in caps.
      */
@@ -33,8 +33,7 @@
 
       --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px; --space-12: 48px;
 
-      --font: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
-      --font-dot: "DotGothic16", ui-monospace, monospace;   /* status, labels, numbers, time */
+      --font: "DotGothic16", ui-monospace, monospace;   /* the only typeface (one weight) */
       --t-display: 36px; --t-metric: 64px; --t-h2: 20px; --t-value: 16px; --t-title: 16px; --t-body: 14px; --t-caption: 12px; --t-label: 12px;
 
       --motion-press: 160ms;
@@ -50,30 +49,31 @@
     }
 
     * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
+    html { -webkit-text-size-adjust: 100%; font-synthesis: none; }   /* never fake a bold or italic */
     body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); font-size: var(--t-body); font-weight: 400; }
     button, input, textarea { color: inherit; font: inherit; }
     button { cursor: pointer; }
     a { color: inherit; }
     h1, h2, h3, p, figure, blockquote { margin: 0; }
+    h1, h2, h3, strong, b, th { font-weight: 400; }
     :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
     .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
     .mono { font-variant-numeric: tabular-nums; }
 
     /* type */
-    .label { color: var(--ink-60); font-size: var(--t-label); font-weight: 600; text-transform: uppercase; }
+    .label { color: var(--ink-60); font-size: var(--t-label); text-transform: uppercase; }
     .caption, .hint { color: var(--ink-60); font-size: var(--t-caption); }
     .hint { margin-top: var(--space-2); }
     .body-secondary { color: var(--ink-60); }
-    .title { font-size: var(--t-title); font-weight: 600; }
-    .tag { display: inline-flex; align-items: center; padding: 2px var(--space-2); border-radius: 2px; background: var(--ink); color: var(--paper); font-size: var(--t-label); font-weight: 600; text-transform: uppercase; white-space: nowrap; }
+    .title { font-size: var(--t-title); }
+    .tag { display: inline-flex; align-items: center; padding: 2px var(--space-2); border-radius: 2px; background: var(--ink); color: var(--paper); font-size: var(--t-label); text-transform: uppercase; white-space: nowrap; }
     .tag[hidden] { display: none; }
     .rule { height: 0; margin: 0; border: 0; border-top: var(--hair) dashed var(--ink-30); }
 
     /* ---------- shell ---------- */
     .topbar { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: var(--line) solid var(--ink); }
     .topbar-inner { display: flex; height: 56px; align-items: center; justify-content: space-between; gap: var(--space-4); width: min(100% - var(--space-8), var(--size-content)); margin-inline: auto; }
-    .wordmark { font-size: var(--t-h2); font-weight: 700; text-decoration: none; }
+    .wordmark { font-size: var(--t-h2); text-decoration: none; }
     .status { display: inline-flex; min-height: var(--size-hit); align-items: center; gap: var(--space-2); }
     .status .label { color: var(--ink); }
     .status-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink); }   /* outlined = light off */
@@ -87,7 +87,7 @@
       padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
       background: var(--paper); border-top: var(--line) solid var(--ink);
     }
-    .tab { display: flex; min-height: 52px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: var(--r-control); font-size: var(--t-label); font-weight: 600; text-transform: uppercase; text-decoration: none; transition: background var(--motion-press) ease-out, color var(--motion-press) ease-out; }
+    .tab { display: flex; min-height: 52px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: var(--r-control); font-size: var(--t-label); text-transform: uppercase; text-decoration: none; transition: background var(--motion-press) ease-out, color var(--motion-press) ease-out; }
     .tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .tab[aria-current="page"] { background: var(--ink); color: var(--paper); }
 
@@ -95,21 +95,21 @@
     .view { padding-top: var(--space-6); }
     .view[hidden] { display: none; }
     .view-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-6); }
-    .view-title { font-size: var(--t-display); font-weight: 700; }
+    .view-title { font-size: var(--t-display); }
     .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); }
     .grid > * { grid-column: 1 / -1; min-width: 0; }
 
     /* ---------- boxes ---------- */
     .card { padding: var(--space-4); border: var(--line) solid var(--ink); border-radius: var(--r-box); background: var(--paper); }
     .card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-    .card-title { font-size: var(--t-h2); font-weight: 700; }
+    .card-title { font-size: var(--t-h2); }
     .nested { padding: var(--space-3); border: var(--hair) solid var(--ink); border-radius: var(--r-control); }
 
     /* ---------- controls ---------- */
     .btn {
       display: inline-flex; min-height: var(--size-hit); align-items: center; justify-content: center; gap: var(--space-2);
       padding: 0 var(--space-4); border: var(--line) solid var(--ink); border-radius: var(--r-control); background: var(--paper);
-      font-size: var(--t-title); font-weight: 600; white-space: nowrap;
+      font-size: var(--t-title); white-space: nowrap;
       transition: background var(--motion-press) ease-out, color var(--motion-press) ease-out;
     }
     .btn:active { background: var(--ink-10); }
@@ -138,7 +138,7 @@
       content: ""; transition: transform var(--motion-toggle) ease-out;
     }
     .mode-toggle[data-mode="reading"]::before { transform: translateX(calc(100% + var(--space-1))); }
-    .mode-tab { position: relative; z-index: 1; min-height: 40px; border: 0; border-radius: var(--r-control); background: transparent; font-size: var(--t-label); font-weight: 600; text-transform: uppercase; transition: color var(--motion-toggle) ease-out; }
+    .mode-tab { position: relative; z-index: 1; min-height: 40px; border: 0; border-radius: var(--r-control); background: transparent; font-size: var(--t-label); text-transform: uppercase; transition: color var(--motion-toggle) ease-out; }
     .mode-tab[aria-selected="true"] { color: var(--paper); }
     .tab-dot { display: inline-block; width: 6px; height: 6px; margin-left: var(--space-2); border-radius: 50%; background: currentColor; vertical-align: middle; }
     .tab-dot[hidden] { display: none; }
@@ -154,7 +154,7 @@
     .led-inline { display: flex; align-items: center; gap: var(--space-3); }
     .led-inline .label { color: var(--ink); }
     .strip-brightness { display: flex; align-items: baseline; gap: var(--space-2); }
-    .slider-value { font-size: var(--t-value); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .slider-value { font-size: var(--t-value); font-variant-numeric: tabular-nums; }
     .strip-brightness.is-off .slider-value { color: var(--ink-60); }
 
     .panel-card { display: grid; gap: var(--space-4); }
@@ -185,21 +185,65 @@
     .session-row .field { flex: 1; min-width: 0; }
     .today-panel { display: grid; gap: var(--space-3); }
     .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
-    .live-metric { font-size: var(--t-metric); font-weight: 700; font-variant-numeric: tabular-nums; }
-    .live-metric small { margin: 0 var(--space-2) 0 var(--space-1); color: var(--ink-60); font-size: var(--t-label); font-weight: 600; text-transform: uppercase; }
+    .live-metric { font-size: var(--t-metric); font-variant-numeric: tabular-nums; }
+    .live-metric small { margin: 0 var(--space-2) 0 var(--space-1); color: var(--ink-60); font-size: var(--t-label); text-transform: uppercase; }
     .goal { display: flex; align-items: center; gap: var(--space-3); }
     .goal .label { color: var(--ink); }
     .goal-track { flex: 1; height: 10px; overflow: hidden; border: var(--line) solid var(--ink); border-radius: var(--r-control); }
     .goal-track i { display: block; width: var(--progress, 0%); height: 100%; background: var(--ink); transition: width var(--motion-panel) ease-out; }
     .live-chart { position: relative; }
     .live-chart svg, .history-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-    .chart-tip { position: absolute; top: 0; padding: 2px 6px; border-radius: 2px; background: var(--ink); color: var(--paper); font-size: var(--t-label); font-weight: 600; white-space: nowrap; transform: translateX(-50%); }
+    .chart-tip { position: absolute; top: 0; padding: 2px 6px; border-radius: 2px; background: var(--ink); color: var(--paper); font-size: var(--t-label); white-space: nowrap; transform: translateX(-50%); }
     .chart-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-4); color: var(--ink-60); font-size: var(--t-caption); text-align: center; }
 
+    /* Light presets: named lights (Focus, Calm…) picked in Lamp, suggested and applied in Reading */
+    .presets { display: grid; gap: var(--space-2); }
+    .presets-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+    .presets-head .label { color: var(--ink); }
+    .text-btn { min-height: var(--size-hit); margin: calc((var(--size-hit) - 16px) / -2) calc(var(--space-2) * -1); padding: 0 var(--space-2); border: 0; background: transparent; color: var(--ink-60); }
+    .text-btn[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+    .preset-grid[hidden] { display: none; }
+    .preset-tile {
+      display: flex; min-width: 0; min-height: var(--size-hit); align-items: baseline; justify-content: space-between; gap: var(--space-2);
+      padding: var(--space-3); border: var(--line) solid var(--ink); border-radius: var(--r-box); background: var(--paper); text-align: left;
+      transition: background var(--motion-press) ease-out, color var(--motion-press) ease-out;
+    }
+    .preset-tile:active { background: var(--ink-10); }
+    .preset-tile[aria-pressed="true"] { background: var(--ink); color: var(--paper); }   /* selected = inverted */
+    .preset-tile.is-editing { border-style: dashed; }
+    .preset-name { min-width: 0; overflow: hidden; font-size: var(--t-title); text-overflow: ellipsis; white-space: nowrap; }
+    .btn-new { justify-self: start; border: var(--line) dashed var(--ink-30); color: var(--ink-60); font-size: var(--t-label); text-transform: uppercase; }
+    .light-box { display: grid; gap: var(--space-3); }
+    .light-box[hidden] { display: none; }
+    .light-box .card-head .label { color: var(--ink); }
+    .tag.is-outline { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 var(--hair) var(--ink); }
+    .preset-line { display: flex; min-width: 0; align-items: baseline; gap: var(--space-2); }
+    .preset-line .preset-name { font-size: var(--t-h2); }
+    .applied-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-4); }
+    .applied-row .preset-line { flex: 1 1 auto; }
+    .applied-row .preset-line .preset-name { font-size: var(--t-title); }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+    .pair .btn { min-width: 0; }
+    .applied-actions { display: flex; gap: var(--space-2); }
+
+    /* preset editor: a bottom sheet on phones, a centred dialog from tablet up */
+    .sheet {
+      width: 100%; max-width: 100%; max-height: calc(100dvh - var(--space-12)); margin: auto 0 0; padding: var(--space-3) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
+      overflow-y: auto; border: var(--line) solid var(--ink); border-bottom: 0; border-radius: 16px 16px 0 0; background: var(--paper); color: var(--ink);
+    }
+    .sheet[open] { display: grid; gap: var(--space-4); animation: sheet-in var(--motion-panel) ease-out; }
+    .sheet::backdrop { background: rgb(22 22 22 / .45); }
+    @keyframes sheet-in { from { transform: translateY(var(--space-6)); opacity: 0; } to { transform: none; opacity: 1; } }
+    .sheet-handle { width: 40px; height: 4px; margin: 0 auto; border-radius: 2px; background: var(--ink-30); }
+    .sheet-field { display: grid; gap: var(--space-2); }
+    .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .chip { min-height: 36px; padding: 0 var(--space-3); border: var(--line) solid var(--ink); border-radius: var(--r-control); background: var(--paper); font-size: var(--t-label); text-transform: uppercase; }
+    .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+    .btn-delete { justify-self: start; border-style: dashed; }
+    .btn-delete[hidden] { display: none; }
+
     /* Favorite light per book */
-    .fav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); padding-top: var(--space-3); border-top: var(--hair) dashed var(--ink-30); }
-    .fav-row[hidden] { display: none; }
-    .fav-info { display: flex; align-items: baseline; gap: var(--space-2); }
     .fav-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
     .fav-actions .btn[hidden] { display: none; }
     .fav-card { display: grid; gap: var(--space-3); }
@@ -214,7 +258,7 @@
     .suggest-item:hover .suggest-meta, .suggest-item[aria-selected="true"] .suggest-meta { color: var(--ink-10); }
     .suggest-thumb { display: block; width: 32px; height: 48px; flex: none; border: var(--hair) solid var(--ink); border-radius: 2px; background: var(--ink-10); object-fit: cover; filter: grayscale(1); }
     .suggest-text { display: grid; min-width: 0; }
-    .suggest-title { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .suggest-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .suggest-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .suggest-status { padding: var(--space-2) var(--space-3); }
 
@@ -231,8 +275,8 @@
     }
     a.book:hover, a.book:focus-visible { transform: translateY(calc(var(--space-1) * -1)); }
     .book.is-reading { --cover: var(--ink); color: var(--paper); }
-    .book-title { display: -webkit-box; overflow: hidden; font-size: var(--t-caption); font-weight: 600; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
-    .book-time { color: var(--ink-60); font-size: var(--t-label); font-weight: 600; text-transform: uppercase; }
+    .book-title { display: -webkit-box; overflow: hidden; font-size: var(--t-caption); -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+    .book-time { color: var(--ink-60); font-size: var(--t-label); text-transform: uppercase; }
     .book.is-reading .book-time { color: var(--paper); }
     /* real covers are shown in grayscale */
     .book.has-cover, .detail-cover.has-cover { overflow: hidden; background: var(--paper); }
@@ -245,7 +289,7 @@
     .credit[hidden] { display: none; }
 
     /* ---------- Book detail ---------- */
-    .back-link { display: inline-flex; min-height: var(--size-hit); align-items: center; gap: var(--space-2); font-size: var(--t-label); font-weight: 600; text-transform: uppercase; text-decoration: none; }
+    .back-link { display: inline-flex; min-height: var(--size-hit); align-items: center; gap: var(--space-2); font-size: var(--t-label); text-transform: uppercase; text-decoration: none; }
     .detail-cover {
       position: relative; display: flex; width: 168px; height: 232px; margin-inline: auto; flex-direction: column; justify-content: space-between;
       padding: 20px var(--space-4) var(--space-4) 20px; border: var(--line) solid var(--ink); border-left-width: 8px; border-radius: 2px var(--r-control) var(--r-control) 2px;
@@ -253,19 +297,19 @@
     }
     .detail-cover.is-reading { --cover: var(--ink); color: var(--paper); }
     .detail-cover.is-reading .label { color: var(--paper); }
-    .detail-cover strong { font-size: var(--t-title); font-weight: 600; overflow-wrap: anywhere; }
+    .detail-cover strong { font-size: var(--t-title); overflow-wrap: anywhere; }
     .detail-cover + .credit { text-align: center; }
     #view-book .grid { row-gap: var(--space-4); }
-    .detail-name { font-size: var(--t-h2); font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+    .detail-name { font-size: var(--t-h2); text-align: center; overflow-wrap: anywhere; }
     .date-chips { display: flex; gap: var(--space-2); margin-top: var(--space-4); padding-bottom: var(--space-1); overflow-x: auto; }
     .date-chips .btn { flex: none; }
     .detail-block { margin-top: var(--space-6); }
     .detail-block > h3 { margin-bottom: var(--space-2); }
     .detail-inline { display: flex; align-items: baseline; gap: var(--space-2); margin-top: var(--space-6); }
-    .detail-time { font-size: var(--t-h2); font-weight: 700; }
+    .detail-time { font-size: var(--t-h2); }
     .history-panel { display: grid; gap: var(--space-3); }
     .history-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2); }
-    .history-stats strong { display: block; font-size: var(--t-h2); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .history-stats strong { display: block; font-size: var(--t-h2); font-variant-numeric: tabular-nums; }
     .history-chart { position: relative; }
     .history-chart text { font-size: 11px; fill: var(--ink-60); }
     .save-state { min-height: 16px; margin-top: var(--space-1); text-align: right; }
@@ -274,21 +318,21 @@
     .report-card, .reader-card { display: grid; gap: var(--space-4); align-content: start; }
     .big-numbers, .report-stats { display: grid; gap: var(--space-2); }
     .big-numbers { grid-template-columns: 1fr 1fr; }
-    .big-numbers strong { display: block; font-size: clamp(32px, 11vw, var(--t-metric)); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .big-numbers strong { display: block; font-size: clamp(32px, 11vw, var(--t-metric)); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .week-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 150px; align-items: end; border-bottom: var(--line) solid var(--ink); }
     .week-bar {
       display: flex; height: var(--h, 20%); min-height: 40px; align-items: flex-end; justify-content: center; padding-bottom: var(--space-2);
       border: var(--line) solid var(--ink); border-bottom: 0; border-radius: var(--r-control) var(--r-control) 0 0; background: var(--ink-10);
-      font-size: var(--t-label); font-weight: 600; text-transform: uppercase; transition: height var(--motion-panel) ease-out;
+      font-size: var(--t-label); text-transform: uppercase; transition: height var(--motion-panel) ease-out;
     }
     .week-bar.is-empty { border-style: dashed; border-color: var(--ink-30); background: transparent; color: var(--ink-60); }
     .week-bar.is-top { border-style: solid; border-color: var(--ink); background: var(--ink-60); color: var(--paper); }   /* most read */
     .week-bar.is-today { border-style: solid; border-color: var(--ink); background: var(--ink); color: var(--paper); }    /* today */
     .week-bar.rise { animation: bar-rise var(--motion-fold) ease-out both; animation-delay: var(--delay, 0ms); }
     @keyframes bar-rise { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
-    .report-foot { font-size: var(--t-title); font-weight: 600; }
+    .report-foot { font-size: var(--t-title); }
     .report-stats { grid-template-columns: repeat(3, 1fr); }
-    .report-stats strong { display: block; font-size: var(--t-value); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .report-stats strong { display: block; font-size: var(--t-value); font-variant-numeric: tabular-nums; }
 
     .reader-head { display: flex; align-items: center; gap: var(--space-4); }
     .reader-badge { display: grid; width: 64px; height: 64px; flex: none; place-items: center; border: var(--line) solid var(--ink); border-radius: 50%; color: var(--ink); }
@@ -305,8 +349,8 @@
     .about-card { display: grid; gap: var(--space-4); align-content: start; }
     .steps { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; counter-reset: step; }
     .steps li { display: grid; grid-template-columns: 28px 1fr; gap: var(--space-3); counter-increment: step; }
-    .steps li::before { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 2px; background: var(--ink); color: var(--paper); content: counter(step, decimal-leading-zero); font-size: var(--t-label); font-weight: 600; }
-    .steps strong { display: block; font-size: var(--t-title); font-weight: 600; }
+    .steps li::before { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 2px; background: var(--ink); color: var(--paper); content: counter(step, decimal-leading-zero); font-size: var(--t-label); }
+    .steps strong { display: block; font-size: var(--t-title); }
     .steps span { display: block; color: var(--ink-60); font-size: var(--t-caption); }
     .qr-row { display: flex; align-items: center; gap: var(--space-4); }
     .qr-frame { display: grid; width: 112px; height: 112px; flex: none; place-items: center; overflow: hidden; border: var(--line) dashed var(--ink); border-radius: var(--r-control); }
@@ -325,13 +369,9 @@
       transition: opacity var(--motion-panel) ease-out, transform var(--motion-panel) ease-out;
     }
     .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
-
-    /* DotGothic16: status, labels, tags, numbers, time. It has one weight, so never bold. */
-    .label, .tag, .tab, .mode-tab, .week-bar, .book-time, .back-link, .chart-tip, .live-metric, .live-metric small,
-    .slider-value, .fav-big, .big-numbers strong, .report-stats strong, .history-stats strong, .detail-time, .steps li::before,
-    .history-chart text, .meta-line {
-      font-family: var(--font-dot); font-weight: 400; font-synthesis: none;
-    }
+    .toast.is-visible.has-action { pointer-events: auto; }
+    .toast { display: flex; align-items: center; gap: var(--space-4); }
+    .toast-action { min-height: 32px; margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0; padding: 0 var(--space-2); border: 0; background: transparent; color: var(--paper); font-size: var(--t-label); text-decoration: underline; text-transform: uppercase; text-underline-offset: 3px; }
 
     /* ---------- Tablet 640–1023: the mobile layout, centred; tabs move to the top bar ---------- */
     @media (min-width: 640px) {
@@ -345,6 +385,8 @@
       .page { width: min(100% - var(--space-12), 720px); padding-bottom: var(--space-12); }
       .grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
       .toast { bottom: var(--space-6); }
+      .sheet { width: min(100% - var(--space-12), 480px); margin: auto; padding-bottom: var(--space-6); border-bottom: var(--line) solid var(--ink); border-radius: var(--r-box); }
+      .sheet-handle { display: none; }
     }
     /* ---------- Desktop ≥1024: 12 columns ---------- */
     @media (min-width: 1024px) {
@@ -359,8 +401,10 @@
       .detail-cover + .credit { width: 168px; text-align: left; }
       .panel-card { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; column-gap: var(--space-6); align-items: start; }
       .panel-card .card-head, .panel-card > .rule { grid-column: 1 / -1; }
-      .panel-card .control-block { grid-column: 1; grid-row: 3; }
-      .panel-card .nested { grid-column: 2; grid-row: 3; }
+      .panel-card > .control-block { grid-column: 1; grid-row: 3; }
+      .panel-card > .nested { grid-column: 2; grid-row: 3; }
+      .panel-card > .presets { grid-column: 1 / -1; grid-row: 4; }
+      .presets .preset-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     /* ---------- Wide ≥1440 ---------- */
     @media (min-width: 1440px) {
@@ -435,6 +479,14 @@
               <input class="range" id="brightnessRange" type="range" min="0" max="100" step="1" value="62">
               <div class="slider-scale label"><span>Off</span><span>100%</span></div>
             </div>
+            <div class="presets">
+              <div class="presets-head">
+                <span class="label" id="presetsLabel">Presets</span>
+                <button class="text-btn label" id="presetEdit" type="button" aria-pressed="false">Edit</button>
+              </div>
+              <div class="preset-grid" id="lampPresets" role="group" aria-labelledby="presetsLabel"></div>
+              <button class="btn btn-new" id="presetNew" type="button">+ New preset</button>
+            </div>
           </article>
         </div>
 
@@ -458,13 +510,26 @@
               </div>
               <ul class="suggest" id="bookSuggest" role="listbox" aria-label="Book suggestions" hidden></ul>
               <p class="hint" id="sessionHint">Search and pick a book to add its cover. Start turns the light on.</p>
-              <div class="fav-row" id="favRow" hidden>
-                <p class="fav-info"><span class="label">Favorite light</span> <span class="slider-value" id="favValue">–</span></p>
-                <div class="fav-actions">
-                  <button class="btn" id="favApply" type="button">Apply</button>
-                  <button class="btn" id="favSave" type="button">Save 62%</button>
+              <!-- the app suggests a light for the book; after Apply it shows what is on, with Undo and Change -->
+              <div class="light-box nested" id="suggestBox" hidden>
+                <div class="card-head"><span class="label">Suggested light</span><span class="tag is-outline" id="suggestTag" hidden></span></div>
+                <p class="preset-line"><span class="preset-name" id="suggestName">–</span><span class="slider-value" id="suggestPct"></span></p>
+                <div class="pair">
+                  <button class="btn is-active" id="suggestApply" type="button">Apply</button>
+                  <button class="btn" id="suggestOther" type="button" aria-expanded="false" aria-controls="readingPresets">Other presets</button>
                 </div>
               </div>
+              <div class="light-box nested" id="appliedBox" hidden>
+                <span class="label">Light</span>
+                <div class="applied-row">
+                  <p class="preset-line"><span class="preset-name" id="appliedName">–</span><span class="slider-value" id="appliedPct"></span></p>
+                  <div class="applied-actions">
+                    <button class="btn" id="appliedUndo" type="button">Undo</button>
+                    <button class="btn" id="appliedChange" type="button" aria-expanded="false" aria-controls="readingPresets">Change</button>
+                  </div>
+                </div>
+              </div>
+              <div class="preset-grid" id="readingPresets" role="group" aria-label="Presets" hidden></div>
             </form>
             <section class="today-panel nested" aria-label="Today's reading">
               <div class="panel-head"><p class="caption" id="liveBook">Today</p><span class="label mono" id="liveClock">--:--</span></div>
@@ -624,6 +689,34 @@
       </div>
     </section>
   </main>
+  <!-- preset editor -->
+  <dialog class="sheet" id="presetSheet" aria-labelledby="sheetTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="card-head"><h2 class="card-title" id="sheetTitle">New preset</h2><button class="text-btn label" id="sheetClose" type="button">Close</button></div>
+    <div class="sheet-field">
+      <label class="label" for="presetName">Name</label>
+      <input class="field" id="presetName" type="text" maxlength="24" placeholder="Mood ver." autocomplete="off">
+    </div>
+    <div class="slider-card nested">
+      <div class="slider-head">
+        <label class="label" for="presetRange">Brightness</label>
+        <output class="slider-value" id="presetValue" for="presetRange">40%</output>
+        <span class="label slider-source" id="presetSource">Preview</span>
+      </div>
+      <input class="range" id="presetRange" type="range" min="0" max="100" step="1" value="40">
+      <div class="slider-scale label"><span>Off</span><span>100%</span></div>
+    </div>
+    <div class="sheet-field">
+      <span class="label" id="chipsLabel">Suggest for these books</span>
+      <div class="chips" id="presetGenres" role="group" aria-labelledby="chipsLabel"></div>
+      <p class="caption">Each kind of book suggests one preset.</p>
+    </div>
+    <button class="btn btn-delete" id="presetDelete" type="button" hidden>Delete preset</button>
+    <div class="pair">
+      <button class="btn" id="presetCancel" type="button">Cancel</button>
+      <button class="btn is-active" id="presetSave" type="button">Save preset</button>
+    </div>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -708,6 +801,26 @@
         night: { name: 'a night-owl reader', quote: 'We are such stuff as dreams are made on, and our little life is rounded with a sleep.', source: 'William Shakespeare, The Tempest', books: [['Almond', 'Sohn Won-pyung'], ['The Dallergut Dream Department Store', 'Lee Mi-ye'], ['Pachinko', 'Min Jin Lee']] }
       };
 
+      // Named lights. Each kind of book (genre) points to at most one preset, which the Reading card suggests.
+      const GENRES = { novel: 'Novel', poetry: 'Poetry', essay: 'Essay', study: 'Study', nonfiction: 'Non-fiction' };
+      const DEFAULT_PRESETS = [
+        { id: 'focus', name: 'Focus', brightness: 85, genres: ['study', 'nonfiction'] },
+        { id: 'calm', name: 'Calm', brightness: 40, genres: ['novel', 'poetry'] },
+        { id: 'night', name: 'Night', brightness: 15, genres: [] },
+        { id: 'daylight', name: 'Daylight', brightness: 65, genres: ['essay'] }
+      ];
+      const KNOWN_GENRES = { Almond: 'novel', Demian: 'novel', Cosmos: 'nonfiction' };
+      // Google Books categories / Open Library subjects → one of GENRES (null when nothing fits)
+      function genreFrom(subjects) {
+        const s = (subjects || []).join(' | ').toLowerCase();
+        if (!s) return null;
+        if (/poetry|poems|\uc2dc\uc9d1/.test(s)) return 'poetry';
+        if (/essay|\uc5d0\uc138\uc774|\uc218\ud544/.test(s)) return 'essay';
+        if (/study aids|textbook|examination|education|mathematics|computers|language arts|\ud559\uc2b5|\uc218\ud5d8/.test(s)) return 'study';
+        if (/fiction|novel|\uc18c\uc124/.test(s.replace(/non-?fiction/g, ''))) return 'novel';
+        return 'nonfiction';
+      }
+
       const START_QUOTE = { quote: 'A reader lives a thousand lives before he dies. The man who never reads lives only one.', source: 'George R.R. Martin, A Dance with Dragons' };
 
       // Reader-type badge: an open book with the time-of-day symbol above it. Same stroke style as the tab icons.
@@ -738,7 +851,13 @@
         active: store.get('folio-active', null),
         name: store.get('folio-name', 'Reader'),
         covers: store.get('folio-covers', {}),           // title → { url, author, source } picked by the reader
-        favs: store.get('folio-favs', {}),               // title → { brightness, savedAt }: the light that felt right for that book
+        favs: store.get('folio-favs', {}),               // title → { brightness, savedAt, preset? }: the light that felt right for that book
+        presets: store.get('folio-presets', null) || DEFAULT_PRESETS.map((p) => ({ ...p, genres: [...p.genres] })),
+        presetId: store.get('folio-preset', null),        // the preset last chosen (counts as on only while brightness matches it)
+        genres: store.get('folio-genres', {}),            // title → genre key, from the book search
+        applied: null,                                   // { title, prev } after Apply, so Undo can go back
+        presetPicker: false,                             // the preset list open inside the Reading card
+        presetEditing: false,                            // Lamp card: tapping a preset opens the editor
         coverCache: store.get('folio-cover-cache', {}),  // automatic lookups for example and recommended books
         pick: null,                                      // suggestion chosen in the search list, before Start
         samples: [],
@@ -751,12 +870,20 @@
       let noteTimer;
 
       /* ---------- helpers ---------- */
-      function toast(message) {
+      // action: { label, run } adds one button (e.g. Undo) and keeps the message up a little longer
+      function toast(message, action) {
         const node = $('#toast');
-        node.textContent = message;
+        node.replaceChildren(el('span', '', message));
+        if (action) {
+          const button = el('button', 'toast-action', action.label);
+          button.type = 'button';
+          button.addEventListener('click', () => { node.classList.remove('is-visible'); action.run(); });
+          node.append(button);
+        }
+        node.classList.toggle('has-action', Boolean(action));
         node.classList.add('is-visible');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => node.classList.remove('is-visible'), 3000);
+        toastTimer = setTimeout(() => node.classList.remove('is-visible'), action ? 5000 : 3000);
       }
       const pad = (n) => String(n).padStart(2, '0');
       const dateKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -822,19 +949,19 @@
         if (Date.now() < googlePausedUntil) throw new Error('Google Books paused');
         const q = `intitle:${title}${author ? ` inauthor:${author}` : ''}`;
         const key = GOOGLE_BOOKS_API_KEY ? `&key=${encodeURIComponent(GOOGLE_BOOKS_API_KEY)}` : '';
-        const response = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,imageLinks/thumbnail))${key}`);
+        const response = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=6&printType=books&fields=items(volumeInfo(title,authors,categories,imageLinks/thumbnail))${key}`);
         if (response.status === 429) googlePausedUntil = Date.now() + 10 * 60000;
         if (!response.ok) throw new Error(`Google Books ${response.status}`);
         const data = await response.json();
-        return (data.items || []).map(({ volumeInfo: v }) => ({ title: v.title, author: (v.authors || []).slice(0, 2).join(', '), url: secure(v.imageLinks && v.imageLinks.thumbnail), source: 'Google Books' }));
+        return (data.items || []).map(({ volumeInfo: v }) => ({ title: v.title, author: (v.authors || []).slice(0, 2).join(', '), url: secure(v.imageLinks && v.imageLinks.thumbnail), source: 'Google Books', genre: genreFrom(v.categories) }));
       }
       async function searchOpenLibrary(title, author) {
-        const params = new URLSearchParams({ title, limit: '6', fields: 'title,author_name,cover_i' });
+        const params = new URLSearchParams({ title, limit: '6', fields: 'title,author_name,cover_i,subject' });
         if (author) params.set('author', author);
         const response = await fetch(`https://openlibrary.org/search.json?${params}`);
         if (!response.ok) throw new Error(`Open Library ${response.status}`);
         const data = await response.json();
-        return (data.docs || []).map((d) => ({ title: d.title, author: (d.author_name || []).slice(0, 2).join(', '), url: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : null, source: 'Open Library' }));
+        return (data.docs || []).map((d) => ({ title: d.title, author: (d.author_name || []).slice(0, 2).join(', '), url: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : null, source: 'Open Library', genre: genreFrom((d.subject || []).slice(0, 12)) }));
       }
       // Google Books first; Open Library when Google has no cover. Throws only if both services fail.
       async function searchBooks(title, author) {
@@ -895,6 +1022,8 @@
         store.set('folio-active', state.active);
         store.set('folio-covers', state.covers);
         store.set('folio-favs', state.favs);
+        store.set('folio-presets', state.presets);
+        store.set('folio-genres', state.genres);
       }
       function allSessions() {
         if (!state.active || state.active.seconds <= 0) return state.sessions;
@@ -978,25 +1107,165 @@
 
       /* ---------- favorite light per book ---------- */
       const clampPct = (v) => Math.max(0, Math.min(100, Math.round(v)));
-      function saveFav(title, brightness) {
-        const fav = { brightness: clampPct(brightness), savedAt: new Date().toISOString() };
+      function saveFav(title, brightness, { preset = null, quiet = false } = {}) {
+        const fav = { brightness: clampPct(brightness), savedAt: new Date().toISOString(), ...(preset ? { preset } : {}) };
         state.favs[title] = fav;
         persist();
         saveFavRemote(title, fav);
-        toast(`Saved ${fav.brightness}% as the light for “${title}”.`);
+        if (!quiet) toast(`Saved ${fav.brightness}% as the light for “${title}”.`);
         render();
+      }
+      function removeFav(title) {
+        delete state.favs[title];
+        persist();
+        if (remoteEnabled) sb(`book_lights?title=eq.${encodeURIComponent(title)}`, { method: 'DELETE' }).catch(() => {});
       }
       // Set the lamp to the saved brightness and turn it on (works without a lamp too: the page uses it)
       function applyFav(title, { quiet = false } = {}) {
         const fav = state.favs[title];
         if (!fav) return false;
-        state.brightness = fav.brightness;
-        store.set('folio-brightness', state.brightness);
-        if (state.serialPort) sendCommand({ command: 'brightness', value: state.brightness });
+        setLight(fav.brightness, fav.preset);
         setPower(true);
         if (!quiet) toast(`Light set to ${fav.brightness}% for “${title}”.`);
         render();
         return true;
+      }
+
+      /* ---------- light presets ---------- */
+      const presetById = (id) => state.presets.find((p) => p.id === id) || null;
+      // the preset that is on right now: the one last chosen, as long as the brightness still matches it
+      function activePreset() {
+        const p = presetById(state.presetId);
+        return p && p.brightness === state.brightness ? p : null;
+      }
+      const genreOf = (title) => state.genres[title] || KNOWN_GENRES[title] || null;
+      // What the Reading card suggests for a book: its saved light, else the preset for its genre, else Daylight
+      function suggestionFor(title) {
+        const fav = state.favs[title];
+        if (fav) {
+          const p = presetById(fav.preset);
+          return { preset: p || { id: null, name: 'Book light', brightness: fav.brightness }, tag: 'Saved' };
+        }
+        const genre = genreOf(title);
+        const p = genre && state.presets.find((x) => x.genres.includes(genre));
+        if (p) return { preset: p, tag: GENRES[genre] };
+        return { preset: presetById('daylight') || state.presets[0], tag: '' };
+      }
+      function setLight(brightness, presetId = null) {
+        state.brightness = clampPct(brightness);
+        state.presetId = presetId || null;
+        store.set('folio-brightness', state.brightness);
+        store.set('folio-preset', state.presetId);
+        if (state.serialPort) sendCommand({ command: 'brightness', value: state.brightness });
+      }
+      // Apply a preset for a book: the lamp changes, the book remembers it, and Undo can go back
+      function applyLight(title, preset, { quiet = false } = {}) {
+        const prev = { brightness: state.brightness, on: state.on, presetId: state.presetId, fav: state.favs[title] || null,
+          applied: state.applied && state.applied.title === title ? state.applied : null };   // Change → Undo goes back to the last applied light
+        setLight(preset.brightness, preset.id);
+        setPower(true);
+        saveFav(title, preset.brightness, { preset: preset.id, quiet: true });
+        state.applied = { title, prev };
+        state.presetPicker = false;
+        if (!quiet) {
+          const was = prev.on && prev.brightness !== preset.brightness ? ` (was ${prev.brightness}%)` : '';
+          toast(`${preset.name} applied · ${preset.brightness}%${was}`, { label: 'Undo', run: undoLight });
+        }
+        render();
+      }
+      function undoLight() {
+        const a = state.applied;
+        if (!a) return;
+        state.applied = a.prev.applied;
+        state.presetPicker = false;
+        setLight(a.prev.brightness, a.prev.presetId);
+        if (a.prev.fav) { state.favs[a.title] = a.prev.fav; persist(); saveFavRemote(a.title, a.prev.fav); }
+        else removeFav(a.title);
+        setPower(state.active ? true : a.prev.on);   // during a session the light stays on
+        toast(state.on ? `Back to ${state.brightness}%.` : 'Back to light off.');
+        render();
+      }
+      // Preset buttons. Rebuilt only when something changed, so keyboard focus survives the 1 s refresh.
+      function renderPresetGrid(host, onPick, editing = false, owner = '') {
+        const current = activePreset();
+        const key = JSON.stringify([state.presets, current && current.id, editing, owner]);
+        if (host.dataset.key === key) return;
+        host.dataset.key = key;
+        host.replaceChildren(...state.presets.map((p) => {
+          const b = el('button', 'preset-tile');
+          b.type = 'button';
+          b.setAttribute('aria-pressed', String(Boolean(current && current.id === p.id)));
+          b.classList.toggle('is-editing', editing);
+          if (editing) b.setAttribute('aria-label', `Edit ${p.name}, ${p.brightness}%`);
+          b.append(el('span', 'preset-name', p.name), el('span', 'slider-value', `${p.brightness}%`));
+          b.addEventListener('click', () => onPick(p));
+          return b;
+        }));
+      }
+
+      /* preset editor (sheet) */
+      let editorId = null;
+      let editorPrev = null;
+      let editorGenres = new Set();
+      function renderGenreChips() {
+        $('#presetGenres').replaceChildren(...Object.entries(GENRES).map(([key, name]) => {
+          const chip = el('button', 'chip', name);
+          chip.type = 'button';
+          chip.setAttribute('aria-pressed', String(editorGenres.has(key)));
+          chip.addEventListener('click', () => {
+            if (editorGenres.has(key)) editorGenres.delete(key); else editorGenres.add(key);
+            chip.setAttribute('aria-pressed', String(editorGenres.has(key)));
+          });
+          return chip;
+        }));
+      }
+      function showEditorValue(v) {
+        $('#presetRange').value = String(v);
+        $('#presetRange').style.setProperty('--fill', `${v}%`);
+        $('#presetValue').textContent = `${v}%`;
+        $('#presetSource').textContent = state.on ? 'Preview' : 'Lamp off';
+      }
+      function openEditor(preset) {
+        editorId = preset ? preset.id : null;
+        editorPrev = { brightness: state.brightness, presetId: state.presetId, previewed: false };
+        $('#sheetTitle').textContent = preset ? 'Edit preset' : 'New preset';
+        $('#presetName').value = preset ? preset.name : '';
+        editorGenres = new Set(preset ? preset.genres : []);
+        renderGenreChips();
+        showEditorValue(preset ? preset.brightness : state.brightness);
+        $('#presetDelete').hidden = !preset || state.presets.length < 2;
+        $('#presetSheet').showModal();
+      }
+      // close the sheet; unless saved, a previewed brightness goes back to what it was
+      function closeEditor(saved) {
+        if (!saved && editorPrev && editorPrev.previewed) { setLight(editorPrev.brightness, editorPrev.presetId); render(); }
+        editorPrev = null;
+        if ($('#presetSheet').open) $('#presetSheet').close();
+      }
+      function saveEditor() {
+        const brightness = Number($('#presetRange').value);
+        const name = $('#presetName').value.trim() || 'My light';
+        const genres = [...editorGenres];
+        state.presets.forEach((p) => { if (p.id !== editorId) p.genres = p.genres.filter((g) => !editorGenres.has(g)); });
+        let preset = presetById(editorId);
+        if (preset) Object.assign(preset, { name, brightness, genres });
+        else { preset = { id: `p${Date.now()}`, name, brightness, genres }; state.presets.push(preset); }
+        persist();
+        setLight(brightness, preset.id);
+        editorPrev = null;
+        closeEditor(true);
+        toast(`Saved preset “${name}” · ${brightness}%.`);
+        render();
+      }
+      function deleteEditorPreset() {
+        const preset = presetById(editorId);
+        if (!preset || state.presets.length < 2) return;
+        state.presets = state.presets.filter((p) => p.id !== editorId);
+        if (state.presetId === editorId) state.presetId = null;
+        persist();
+        closeEditor(false);
+        toast(`Deleted “${preset.name}”.`);
+        render();
       }
       // Average brightness while the light was on, across every session of a book
       function averageLight(title) {
@@ -1025,7 +1294,9 @@
         state.pick = null;
         closeSuggest();
         state.active = { title, startedAt: new Date().toISOString(), seconds: 0, tick: 0, light: { step: LIGHT_STEP, v: [] } };
-        const usedFav = applyFav(title, { quiet: true });   // a saved favorite light for this book is used automatically
+        // a light saved for this book is used automatically, unless one was just applied for it
+        const usedFav = Boolean(state.favs[title]) && !(state.applied && state.applied.title === title);
+        if (usedFav) applyLight(title, suggestionFor(title).preset, { quiet: true });
         setPower(true);
         state.active.light.v.push(currentBrightness());   // first value at the start
         persist();
@@ -1036,6 +1307,8 @@
         const a = state.active;
         if (a.light) a.light.v.push(currentBrightness());   // last value at the moment of Stop
         state.active = null;
+        state.applied = null;
+        state.presetPicker = false;
         setPower(false, { force: true });   // Stop always turns the lamp off, even if the page thought it was off
         state.samples = [];     // and ends the live graph
         if (a.seconds < 10) {
@@ -1156,14 +1429,7 @@
         $('#readingDot').classList.toggle('is-paused', Boolean(state.active && !state.on));
         $('#readingState').textContent = state.active ? (state.on ? ', recording' : ', paused') : '';
         $('#stripBrightness').textContent = `${state.brightness}%`;
-        // favorite light for the book in the Reading card (the active book, or the title typed / picked)
-        const favTitle = state.active ? state.active.title : $('#bookInput').value.trim();
-        const fav = favTitle ? state.favs[favTitle] : null;
-        $('#favRow').hidden = !favTitle || (!fav && !state.active);
-        $('#favValue').textContent = fav ? `${fav.brightness}%` : '–';
-        $('#favApply').hidden = !fav || (state.on && state.brightness === fav.brightness);
-        $('#favSave').hidden = !state.active || (fav && fav.brightness === state.brightness);
-        $('#favSave').textContent = `Save ${state.brightness}%`;
+        renderPresets();
         $('#lampTag').textContent = state.on ? 'On' : 'Off';
         $('#recTag').hidden = !state.active;
         $('#recTag').textContent = state.active && !state.on ? 'Paused' : 'Rec';
@@ -1176,16 +1442,16 @@
         ['#panelLamp .control-row', '#panelLamp .slider-card', '#panelReading .mode-strip'].forEach((sel) => $(sel).classList.toggle('is-unlinked', !linked));
         $('#sensorStatus').textContent = state.serialPort ? 'Connected' : 'Not connected';
         $('#sensorDot').classList.toggle('is-on', Boolean(state.serialPort));
-        $('#sensorHint').textContent = state.serialPort
-          ? 'The sensor is reporting the light. LED power and brightness follow it.'
-          : 'Connect your lamp to turn it on and set the brightness (desktop Chrome or Edge).';
+        $('#sensorHint').textContent = 'Connect your lamp to turn it on and set the brightness (desktop Chrome or Edge).';
+        $('#sensorHint').hidden = linked;   // once connected, the switch and slider say it all
 
         const range = $('#brightnessRange');
         const fromDevice = state.sensorBrightness;
         if (document.activeElement !== range) range.value = String(state.brightness);
         range.style.setProperty('--fill', `${state.brightness}%`);
         $('#brightnessValue').textContent = `${state.brightness}%`;
-        $('#brightnessSource').textContent = !linked ? 'Not connected' : !state.on ? 'Off' : fromDevice ? 'Lamp' : 'Manual';
+        const preset = activePreset();
+        $('#brightnessSource').textContent = !linked ? 'Not connected' : !state.on ? 'Off' : preset ? preset.name : fromDevice ? 'Lamp' : 'Manual';
 
         $('#connectButton').textContent = state.serialPort ? 'Connected' : 'Connect';
         $('#connectButton').disabled = Boolean(state.serialPort);
@@ -1220,6 +1486,41 @@
         const now = new Date();
         $('#liveClock').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
         renderChart();
+      }
+
+      // Lamp card: the preset grid. Reading card: the suggested light, or the applied one with Undo / Change.
+      function renderPresets() {
+        renderPresetGrid($('#lampPresets'), (p) => {
+          if (state.presetEditing) { openEditor(p); return; }
+          setLight(p.brightness, p.id);
+          setPower(true);
+          render();
+        }, state.presetEditing);
+        $('#presetEdit').textContent = state.presetEditing ? 'Done' : 'Edit';
+        $('#presetEdit').setAttribute('aria-pressed', String(state.presetEditing));
+
+        const typed = $('#bookInput').value.trim();
+        const title = state.active ? state.active.title : typed;
+        const known = Boolean(title) && (Boolean(state.active) || Boolean(state.pick && state.pick.title === typed) || Boolean(state.favs[title]) || Boolean(genreOf(title)));
+        const applied = known && state.applied && state.applied.title === title;
+        $('#suggestBox').hidden = !known || applied;
+        $('#appliedBox').hidden = !applied;
+        $('#readingPresets').hidden = !known || !state.presetPicker;
+        ['#suggestOther', '#appliedChange'].forEach((id) => $(id).setAttribute('aria-expanded', String(known && state.presetPicker)));
+        if (!known) return;
+        if (applied) {
+          const p = activePreset();
+          $('#appliedName').textContent = p ? p.name : 'Custom';
+          $('#appliedPct').textContent = `${state.brightness}%`;
+        } else {
+          const { preset, tag } = suggestionFor(title);
+          $('#suggestTag').hidden = !tag;
+          $('#suggestTag').textContent = tag;
+          $('#suggestName').textContent = preset.name;
+          $('#suggestPct').textContent = `${preset.brightness}%`;
+          $('#suggestApply').textContent = `Apply ${preset.name}`;
+        }
+        if (state.presetPicker) renderPresetGrid($('#readingPresets'), (p) => applyLight(title, p), false, title);
       }
 
       function renderChart() {
@@ -1358,7 +1659,8 @@
         const avg = averageLight(title);
         const when = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
         $('#favTag').hidden = !fav;
-        $('#favBig').textContent = fav ? `${fav.brightness}%` : '–';
+        const favPreset = fav && presetById(fav.preset);
+        $('#favBig').textContent = fav ? `${favPreset && favPreset.brightness === fav.brightness ? `${favPreset.name} ` : ''}${fav.brightness}%` : '–';
         $('#favWhen').textContent = fav ? `Saved on ${when.format(new Date(fav.savedAt))}. Start reading this book and the lamp uses it.` : 'Nothing saved for this book yet.';
         $('#favSuggest').hidden = avg === null || (fav && fav.brightness === avg);
         $('#favSuggest').textContent = avg === null ? '' : `While reading this book the light averaged ${avg}%.`;
@@ -1574,9 +1876,7 @@
         setLightMode(state.lightMode === 'lamp' ? 'reading' : 'lamp', true);
       });
       $('#brightnessRange').addEventListener('input', (event) => {
-        state.brightness = Number(event.target.value);
-        store.set('folio-brightness', state.brightness);
-        if (state.serialPort) sendCommand({ command: 'brightness', value: state.brightness });
+        setLight(Number(event.target.value));   // moving the slider leaves the preset: the light becomes Manual
         if (!state.on) setPower(true);   // adjusting brightness while off turns the lamp on at that level
         render();
       });
@@ -1650,6 +1950,7 @@
         if (composing) { input.blur(); input.focus(); }   // end the composition before writing the title
         const known = state.covers[item.title];
         state.pick = item.url ? { title: item.title, url: item.url, author: item.author, source: item.source } : { title: item.title, url: known ? known.url : null };
+        if (item.genre) { state.genres[item.title] = item.genre; persist(); }   // used to suggest a light
         pickLockUntil = Date.now() + 800;
         input.value = item.title;
         closeSuggest();
@@ -1714,8 +2015,27 @@
             .catch((error) => { $('#saveState').textContent = 'Saved on this device only (Supabase failed)'; console.error(error); });
         }, 600);
       });
-      $('#favApply').addEventListener('click', () => { const t = state.active ? state.active.title : $('#bookInput').value.trim(); if (t) applyFav(t); });
-      $('#favSave').addEventListener('click', () => { if (state.active) saveFav(state.active.title, state.brightness); });
+      const readingTitle = () => (state.active ? state.active.title : $('#bookInput').value.trim());
+      $('#suggestApply').addEventListener('click', () => { const t = readingTitle(); if (t) applyLight(t, suggestionFor(t).preset); });
+      ['#suggestOther', '#appliedChange'].forEach((id) => $(id).addEventListener('click', () => { state.presetPicker = !state.presetPicker; render(); }));
+      $('#appliedUndo').addEventListener('click', undoLight);
+      $('#presetEdit').addEventListener('click', () => { state.presetEditing = !state.presetEditing; render(); });
+      $('#presetNew').addEventListener('click', () => openEditor(null));
+      $('#presetRange').addEventListener('input', (event) => {
+        const v = Number(event.target.value);
+        showEditorValue(v);
+        if (state.on && editorPrev) { editorPrev.previewed = true; setLight(v); render(); }   // preview on the lamp
+      });
+      $('#presetSave').addEventListener('click', saveEditor);
+      $('#presetDelete').addEventListener('click', deleteEditorPreset);
+      ['#presetCancel', '#sheetClose'].forEach((id) => $(id).addEventListener('click', () => closeEditor(false)));
+      $('#presetSheet').addEventListener('cancel', (event) => { event.preventDefault(); closeEditor(false); });   // Esc
+      $('#presetSheet').addEventListener('click', (event) => {   // a tap on the dimmed backdrop closes the sheet
+        const r = event.currentTarget.getBoundingClientRect();
+        const outside = event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
+        if (event.target === event.currentTarget && outside && event.detail) closeEditor(false);
+      });
+      $('#presetName').addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); saveEditor(); } });
       $('#favBookApply').addEventListener('click', () => { if (state.bookTitle) applyFav(state.bookTitle); });
       $('#favBookSaveAvg').addEventListener('click', () => { const a = state.bookTitle && averageLight(state.bookTitle); if (a !== null && a !== false) saveFav(state.bookTitle, a); });
       $('#favBookSaveNow').addEventListener('click', () => { if (state.bookTitle) saveFav(state.bookTitle, state.brightness); });
