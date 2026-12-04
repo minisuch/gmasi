@@ -110,7 +110,7 @@
     .view[hidden] { display: none; }
     .view-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-6); }
     .view-title { font-size: var(--t-display); }
-    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-section); }   /* grids hold sections */
     .grid > * { grid-column: 1 / -1; min-width: 0; }
 
     /* ---------- boxes ---------- */
@@ -171,7 +171,6 @@
     .slider-value { font-size: var(--t-value); font-variant-numeric: tabular-nums; }
     .strip-brightness.is-off .slider-value { color: var(--ink-60); }
 
-    .panel-card { display: grid; gap: var(--space-4); }
     .control-block { display: grid; gap: var(--space-2); }
     .control-block .hint { margin-top: 0; }
     .control-row { display: flex; min-height: var(--size-hit); align-items: center; justify-content: space-between; gap: var(--space-3); }
@@ -193,8 +192,9 @@
     .slider-card.is-off .slider-value { color: var(--ink-60); }
     .slider-scale { display: flex; justify-content: space-between; }
 
-    /* Reading now: a titled section (no box); its cards sit on the same level as the cards above */
-    .reading-section { display: grid; gap: var(--gap-card); margin-top: calc(var(--gap-section) - var(--gap-card)); }
+    /* Section: a titled group with no box. Its title sits over a dashed rule; its cards are one level only. */
+    .section { display: grid; gap: var(--gap-card); align-content: start; min-width: 0; }
+    .mode-panel > .section { margin-top: calc(var(--gap-section) - var(--gap-card)); }   /* strip → section = --gap-section */
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-bottom: var(--space-4); border-bottom: var(--hair) dashed var(--ink-30); }
     .section-title { font-size: 26px; }   /* between the page title (36) and card titles (20) */
     .session-form > .light-box { margin-top: calc(var(--gap-card) - var(--space-2)); }
@@ -317,11 +317,11 @@
     .detail-cover.is-reading .label { color: var(--paper); }
     .detail-cover strong { font-size: var(--t-title); overflow-wrap: anywhere; }
     .detail-cover + .credit { text-align: center; }
-    #view-book .grid { row-gap: var(--space-4); }
+    #view-book .grid { gap: var(--space-4) var(--gap-card); }
     .detail-name { font-size: var(--t-h2); text-align: center; overflow-wrap: anywhere; }
     .date-chips { display: flex; gap: var(--space-2); margin-top: var(--space-4); padding-bottom: var(--space-1); overflow-x: auto; }
     .date-chips .btn { flex: none; }
-    .detail-block { margin-top: var(--space-6); }
+    .detail-block { margin-top: var(--gap-card); }
     .detail-block > h3 { margin-bottom: var(--space-2); }
     .detail-inline { display: flex; align-items: baseline; gap: var(--space-2); margin-top: var(--space-6); }
     .detail-time { font-size: var(--t-h2); }
@@ -333,7 +333,6 @@
     .save-state { min-height: 16px; margin-top: var(--space-1); text-align: right; }
 
     /* ---------- Report ---------- */
-    .report-card, .reader-card { display: grid; gap: var(--space-4); align-content: start; }
     .big-numbers, .report-stats { display: grid; gap: var(--space-2); }
     .big-numbers { grid-template-columns: 1fr 1fr; }
     .big-numbers strong { display: block; font-size: clamp(32px, 11vw, var(--t-metric)); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -353,7 +352,7 @@
     .report-stats { grid-template-columns: repeat(3, 1fr); }
     .report-stats strong { display: block; font-size: var(--t-value); font-variant-numeric: tabular-nums; }
 
-    .reader-head { display: flex; align-items: center; gap: var(--space-4); }
+    .reader-head { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-4); }
     .reader-badge { display: grid; width: 64px; height: 64px; flex: none; place-items: center; color: var(--ink); }
     .reader-badge svg { width: 64px; height: 64px; }
     .reader-head-text { display: grid; gap: var(--space-1); min-width: 0; }
@@ -365,7 +364,6 @@
     .rec-list .book { width: 100%; height: auto; aspect-ratio: 2 / 3; border-bottom-width: var(--line); border-radius: 2px var(--r-control) var(--r-control) 2px; }
 
     /* ---------- About ---------- */
-    .about-card { display: grid; gap: var(--space-4); align-content: start; }
     .steps { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; counter-reset: step; }
     .steps li { display: grid; grid-template-columns: 28px 1fr; gap: var(--space-3); counter-increment: step; }
     .steps li::before { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 2px; background: var(--ink); color: var(--paper); content: counter(step, decimal-leading-zero); font-size: var(--t-label); }
@@ -418,15 +416,12 @@
       .detail-cover { margin-inline: 0; }
       .detail-name { text-align: left; }
       .detail-cover + .credit { width: 168px; text-align: left; }
-      .panel-card { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; column-gap: var(--space-6); align-items: start; }
-      .panel-card .card-head, .panel-card > .rule { grid-column: 1 / -1; }
-      .panel-card > .control-block { grid-column: 1; grid-row: 3; }
-      .panel-card > .nested { grid-column: 2; grid-row: 3; }
-      .panel-card > .presets { grid-column: 1 / -1; grid-row: 4; }
-      .reading-section { grid-template-rows: auto 1fr; row-gap: var(--gap-card); }
-      .reading-section > .section-head { grid-column: 1 / -1; }
-      .reading-section > .session-form { grid-column: 1; grid-row: 2; }
-      .reading-section > .today-panel { grid-column: 2; grid-row: 2; }
+      /* Light sections: title across; controls left, the big card right; presets across */
+      .panel-card { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; align-items: start; }
+      .panel-card > .section-head { grid-column: 1 / -1; }
+      .panel-card > .control-block, .panel-card > .session-form { grid-column: 1; grid-row: 2; }
+      .panel-card > .slider-card, .panel-card > .today-panel { grid-column: 2; grid-row: 2; }
+      .panel-card > .presets { grid-column: 1 / -1; grid-row: 3; }
       .presets .preset-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     /* ---------- Wide ≥1440 ---------- */
@@ -477,23 +472,22 @@
           <button class="mode-tab" id="tabReading" type="button" role="tab" aria-selected="false" aria-controls="panelReading" data-mode="reading">Reading<span class="tab-dot" id="readingDot" aria-hidden="true" hidden></span><span class="sr-only" id="readingState"></span></button>
         </div>
 
-        <!-- Lamp mode: just use the light. Same structure as Reading: strip, then a titled card -->
+        <!-- Lamp mode: just use the light. Same structure as Reading: strip, then a titled section -->
         <div class="mode-panel" id="panelLamp" role="tabpanel" aria-labelledby="tabLamp">
           <div class="mode-strip">
             <p class="strip-status"><span class="label">Sensor</span><span class="status-dot" id="sensorDot"></span><span id="sensorStatus">Not connected</span></p>
             <button class="btn" id="connectButton" type="button">Connect</button>
           </div>
-          <article class="card shell panel-card" aria-labelledby="lampTitle">
-            <div class="card-head"><h2 class="card-title" id="lampTitle">Lamp</h2><span class="tag" id="lampTag">Off</span></div>
-            <hr class="rule">
-            <div class="control-block">
+          <section class="section panel-card" aria-labelledby="lampTitle">
+            <div class="section-head"><h2 class="section-title" id="lampTitle">Lamp</h2><span class="tag" id="lampTag">Off</span></div>
+            <div class="control-block card">
               <div class="control-row">
                 <span class="label" id="powerLabel">LED power</span>
                 <button class="power-switch" id="powerSwitch" type="button" role="switch" aria-checked="false" aria-labelledby="powerLabel"></button>
               </div>
               <p class="hint" id="sensorHint">Optional: connect a USB sensor to follow the lamp automatically (desktop Chrome or Edge).</p>
             </div>
-            <div class="slider-card nested">
+            <div class="slider-card card">
               <div class="slider-head">
                 <label class="label" for="brightnessRange">Brightness</label>
                 <output class="slider-value" id="brightnessValue" for="brightnessRange">62%</output>
@@ -510,7 +504,7 @@
               <div class="preset-grid" id="lampPresets" role="group" aria-labelledby="presetsLabel"></div>
               <button class="btn btn-new" id="presetNew" type="button">+ New preset</button>
             </div>
-          </article>
+          </section>
         </div>
 
         <!-- Reading mode: log a book while the light is on -->
@@ -522,7 +516,7 @@
             </div>
             <p class="strip-brightness"><span class="label">Brightness</span> <span class="slider-value" id="stripBrightness">62%</span></p>
           </div>
-          <section class="reading-section panel-card" aria-labelledby="readingTitle">
+          <section class="section panel-card" aria-labelledby="readingTitle">
             <div class="section-head"><h2 class="section-title" id="readingTitle">Reading now</h2><span class="tag" id="recTag" hidden>Rec</span></div>
             <form id="sessionForm" class="session-form control-block">
               <label class="sr-only" for="bookInput">Book title</label>
@@ -630,8 +624,8 @@
         <p class="label" id="reportWeek"></p>
       </div>
       <div class="grid">
-        <article class="card shell report-card pad-end span-7" aria-label="Reading this week">
-          <div class="card-head"><span class="tag">My reading report</span><span class="label" id="reportRange"></span></div>
+        <section class="section report-card span-7" aria-label="Reading this week">
+          <div class="section-head"><span class="tag">My reading report</span><span class="label" id="reportRange"></span></div>
           <div class="big-numbers">
             <div><strong id="reportDays">0</strong><span class="label">Reading days</span></div>
             <div><strong id="statTotal">0m</strong><span class="label">This week</span></div>
@@ -644,10 +638,10 @@
             <div><strong id="statAvg">0m</strong><span class="label">Daily avg</span></div>
             <div><strong id="statLight">–</strong><span class="label">Avg light</span></div>
           </div>
-        </article>
+        </section>
 
-        <article class="card shell reader-card pad-end span-5" aria-label="Reader type">
-          <div class="reader-head">
+        <section class="section reader-card span-5" aria-label="Reader type">
+          <div class="reader-head section-head">
             <span class="reader-badge" id="readerBadge" aria-hidden="true"></span>
             <div class="reader-head-text">
               <p class="label"><label class="sr-only" for="nameInput">Your name</label><input class="name-input" id="nameInput" maxlength="12" value="Reader"> is</p>
@@ -662,7 +656,7 @@
           <p class="title">Readers like you also read</p>
           <ul class="rec-list" id="recList"></ul>
           <p class="caption credit" id="recCredit" hidden>Book covers from Google Books and Open Library.</p>
-        </article>
+        </section>
       </div>
     </section>
 
@@ -673,27 +667,24 @@
         <p class="label">v1.0</p>
       </div>
       <div class="grid">
-        <article class="card shell about-card pad-end span-4">
-          <div class="card-head"><h2 class="card-title">Concept</h2></div>
-          <hr class="rule">
+        <section class="section about-card span-4">
+          <div class="section-head"><h2 class="section-title">Concept</h2></div>
           <p><strong>Folio</strong> means a leaf of a book. Like opening and closing a page, a hand-folded cover moves the lamp between direct and indirect light.</p>
           <p class="body-secondary">The time the light is on becomes your reading time, a quiet record of what you read and when.</p>
-        </article>
+        </section>
 
-        <article class="card shell about-card span-4">
-          <div class="card-head"><h2 class="card-title">How to use</h2></div>
-          <hr class="rule">
+        <section class="section about-card span-4">
+          <div class="section-head"><h2 class="section-title">How to use</h2></div>
           <ol class="steps">
             <li><div><strong>Use the lamp</strong><span>Lamp mode turns the light on and sets the brightness. Connect the USB lamp there.</span></div></li>
             <li><div><strong>Switch to Reading</strong><span>Search a book, press Start; time counts while the light is on.</span></div></li>
             <li><div><strong>Fold the cover</strong><span>Open it for direct light, fold it for indirect light.</span></div></li>
             <li><div><strong>See shelf and report</strong><span>Books land on your shelf; each week becomes a report.</span></div></li>
           </ol>
-        </article>
+        </section>
 
-        <article class="card shell about-card span-4">
-          <div class="card-head"><h2 class="card-title">Open on your phone</h2></div>
-          <hr class="rule">
+        <section class="section about-card span-4">
+          <div class="section-head"><h2 class="section-title">Open on your phone</h2></div>
           <div class="qr-row">
             <div class="qr-frame" id="qrFrame"><img id="qrImage" alt="QR code for the Folio web address"><span class="label qr-placeholder">QR<br>not set</span></div>
             <p class="hint" id="qrHelp">Enter an address your phone can reach. A localhost address only opens on this computer.</p>
@@ -706,7 +697,7 @@
               <button class="btn" type="button" id="copyUrlButton">Copy link</button>
             </div>
           </form>
-        </article>
+        </section>
       </div>
     </section>
   </main>
