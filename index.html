@@ -352,6 +352,8 @@
     .report-stats { grid-template-columns: repeat(3, 1fr); }
     .report-stats strong { display: block; font-size: var(--t-value); font-variant-numeric: tabular-nums; }
 
+    /* Report: a solid ink rule (heavier than the dashed rules inside sections) starts the reader section */
+    .reader-card { padding-top: var(--gap-card); border-top: var(--border); }
     .reader-head { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-4); }
     .reader-badge { display: grid; width: 64px; height: 64px; flex: none; place-items: center; color: var(--ink); }
     .reader-badge svg { width: 64px; height: 64px; }
@@ -413,6 +415,9 @@
       .grid > .span-5 { grid-column: span 5; }
       .grid > .span-4 { grid-column: span 4; }
       .grid > .span-8 { grid-column: span 8; }
+      /* side by side: the rule stands between the two columns */
+      .reader-card { padding-top: 0; padding-left: calc(var(--gap-section) / 2); border-top: 0; border-left: var(--border); }
+      .grid > .reader-card { margin-left: calc(var(--gap-section) / -2); }
       .detail-cover { margin-inline: 0; }
       .detail-name { text-align: left; }
       .detail-cover + .credit { width: 168px; text-align: left; }
