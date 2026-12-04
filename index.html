@@ -43,6 +43,11 @@
       --motion-count: 800;        /* number count-up, ms (read by JS) */
       --stagger-bar: 100ms;       /* delay between report bars */
 
+      /* dither: gray in pictures is a 2px ink checker, like an e-ink screen (25 / 50 / 75 % ink) */
+      --dither-25: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Cpath d='M0 0h2v2H0z' fill='%23161616'/%3E%3C/svg%3E");
+      --dither-50: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Cpath d='M0 0h2v2H0zM2 2h2v2H2z' fill='%23161616'/%3E%3C/svg%3E");
+      --dither-75: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Cpath d='M0 0h4v2H0zM0 2h2v2H0z' fill='%23161616'/%3E%3C/svg%3E");
+
       --size-hit: 44px;
       --size-content: 1280px;
       --size-tabbar: 68px;
@@ -76,9 +81,12 @@
     .wordmark { font-size: var(--t-h2); text-decoration: none; }
     .status { display: inline-flex; min-height: var(--size-hit); align-items: center; gap: var(--space-2); }
     .status .label { color: var(--ink); }
-    .status-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink); }   /* outlined = light off */
-    .status.is-on .status-dot { background: var(--ink); box-shadow: none; }                                            /* solid = light on */
-    .link-icon { width: 14px; height: 14px; flex: none; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    /* pixel dot, 4 × 4 cells of 2px: outlined = light off, solid = light on */
+    .status-dot { width: 8px; height: 8px; flex: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2 0h4v2H2zM0 2h2v4H0zM6 2h2v4H6zM2 6h4v2H2z' fill='%23161616'/%3E%3C/svg%3E"); }
+    .status.is-on .status-dot { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2 0h4v2h2v4H6v2H2V6H0V2h2z' fill='%23161616'/%3E%3C/svg%3E"); }
+    /* pixel icons: drawn on a 12 × 12 grid, shown at 12px or 24px so every pixel stays sharp */
+    .pix { display: block; flex: none; fill: currentColor; shape-rendering: crispEdges; }
+    .link-icon { width: 12px; height: 12px; color: var(--ink); }
     .link-icon[hidden] { display: none; }
 
     .tabbar {
@@ -88,7 +96,7 @@
       background: var(--paper); border-top: var(--line) solid var(--ink);
     }
     .tab { display: flex; min-height: 52px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: var(--r-control); font-size: var(--t-label); text-transform: uppercase; text-decoration: none; transition: background var(--motion-press) ease-out, color var(--motion-press) ease-out; }
-    .tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .tab .pix { width: 24px; height: 24px; }
     .tab[aria-current="page"] { background: var(--ink); color: var(--paper); }
 
     .page { width: min(100% - var(--space-8), var(--size-content)); margin-inline: auto; padding-bottom: calc(var(--size-tabbar) + env(safe-area-inset-bottom) + var(--space-12)); }
@@ -150,7 +158,7 @@
 
     .mode-strip { display: flex; min-height: 68px; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: var(--line) solid var(--ink); border-radius: var(--r-box); }
     .strip-status { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
-    .strip-status .status-dot.is-on { background: var(--ink); box-shadow: none; }
+    .strip-status .status-dot.is-on { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2 0h4v2h2v4H6v2H2V6H0V2h2z' fill='%23161616'/%3E%3C/svg%3E"); }
     .led-inline { display: flex; align-items: center; gap: var(--space-3); }
     .led-inline .label { color: var(--ink); }
     .strip-brightness { display: flex; align-items: baseline; gap: var(--space-2); }
@@ -322,11 +330,12 @@
     .week-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 150px; align-items: end; border-bottom: var(--line) solid var(--ink); }
     .week-bar {
       display: flex; height: var(--h, 20%); min-height: 40px; align-items: flex-end; justify-content: center; padding-bottom: var(--space-2);
-      border: var(--line) solid var(--ink); border-bottom: 0; border-radius: var(--r-control) var(--r-control) 0 0; background: var(--ink-10);
+      border: var(--line) solid var(--ink); border-bottom: 0; border-radius: var(--r-control) var(--r-control) 0 0;
+      background: linear-gradient(var(--paper), var(--paper)) bottom / 100% 28px no-repeat, var(--dither-25);   /* label sits on paper, the rest is dither */
       font-size: var(--t-label); text-transform: uppercase; transition: height var(--motion-panel) ease-out;
     }
     .week-bar.is-empty { border-style: dashed; border-color: var(--ink-30); background: transparent; color: var(--ink-60); }
-    .week-bar.is-top { border-style: solid; border-color: var(--ink); background: var(--ink-60); color: var(--paper); }   /* most read */
+    .week-bar.is-top { border-style: solid; border-color: var(--ink); background: linear-gradient(var(--paper), var(--paper)) bottom / 100% 28px no-repeat, var(--dither-75); }   /* most read */
     .week-bar.is-today { border-style: solid; border-color: var(--ink); background: var(--ink); color: var(--paper); }    /* today */
     .week-bar.rise { animation: bar-rise var(--motion-fold) ease-out both; animation-delay: var(--delay, 0ms); }
     @keyframes bar-rise { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
@@ -335,8 +344,8 @@
     .report-stats strong { display: block; font-size: var(--t-value); font-variant-numeric: tabular-nums; }
 
     .reader-head { display: flex; align-items: center; gap: var(--space-4); }
-    .reader-badge { display: grid; width: 64px; height: 64px; flex: none; place-items: center; border: var(--line) solid var(--ink); border-radius: 50%; color: var(--ink); }
-    .reader-badge svg { width: 40px; height: 40px; }
+    .reader-badge { display: grid; width: 64px; height: 64px; flex: none; place-items: center; color: var(--ink); }
+    .reader-badge svg { width: 64px; height: 64px; }
     .reader-head-text { display: grid; gap: var(--space-1); min-width: 0; }
     .name-input { width: 7em; max-width: 100%; padding: 0; border: 0; border-bottom: var(--hair) solid var(--ink); background: transparent; color: var(--ink); text-transform: none; }   /* a name is a proper noun: written case */
     .reader-quote { display: grid; gap: 6px; padding-left: var(--space-3); border-left: var(--line) solid var(--ink); }
@@ -421,23 +430,23 @@
       <a class="wordmark" href="#light" aria-label="Folio home">Folio</a>
       <nav class="tabbar" aria-label="Main">
         <a class="tab" href="#light" data-tab="light">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.8 10.6c.6.5.8 1.3.8 2.1V16h6v-.3c0-.8.3-1.6.8-2.1A6 6 0 0 0 12 3z"/></svg>
+          <svg class="pix" data-icon="light" viewBox="0 0 12 12" aria-hidden="true"></svg>
           <span>Light</span>
         </a>
         <a class="tab" href="#shelf" data-tab="shelf">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16.2 5.2l3.4-.9 3.1 15-3.4.9z"/></svg>
+          <svg class="pix" data-icon="shelf" viewBox="0 0 12 12" aria-hidden="true"></svg>
           <span>Shelf</span>
         </a>
         <a class="tab" href="#report" data-tab="report">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5" y="11" width="3.5" height="7" rx="1.5"/><rect x="10.25" y="5" width="3.5" height="13" rx="1.5"/><rect x="15.5" y="8.5" width="3.5" height="9.5" rx="1.5"/></svg>
+          <svg class="pix" data-icon="report" viewBox="0 0 12 12" aria-hidden="true"></svg>
           <span>Report</span>
         </a>
         <a class="tab" href="#about" data-tab="about">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>
+          <svg class="pix" data-icon="about" viewBox="0 0 12 12" aria-hidden="true"></svg>
           <span>About</span>
         </a>
       </nav>
-      <div class="status" id="statusPill" role="status" aria-live="polite"><svg class="link-icon" id="linkIcon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/></svg><span class="status-dot"></span><span class="label" id="statusLabel">Light off</span><span class="sr-only" id="linkText"></span></div>
+      <div class="status" id="statusPill" role="status" aria-live="polite"><svg class="pix link-icon" id="linkIcon" data-icon="plug" viewBox="0 0 12 12" aria-hidden="true" hidden></svg><span class="status-dot"></span><span class="label" id="statusLabel">Light off</span><span class="sr-only" id="linkText"></span></div>
     </div>
   </header>
 
@@ -822,17 +831,53 @@
 
       const START_QUOTE = { quote: 'A reader lives a thousand lives before he dies. The man who never reads lives only one.', source: 'George R.R. Martin, A Dance with Dragons' };
 
-      // Reader-type badge: an open book with the time-of-day symbol above it. Same stroke style as the tab icons.
-      const READER_BOOK = '<path d="M8 23c5-2 10-2 16 1v13c-6-3-11-3-16-1z"/><path d="M40 23c-5-2-10-2-16 1v13c6-3 11-3 16-1z"/>';
-      const READER_SYMBOLS = {
-        dawn: '<path d="M12 18h24"/><path d="M19 18a5 5 0 0 1 10 0"/><path d="M33 7v3M31.5 8.5h3"/>',
-        morning: '<path d="M12 18h24"/><path d="M18.5 18a5.5 5.5 0 0 1 11 0"/><path d="M24 6v3M16.6 9.6l1.8 1.8M31.4 9.6l-1.8 1.8"/>',
-        day: '<circle cx="24" cy="11" r="4"/><path d="M24 3.5v1.5M24 17v1.5M16.5 11H18M30 11h1.5M18.7 5.7l1 1M28.3 15.3l1 1M29.3 5.7l-1 1M19.7 15.3l-1 1"/>',
-        evening: '<path d="M12 18h24"/><path d="M18.5 18a5.5 5.5 0 0 1 11 0"/><path d="M24 5v5M21.5 7.5 24 10l2.5-2.5"/>',
-        night: '<path d="M27 5a7 7 0 1 0 7 9 5.5 5.5 0 0 1-7-9z"/><path d="M15 8v3M13.5 9.5h3M36 4.5v2M35 5.5h2"/>',
-        start: '<path d="M24 5.5l1.6 3.9 3.9 1.6-3.9 1.6L24 16.5l-1.6-3.9-3.9-1.6 3.9-1.6z"/>'
+      /* ---------- pixel art (same pixel maps as the Figma "Dot visuals" section) ---------- */
+      // '#' = one ink pixel. Icons are 12 × 12; reader badges are 32 × 32.
+      const PIXEL_ICONS = {
+        light: ['....####....', '...#....#...', '..#......#..', '..#......#..', '..#......#..', '..#......#..', '...#....#...', '....#..#....', '....####....', '....####....', '.....##.....', '............'],
+        shelf: ['............', '.###.###....', '.#.#.#.#.###', '.#.#.#.#.#.#', '.#.#.#.#.#.#', '.#.#.#.#.#.#', '.#.#.#.#.#.#', '.#.#.#.#.#.#', '.#.#.#.#.#.#', '.###.###.###', '############', '............'],
+        report: ['............', '......##....', '......##....', '......##....', '..##..##....', '..##..##.##.', '..##..##.##.', '..##..##.##.', '..##..##.##.', '..##..##.##.', '############', '............'],
+        about: ['....####....', '..##....##..', '.#...##...#.', '.#........#.', '#....##....#', '#....##....#', '#....##....#', '#....##....#', '.#...##...#.', '.#........#.', '..##....##..', '....####....'],
+        plug: ['............', '....#..#....', '....#..#....', '...######...', '...#....#...', '...#....#...', '....#..#....', '.....##.....', '.....##.....', '.....##.....', '.....##.....', '............']
       };
-      const readerIcon = (key) => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${READER_SYMBOLS[key] || READER_SYMBOLS.start}${READER_BOOK}</svg>`;
+      // one SVG path of 1 × 1 squares, one per ink pixel
+      const pixelPath = (cells) => cells.map(([x, y]) => `M${x} ${y}h1v1h-1z`).join('');
+      const rowsToCells = (rows, dx = 0, dy = 0) => rows.flatMap((row, y) => [...row].flatMap((ch, x) => (ch === '#' ? [[x + dx, y + dy]] : [])));
+      document.querySelectorAll('svg[data-icon]').forEach((svg) => { svg.innerHTML = `<path d="${pixelPath(rowsToCells(PIXEL_ICONS[svg.dataset.icon]))}"/>`; });
+
+      // Reader-type badge: a stepped ring, the time-of-day symbol, and an open book
+      const READER_SYMBOLS = {
+        dawn: ['', '', '...................#....', '..................###...', '...................#....', '', '.........######.........', '........#......#........', '.......#........#.......', '..####################..'],
+        morning: ['...........##...........', '...........##...........', '......#..........#......', '.......#........#.......', '', '', '.........######.........', '........#......#........', '.......#........#.......', '..####################..'],
+        day: ['...........##...........', '.......#...##...#.......', '.........######.........', '........#......#........', '..##...#........#...##..', '..##...#........#...##..', '........#......#........', '.........######.........', '.......#...##...#.......', '...........##...........'],
+        evening: ['...........##...........', '...........##...........', '.........#.##.#.........', '..........####..........', '...........##...........', '', '.........######.........', '........#......#........', '.......#........#.......', '..####################..'],
+        night: ['..........####.....#....', '........###.......###...', '.......##..........#....', '......##................', '......##................', '......##........#.......', '.......##.....##........', '........######..........'],
+        start: ['', '...........##...........', '...........##...........', '..........####..........', '.......##########.......', '..........####..........', '...........##...........', '...........##...........']
+      };
+      const READER_BADGE_BASE = (() => {
+        const inRing = (x, y) => x >= 0 && y >= 0 && x < 32 && y < 32 && Math.hypot(x - 15.5, y - 15.5) <= 15.6;
+        const cells = [];
+        for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+          if (inRing(x, y) && (!inRing(x - 1, y) || !inRing(x + 1, y) || !inRing(x, y - 1) || !inRing(x, y + 1))) cells.push([x, y]);
+        }
+        // open book: two pages dipping toward the spine, two text lines each (mirrored)
+        const book = new Set();
+        const add = (x, y) => book.add(`${x + 4},${y + 17}`);
+        for (let side = 0; side < 2; side++) {
+          const X = (x) => (side ? 23 - x : x);
+          for (let x = 1; x <= 11; x++) {
+            const top = Math.round(((x - 1) * 2) / 10);
+            add(X(x), top); add(X(x), 8 + top);
+            if (x >= 3 && x <= 9) add(X(x), 3 + top);
+            if (x >= 3 && x <= 7) add(X(x), 5 + top);
+          }
+          for (let y = 0; y <= 8; y++) add(X(1), y);
+          for (let y = 2; y <= 10; y++) add(X(11), y);
+        }
+        book.forEach((k) => cells.push(k.split(',').map(Number)));
+        return cells;
+      })();
+      const readerIcon = (key) => `<svg class="pix" viewBox="0 0 32 32" aria-hidden="true"><path d="${pixelPath([...READER_BADGE_BASE, ...rowsToCells(READER_SYMBOLS[key] || READER_SYMBOLS.start, 4, 5)])}"/></svg>`;
 
       const store = {
         get(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch (_) { return fallback; } },
@@ -1501,6 +1546,22 @@
         if (state.presetPicker) renderPresetGrid($('#readingPresets'), (p) => applyLight(title, p), false, title);
       }
 
+      // An SVG dither pattern (2px ink checker) for chart areas; returns the fill value
+      let ditherSeq = 0;
+      function ditherFill(svg, pct) {
+        const NS = 'http://www.w3.org/2000/svg';
+        const id = `dither-${pct}-${++ditherSeq}`;
+        const defs = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(NS, 'defs'), svg.firstChild);
+        const pattern = document.createElementNS(NS, 'pattern');
+        Object.entries({ id, width: 4, height: 4, patternUnits: 'userSpaceOnUse' }).forEach(([k, v]) => pattern.setAttribute(k, v));
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('d', pct === 25 ? 'M0 0h2v2H0z' : pct === 50 ? 'M0 0h2v2H0zM2 2h2v2H2z' : 'M0 0h4v2H0zM0 2h2v2H0z');
+        path.setAttribute('fill', 'var(--ink)');
+        pattern.append(path);
+        defs.append(pattern);
+        return `url(#${id})`;
+      }
+
       function renderChart() {
         const host = $('#liveChart');
         const W = Math.max(240, Math.round(host.clientWidth) || 320);
@@ -1522,9 +1583,12 @@
         const y = (v) => H - (v / 100) * (H - top);
         const offset = SAMPLE_COUNT - samples.length;
         const pts = samples.map((s, i) => [x(i + offset), y(s.v)]);
-        const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('');
-        const [lx, ly] = pts[pts.length - 1];
-        svg.insertBefore(make('path', { d: `${line}L${lx} ${H}L${pts[0][0]} ${H}Z`, fill: 'var(--ink)' }), svg.lastChild);   // solid ink area
+        // pixel style: a stepped line on whole pixels, 25 % dither under it
+        const px = (v) => Math.round(v / 2) * 2;
+        const line = pts.map((p, i) => (i ? `H${px(p[0])}V${px(p[1])}` : `M${px(p[0])} ${px(p[1])}`)).join('');
+        const [lx] = pts[pts.length - 1];
+        svg.insertBefore(make('path', { d: `${line}V${H}H${px(pts[0][0])}Z`, fill: ditherFill(svg, 25) }), svg.lastChild);
+        svg.insertBefore(make('path', { d: line, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2, 'shape-rendering': 'crispEdges' }), svg.lastChild);
         const last = samples[samples.length - 1];
         const t = new Date(last.t);
         const tip = el('span', 'chart-tip', `${last.v}%`);
@@ -1693,8 +1757,8 @@
           const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('');
           const day = dateKey(new Date(s.startedAt));
           const on = day === state.detailDate;
-          // selected day: solid ink; other days: light gray with a gray edge
-          svg.append(make('path', { d: `${line}L${(x0 + w).toFixed(1)} ${top + plotH}L${x0.toFixed(1)} ${top + plotH}Z`, fill: on ? 'var(--ink)' : 'var(--ink-10)', stroke: on ? 'none' : 'var(--ink-30)' }));
+          // selected day: solid ink; other days: 25 % dither
+          svg.append(make('path', { d: `${line}L${(x0 + w).toFixed(1)} ${top + plotH}L${x0.toFixed(1)} ${top + plotH}Z`, fill: on ? 'var(--ink)' : ditherFill(svg, 25) }));
           if (day !== lastLabel && w >= 36) {   // one date label per day, only when there is room
             const [, mm, dd] = day.split('-').map(Number);
             const label = make('text', { x: x0.toFixed(1), y: H - 6 });
