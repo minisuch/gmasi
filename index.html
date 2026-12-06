@@ -23,7 +23,8 @@
       --paper: #ebebeb;
       --ink: #161616;
       --ink-60: #5a5a5a;
-      --ink-30: #a6a6a6;
+      --ink-30: #a6a6a6;      /* decoration and disabled only: 2.0:1 on paper */
+      --ink-50: #808080;      /* the lightest gray for an edge you can press: 3.3:1 on paper (WCAG 1.4.11) */
       --ink-10: #d3d3d3;
 
       --line: 2px;
@@ -233,7 +234,7 @@
     .preset-tile.is-editing { border-style: dashed; }
     .preset-name { min-width: 0; overflow: hidden; font-size: var(--t-title); text-overflow: ellipsis; white-space: nowrap; }
     .btn-new[hidden] { display: none; }
-    .btn-new { justify-self: start; border: var(--line) dashed var(--ink-30); color: var(--ink-60); font-size: var(--t-label); text-transform: uppercase; }
+    .btn-new { justify-self: start; border: var(--line) dashed var(--ink-50); color: var(--ink-60); font-size: var(--t-label); text-transform: uppercase; }
     .light-box { display: grid; gap: var(--space-3); }
     .light-box[hidden] { display: none; }
     .light-box .card-head .label { color: var(--ink); }
@@ -250,7 +251,7 @@
     /* preset editor: a bottom sheet on phones, a centred dialog from tablet up */
     .sheet {
       width: 100%; max-width: 100%; max-height: calc(100dvh - var(--space-12)); margin: auto 0 0; padding: var(--space-3) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
-      overflow-y: auto; border: var(--line) solid var(--ink); border-bottom: 0; border-radius: 16px 16px 0 0; background: var(--paper); color: var(--ink);
+      overflow-y: auto; border: var(--line) solid var(--ink); border-bottom: 0; border-radius: var(--radius); background: var(--paper); color: var(--ink);
     }
     .sheet[open] { display: grid; gap: var(--space-4); animation: sheet-in var(--motion-panel) ease-out; }
     .sheet::backdrop { background: rgb(22 22 22 / .45); }
@@ -258,9 +259,17 @@
     .sheet-handle { width: 40px; height: 4px; margin: 0 auto; border-radius: 2px; background: var(--ink-30); }
     .sheet-field { display: grid; gap: var(--space-2); }
     .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-    .chip { min-height: 36px; padding: 0 var(--space-3); border: var(--border); border-radius: var(--r-control); background: var(--paper); font-size: var(--t-label); text-transform: uppercase; }
+    .chip { position: relative; min-height: 36px; padding: 0 var(--space-3); border: var(--border); border-radius: var(--r-control); background: var(--paper); font-size: var(--t-label); text-transform: uppercase; }
     .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-    .btn-delete { justify-self: start; border-style: dashed; }
+    /* 44px touch target without changing the look: an invisible hit area around small controls */
+    /* measured from inside the 2px border: chip 32 + 6 + 6 = 44 (4px past each edge, meeting the next row in the 8px gap) */
+    .chip::before, .power-switch::before { position: absolute; inset: -6px -2px; content: ""; }
+    .power-switch::before { inset: -10px -2px; }
+    /* destructive: solid edge plus a pixel × so it reads as "remove", set apart from Cancel / Save */
+    .btn-delete { justify-self: start; }
+    .btn-delete::before { width: 12px; height: 12px; flex: none; background: currentColor; content: "";
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 1h2v1H1zM9 1h2v1H9zM2 2h2v1H2zM8 2h2v1H8zM3 3h2v1H3zM7 3h2v1H7zM4 4h4v1H4zM5 5h2v1H5zM4 6h4v1H4zM3 7h2v1H3zM7 7h2v1H7zM2 8h2v1H2zM8 8h2v1H8zM1 9h2v1H1zM9 9h2v1H9z'/%3E%3C/svg%3E") center / contain no-repeat;
+              mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 1h2v1H1zM9 1h2v1H9zM2 2h2v1H2zM8 2h2v1H8zM3 3h2v1H3zM7 3h2v1H7zM4 4h4v1H4zM5 5h2v1H5zM4 6h4v1H4zM3 7h2v1H3zM7 7h2v1H7zM2 8h2v1H2zM8 8h2v1H8zM1 9h2v1H1zM9 9h2v1H9z'/%3E%3C/svg%3E") center / contain no-repeat; }
     .btn-delete[hidden] { display: none; }
 
     /* Favorite light per book */
