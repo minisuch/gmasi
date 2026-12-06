@@ -49,6 +49,7 @@
       --motion-toggle: 400ms;     /* Lamp | Reading segment slide */
       --motion-count: 800;        /* number count-up, ms (read by JS) */
       --stagger-bar: 100ms;       /* delay between report bars */
+      --stagger-item: 40ms;       /* delay between books, steps and other listed items */
 
       /* dither: gray in pictures is a 2px ink checker, like an e-ink screen (25 / 50 / 75 % ink) */
       --dither-25: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Cpath d='M0 0h2v2H0z' fill='%23161616'/%3E%3C/svg%3E");
@@ -445,6 +446,18 @@
     @media (min-width: 1440px) {
       .topbar-inner, .page { width: min(88%, 1760px); }
     }
+    /* ---------- Motion: one language on every page ----------
+       enter  = the page fades up (same as the Lamp | Reading panels)
+       rise   = items come up from their baseline, one after another (same as the report bars)
+       wipe   = a chart draws from left to right
+       flash  = a saved value blinks once in ink, the e-ink way of saying "done" */
+    .view.is-entering { animation: panel-in var(--motion-panel) ease-out; }
+    .rise-in { animation: bar-rise var(--motion-fold) ease-out backwards; animation-delay: calc(var(--stagger-item) * var(--i, 0)); }
+    .wipe-in { animation: wipe-in var(--motion-fold) steps(8, end) backwards; }
+    @keyframes wipe-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    .flash { animation: flash var(--motion-fold) steps(1, end); }
+    @keyframes flash { from { background: var(--ink); color: var(--paper); } }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: 0ms !important; animation: none !important; }
     }
@@ -1180,6 +1193,7 @@
         saveFavRemote(title, fav);
         if (!quiet) toast(`Saved ${fav.brightness}% as the light for “${title}”.`);
         render();
+        if (state.view === 'book' && state.bookTitle === title) replay($('#favBig'), 'flash');
       }
       // Set the lamp to the saved brightness and turn it on (works without a lamp too: the page uses it)
       function applyFav(title, { quiet = false } = {}) {
@@ -1708,12 +1722,14 @@
           shelf.append(row);
         }
         $('#shelfCredit').hidden = !books.some((b) => coverOf(b.title));
+        if (takeEnter('shelf')) riseIn(shelf.querySelectorAll('.book'));   // books stand up on the plank, one by one
       }
 
       /* ---------- render: book detail ---------- */
       function renderBook(title) {
         const book = booksFromSessions().find((b) => b.title === title);
         if (!book) { if (remoteEnabled && !state.remoteLoaded) return; location.hash = '#shelf'; return; }   // wait for Supabase before deciding the book is missing
+        const animateIn = takeEnter('book');
         const cover = $('#detailCover');
         cover.classList.toggle('is-reading', isReading(title));
         cover.style.setProperty('--cover', coverFor(title));
@@ -1735,8 +1751,14 @@
           chip.addEventListener('click', () => { state.detailDate = d; $('#saveState').textContent = ''; renderBook(title); });
           return chip;
         }));
-        $('#detailTime').textContent = formatDuration(book.dates.get(state.detailDate));
+        const dayChanged = state.shownDetail !== `${title}|${state.detailDate}`;   // a new day picked: count its time up and redraw the chart
+        state.shownDetail = `${title}|${state.detailDate}`;
+        const timeNode = $('#detailTime');
+        if (animateIn || dayChanged) countTo(timeNode, book.dates.get(state.detailDate), formatDuration, true);
+        else if (!timeNode._counting) timeNode.textContent = formatDuration(book.dates.get(state.detailDate));
         renderLightHistory(title);
+        if (animateIn) riseIn([cover]);
+        if (animateIn || dayChanged) replay($('#historyChart'), 'wipe-in');
         renderFavCard(title);
         const noteKey = `${title}|${state.detailDate}`;
         const input = $('#noteInput');
@@ -1751,20 +1773,40 @@
         node.style.height = `${node.scrollHeight + 2}px`;   // +2 for the 1px top and bottom border
       }
 
+      /* Motion helpers (CSS classes above). takeEnter(view) is true once, on the first render after opening that page. */
+      function replay(node, cls) {
+        if (!node) return;
+        node.classList.remove(cls);
+        void node.offsetWidth;   // restart the animation
+        node.classList.add(cls);
+        const done = () => { node.classList.remove(cls); node.removeEventListener('animationend', done); node.removeEventListener('animationcancel', done); };
+        node.addEventListener('animationend', done);
+        node.addEventListener('animationcancel', done);   // left the page before it finished
+      }
+      function riseIn(nodes) {
+        [...nodes].forEach((n, i) => { n.style.setProperty('--i', Math.min(i, 12)); replay(n, 'rise-in'); });
+      }
+      function takeEnter(view) {
+        if (state.enterView !== view) return false;
+        state.enterView = null;
+        return true;
+      }
+
       /* Count a number up from 0 (--motion-count, ease-out). A later call cancels a running count. */
       const COUNT_MS = Number(getComputedStyle(document.documentElement).getPropertyValue('--motion-count')) || 800;
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       function countTo(node, target, format, animate) {
         node._count = (node._count || 0) + 1;
         const id = node._count;
-        if (!animate || reduceMotion.matches || !target) { node.textContent = format(target); return; }
+        if (!animate || reduceMotion.matches || !target) { node._counting = false; node.textContent = format(target); return; }
         const start = performance.now();
         const step = (now) => {
           if (node._count !== id) return;
           const t = Math.min(1, (now - start) / COUNT_MS);
           node.textContent = format(target * (1 - Math.pow(1 - t, 3)));
-          if (t < 1) requestAnimationFrame(step);
+          if (t < 1) requestAnimationFrame(step); else node._counting = false;
         };
+        node._counting = true;
         node.textContent = format(0);
         requestAnimationFrame(step);
       }
@@ -1861,8 +1903,7 @@
         const top = max > 0 ? week.indexOf(max) : -1;
         const todayIdx = weekdayIndex(new Date());
 
-        const animateIn = state.animateReport;   // true only on the render right after entering the tab
-        state.animateReport = false;
+        const animateIn = takeEnter('report');   // true only on the render right after entering the tab
         countTo($('#reportDays'), days, (n) => String(Math.round(n)), animateIn);
         const short = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-digit' });
         const last = new Date(end); last.setDate(last.getDate() - 1);
@@ -1919,6 +1960,7 @@
           return li;
         }));
         $('#recCredit').hidden = !anyCover;
+        if (animateIn) riseIn(document.querySelectorAll('#recList .book'));
       }
 
       /* ---------- routing ---------- */
@@ -1929,7 +1971,8 @@
         if (hash.startsWith('book/')) { view = 'book'; bookTitle = hash.slice(5); }
         else if (['light', 'shelf', 'report', 'about'].includes(hash)) view = hash;
         if (state.view !== view) window.scrollTo(0, 0);
-        if (state.view !== view && view === 'report') state.animateReport = true;
+        const entering = state.view !== view || state.bookTitle !== bookTitle;
+        if (entering) state.enterView = view;
         state.view = view;
         state.bookTitle = bookTitle;
         document.querySelectorAll('.view').forEach((v) => { v.hidden = v.id !== `view-${view}`; });
@@ -1937,6 +1980,8 @@
         document.querySelectorAll('.tab').forEach((t) => {
           if (t.dataset.tab === tab) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
         });
+        if (entering) replay($(`#view-${view}`), 'is-entering');
+        if (entering && view === 'about') { state.enterView = null; riseIn(document.querySelectorAll('#view-about .steps li')); }
         render();
       }
 
@@ -1962,7 +2007,7 @@
         if (!['http:', 'https:'].includes(parsed.protocol)) { toast('Use an HTTP or HTTPS address.'); return; }
         if (['localhost', '127.0.0.1', '::1'].includes(parsed.hostname)) { toast('Use a network address your phone can reach.'); return; }
         const image = $('#qrImage');
-        image.onload = () => $('#qrFrame').classList.add('is-ready');
+        image.onload = () => { $('#qrFrame').classList.add('is-ready'); replay(image, 'wipe-in'); };
         image.onerror = () => toast('QR service unavailable. Copy the link instead.');
         image.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=4&data=${encodeURIComponent(parsed.href)}`;
         $('#qrHelp').textContent = 'Scan with your phone camera. Your phone must be on the same network.';
@@ -1976,11 +2021,7 @@
         store.set('folio-light-mode', mode);
         render();
         if (changed) {   // fade the newly shown panel in
-          const panel = $(mode === 'reading' ? '#panelReading' : '#panelLamp');
-          panel.classList.remove('is-entering');
-          void panel.offsetWidth;
-          panel.classList.add('is-entering');
-          panel.addEventListener('animationend', () => panel.classList.remove('is-entering'), { once: true });
+          replay($(mode === 'reading' ? '#panelReading' : '#panelLamp'), 'is-entering');
         }
         if (focus) $(mode === 'reading' ? '#tabReading' : '#tabLamp').focus();
       }
@@ -2162,7 +2203,7 @@
       $('#copyUrlButton').addEventListener('click', async () => {
         const url = $('#shareUrl').value.trim();
         if (!url) { toast('Enter a link first.'); return; }
-        try { await navigator.clipboard.writeText(url); toast('Link copied.'); }
+        try { await navigator.clipboard.writeText(url); toast('Link copied.'); replay($('#copyUrlButton'), 'flash'); }
         catch (_) { $('#shareUrl').select(); toast('Link selected. Copy it from the field.'); }
       });
       window.addEventListener('hashchange', route);
