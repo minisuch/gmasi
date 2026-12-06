@@ -455,16 +455,29 @@
     .rise-in { animation: bar-rise var(--motion-fold) ease-out backwards; animation-delay: calc(var(--stagger-item) * var(--i, 0)); }
     .wipe-in { animation: wipe-in var(--motion-fold) steps(8, end) backwards; }
     @keyframes wipe-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-    /* book-open: a book stands as its spine, then turns to show its cover and pushes its neighbours aside.
-       Shelf books open one after another; the detail cover opens on its own. */
-    .book { --book-w: 84px; --spine-w: 14px; --inner-w: 56px; }
-    .detail-cover { --book-w: 168px; --spine-w: 24px; --inner-w: 122px; }
-    .book-open { overflow: hidden; transform-origin: left center; animation: book-open 560ms cubic-bezier(.65, 0, .35, 1) backwards; animation-delay: calc(140ms * var(--i, 0)); }
-    .book-open > .book-title, .book-open > .book-time, .book-open > strong, .book-open > .label { flex: none; width: var(--inner-w); }   /* the text keeps its width while the book turns */
-    .book-open > .book-img { right: auto; width: calc(var(--book-w) - 8px); }
+    /* book-open: a book is a box. Its spine (solid ink, title running up it) sits at 90° on the cover's left edge.
+       The book starts turned 90° so only the spine faces you, then turns back to show the cover,
+       pushing its neighbours aside as it widens. Shelf books open one after another. */
+    .book { --book-w: 84px; --spine-w: 20px; --edge-l: 6px; --edge-t: 2px; --edge-b: 0px; }
+    .detail-cover { --book-w: 168px; --spine-w: 32px; --edge-l: 8px; --edge-t: 2px; --edge-b: 2px; }
+    .book-spine {
+      position: absolute; top: calc(var(--edge-t) * -1); bottom: calc(var(--edge-b) * -1); left: calc((var(--edge-l) + var(--spine-w)) * -1);
+      display: none; width: var(--spine-w); padding: var(--space-2) 0; overflow: hidden;
+      background: var(--ink); color: var(--paper); font-size: var(--t-label); line-height: var(--spine-w); text-align: left; white-space: nowrap;
+      writing-mode: vertical-rl; transform-origin: right center; transform: rotateY(-90deg);
+    }
+    .is-reading > .book-spine { border: var(--line) solid var(--ink); background: var(--paper); color: var(--ink); line-height: calc(var(--spine-w) - var(--line) * 2); }   /* the inverted book gets an inverted spine */
+    .book.book-open, .detail-cover.book-open { overflow: visible; transform-style: preserve-3d; transform-origin: left center; animation: book-open 640ms cubic-bezier(.65, 0, .35, 1) backwards; animation-delay: calc(140ms * var(--i, 0)); }
+    .book-open > .book-spine { display: block; }
     @keyframes book-open {
-      from { width: var(--spine-w); transform: perspective(600px) rotateY(-70deg); }
-      to { width: var(--book-w); transform: perspective(600px) rotateY(0deg); }
+      from { margin-right: calc(var(--spine-w) - var(--book-w)); transform: perspective(900px) translateX(var(--spine-w)) rotateY(90deg); }
+      to { margin-right: 0; transform: perspective(900px) translateX(0) rotateY(0deg); }
+    }
+    /* the detail cover stands alone and centred: it turns in place */
+    .detail-cover.book-open { animation-name: cover-open; }
+    @keyframes cover-open {
+      from { transform: perspective(900px) translateX(calc((var(--book-w) + var(--spine-w)) / 2)) rotateY(90deg); }
+      to { transform: perspective(900px) translateX(0) rotateY(0deg); }
     }
     .flash { animation: flash var(--motion-fold) steps(1, end); }
     @keyframes flash { from { background: var(--ink); color: var(--paper); } }
@@ -1701,7 +1714,9 @@
         const node = el(tag, `book${reading ? ' is-reading' : ''}`);
         if (tag === 'a') node.href = `#book/${encodeURIComponent(title)}`;
         if (!reading) node.style.setProperty('--cover', coverFor(title));
-        node.append(el('span', 'book-title', title));
+        const spine = el('span', 'book-spine', title);   // only seen while the book turns open
+        spine.setAttribute('aria-hidden', 'true');
+        node.append(spine, el('span', 'book-title', title));
         if (sub) node.append(el('span', 'book-time', sub));
         applyCover(node, cover);
         return node;
@@ -1750,6 +1765,8 @@
         $('#bookCredit').hidden = !realCover;
         if (realCover) $('#bookCreditSource').textContent = realCover.source || 'Google Books';
         $('#detailCoverTitle').textContent = title;
+        if (!cover.querySelector('.book-spine')) cover.prepend(el('span', 'book-spine'));
+        cover.querySelector('.book-spine').textContent = title;
         $('#detailCoverTime').textContent = formatDuration(book.seconds);
         $('#bookTitle').textContent = title;
         const dates = [...book.dates.keys()].sort().reverse();
