@@ -34,7 +34,7 @@
       --border: 2px solid #161616;
       --gap-card: 24px;       /* between cards in one group */
       --gap-section: 56px;    /* between sections: at least twice --gap-card */
-      --page-x: 40px;         /* page side margin, and the space under the header */
+      --page-x: 16px;         /* page side margin, and the space under the header: 16px on phones, 40px from tablet up */
       --r-control: var(--radius);
       --r-box: var(--radius);
 
@@ -405,6 +405,7 @@
 
     /* ---------- Tablet 640–1023: the mobile layout, centred; tabs move to the top bar ---------- */
     @media (min-width: 640px) {
+      :root { --page-x: 40px; }
       html { scrollbar-gutter: stable; }   /* only where scrollbars take space: switching tabs never shifts the layout */
       .topbar-inner { display: grid; grid-template-columns: 1fr auto 1fr; width: min(100% - var(--page-x) * 2, var(--size-content)); }
       .wordmark { justify-self: start; }
