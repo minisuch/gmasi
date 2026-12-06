@@ -455,6 +455,17 @@
     .rise-in { animation: bar-rise var(--motion-fold) ease-out backwards; animation-delay: calc(var(--stagger-item) * var(--i, 0)); }
     .wipe-in { animation: wipe-in var(--motion-fold) steps(8, end) backwards; }
     @keyframes wipe-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    /* book-open: a book stands as its spine, then turns to show its cover and pushes its neighbours aside.
+       Shelf books open one after another; the detail cover opens on its own. */
+    .book { --book-w: 84px; --spine-w: 14px; --inner-w: 56px; }
+    .detail-cover { --book-w: 168px; --spine-w: 24px; --inner-w: 122px; }
+    .book-open { overflow: hidden; transform-origin: left center; animation: book-open 560ms cubic-bezier(.65, 0, .35, 1) backwards; animation-delay: calc(140ms * var(--i, 0)); }
+    .book-open > .book-title, .book-open > .book-time, .book-open > strong, .book-open > .label { flex: none; width: var(--inner-w); }   /* the text keeps its width while the book turns */
+    .book-open > .book-img { right: auto; width: calc(var(--book-w) - 8px); }
+    @keyframes book-open {
+      from { width: var(--spine-w); transform: perspective(600px) rotateY(-70deg); }
+      to { width: var(--book-w); transform: perspective(600px) rotateY(0deg); }
+    }
     .flash { animation: flash var(--motion-fold) steps(1, end); }
     @keyframes flash { from { background: var(--ink); color: var(--paper); } }
 
@@ -1722,7 +1733,7 @@
           shelf.append(row);
         }
         $('#shelfCredit').hidden = !books.some((b) => coverOf(b.title));
-        if (takeEnter('shelf')) riseIn(shelf.querySelectorAll('.book'));   // books stand up on the plank, one by one
+        if (takeEnter('shelf')) openBooks(shelf.querySelectorAll('.book'));   // spines on the plank turn to their covers, one by one
       }
 
       /* ---------- render: book detail ---------- */
@@ -1757,7 +1768,7 @@
         if (animateIn || dayChanged) countTo(timeNode, book.dates.get(state.detailDate), formatDuration, true);
         else if (!timeNode._counting) timeNode.textContent = formatDuration(book.dates.get(state.detailDate));
         renderLightHistory(title);
-        if (animateIn) riseIn([cover]);
+        if (animateIn) openBooks([cover]);
         if (animateIn || dayChanged) replay($('#historyChart'), 'wipe-in');
         renderFavCard(title);
         const noteKey = `${title}|${state.detailDate}`;
@@ -1785,6 +1796,9 @@
       }
       function riseIn(nodes) {
         [...nodes].forEach((n, i) => { n.style.setProperty('--i', Math.min(i, 12)); replay(n, 'rise-in'); });
+      }
+      function openBooks(nodes) {
+        [...nodes].forEach((n, i) => { n.style.setProperty('--i', Math.min(i, 12)); replay(n, 'book-open'); });
       }
       function takeEnter(view) {
         if (state.enterView !== view) return false;
