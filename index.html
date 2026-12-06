@@ -232,6 +232,7 @@
     .preset-tile[aria-pressed="true"] { background: var(--ink); color: var(--paper); }   /* selected = inverted */
     .preset-tile.is-editing { border-style: dashed; }
     .preset-name { min-width: 0; overflow: hidden; font-size: var(--t-title); text-overflow: ellipsis; white-space: nowrap; }
+    .btn-new[hidden] { display: none; }
     .btn-new { justify-self: start; border: var(--line) dashed var(--ink-30); color: var(--ink-60); font-size: var(--t-label); text-transform: uppercase; }
     .light-box { display: grid; gap: var(--space-3); }
     .light-box[hidden] { display: none; }
@@ -1590,7 +1591,7 @@
         $('#suggestBox').hidden = !known || applied;
         $('#appliedBox').hidden = !applied;
         $('#readingPresets').hidden = !known || !state.presetPicker;
-        $('#readingNew').hidden = !known || !state.presetPicker;   // add another light right here, for this book
+        $('#readingNew').hidden = !applied || !state.presetPicker;   // only under Change (after a light is applied), not under Other presets
         ['#suggestOther', '#appliedChange'].forEach((id) => $(id).setAttribute('aria-expanded', String(known && state.presetPicker)));
         if (!known) return;
         if (applied) {
