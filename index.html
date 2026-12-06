@@ -1591,7 +1591,7 @@
         $('#suggestBox').hidden = !known || applied;
         $('#appliedBox').hidden = !applied;
         $('#readingPresets').hidden = !known || !state.presetPicker;
-        $('#readingNew').hidden = !applied || !state.presetPicker;   // only under Change (after a light is applied), not under Other presets
+        $('#readingNew').hidden = !known || !state.presetPicker;   // whenever the preset list is open: Other presets or Change
         ['#suggestOther', '#appliedChange'].forEach((id) => $(id).setAttribute('aria-expanded', String(known && state.presetPicker)));
         if (!known) return;
         if (applied) {
