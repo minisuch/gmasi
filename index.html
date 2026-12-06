@@ -135,8 +135,9 @@
     .field.is-locked { cursor: not-allowed; }
     textarea.field { display: block; min-height: 88px; padding: var(--space-3); overflow: hidden; resize: none; }
 
-    .power-switch { position: relative; width: 52px; height: 28px; flex: none; padding: 0; border: var(--line) solid var(--ink); border-radius: 999px; background: var(--paper); transition: background var(--motion-press) ease-out; }
-    .power-switch::after { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); content: ""; transition: transform var(--motion-press) ease-out, background var(--motion-press) ease-out; }
+    /* LED switch: a square track with a square knob that jumps in pixel steps (no curves, like the rest) */
+    .power-switch { position: relative; width: 52px; height: 28px; flex: none; padding: 0; border: var(--border); border-radius: var(--radius); background: var(--paper); transition: background var(--motion-press) steps(2, end); }
+    .power-switch::after { position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; background: var(--ink); content: ""; transition: transform var(--motion-press) steps(4, end), background var(--motion-press) steps(2, end); }
     .power-switch[aria-checked="true"] { background: var(--ink); }
     .power-switch[aria-checked="true"]::after { background: var(--paper); transform: translateX(24px); }
     /* no lamp connected: nothing to switch, so the Disabled look (dashed, gray) */
@@ -550,6 +551,7 @@
                 </div>
               </div>
               <div class="preset-grid" id="readingPresets" role="group" aria-label="Presets" hidden></div>
+              <button class="btn btn-new" id="readingNew" type="button" hidden>+ New preset</button>
             </form>
             <section class="today-panel card" aria-label="Today's reading">
               <div class="panel-head"><p class="caption" id="liveBook">Today</p><span class="label mono" id="liveClock">--:--</span></div>
@@ -1199,23 +1201,26 @@
         if (p) return { preset: p, tag: GENRES[genre] };
         return { preset: presetById('daylight') || state.presets[0], tag: '' };
       }
-      function setLight(brightness, presetId = null) {
+      // send: false when animateBrightness() will fade the lamp there instead
+      function setLight(brightness, presetId = null, { send = true } = {}) {
         state.brightness = clampPct(brightness);
         state.presetId = presetId || null;
         store.set('folio-brightness', state.brightness);
         store.set('folio-preset', state.presetId);
-        if (state.serialPort) sendCommand({ command: 'brightness', value: state.brightness });
+        if (send && state.serialPort) sendCommand({ command: 'brightness', value: state.brightness });
       }
       // Apply a preset for a book: the lamp changes and the book remembers it
       function applyLight(title, preset, { quiet = false } = {}) {
         const was = state.on && state.brightness !== preset.brightness ? ` (was ${state.brightness}%)` : '';
-        setLight(preset.brightness, preset.id);
+        const from = state.on ? state.brightness : 0;
+        setLight(preset.brightness, preset.id, { send: false });
         setPower(true);
         saveFav(title, preset.brightness, { preset: preset.id, quiet: true });
         state.applied = { title };
         state.presetPicker = false;
         if (!quiet) toast(`${preset.name} applied · ${preset.brightness}%${was}`);
         render();
+        animateBrightness(from, preset.brightness);
       }
       // Preset buttons. Rebuilt only when something changed, so keyboard focus survives the 1 s refresh.
       function renderPresetGrid(host, onPick, editing = false, owner = '') {
@@ -1235,8 +1240,46 @@
         }));
       }
 
+      /* Picking a preset: the number, slider and lamp glide to the new brightness (400 ms, ease-out) */
+      let shownBrightness = null;   // the value on screen while it glides; null = show state.brightness
+      let glideId = 0;
+      function paintBrightness() {
+        const v = shownBrightness ?? state.brightness;
+        const range = $('#brightnessRange');
+        if (document.activeElement !== range) range.value = String(v);
+        range.style.setProperty('--fill', `${v}%`);
+        $('#brightnessValue').textContent = `${v}%`;
+        $('#stripBrightness').textContent = `${v}%`;
+      }
+      function animateBrightness(from, to) {
+        const id = ++glideId;
+        if (from === to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          shownBrightness = null;
+          paintBrightness();
+          if (state.serialPort) sendCommand({ command: 'brightness', value: to });
+          return;
+        }
+        const duration = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-fold')) || 400;
+        shownBrightness = from;   // start from the old value in this same frame (no flash of the end value)
+        paintBrightness();
+        const start = performance.now();
+        let lastSent = 0;
+        const step = (now) => {
+          if (id !== glideId) return;   // a newer pick took over
+          const t = Math.min(1, (now - start) / duration);
+          const v = Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+          shownBrightness = t < 1 ? v : null;
+          paintBrightness();
+          // the real lamp fades along: a few steps on the way, then the exact value
+          if (state.serialPort && (t === 1 || now - lastSent > 80)) { sendCommand({ command: 'brightness', value: t === 1 ? to : v }); lastSent = now; }
+          if (t < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+
       /* preset editor (sheet) */
       let editorId = null;
+      let editorApplyTo = null;   // a book title when the editor was opened from Reading: the new preset is applied to it
       let editorPrev = null;
       let editorGenres = new Set();
       function renderGenreChips() {
@@ -1257,8 +1300,9 @@
         $('#presetValue').textContent = `${v}%`;
         $('#presetSource').textContent = state.on ? 'Preview' : 'Lamp off';
       }
-      function openEditor(preset) {
+      function openEditor(preset, applyTo = null) {
         editorId = preset ? preset.id : null;
+        editorApplyTo = applyTo;
         editorPrev = { brightness: state.brightness, presetId: state.presetId, previewed: false };
         $('#sheetTitle').textContent = preset ? 'Edit preset' : 'New preset';
         $('#presetName').value = preset ? preset.name : '';
@@ -1283,11 +1327,19 @@
         if (preset) Object.assign(preset, { name, brightness, genres });
         else { preset = { id: `p${Date.now()}`, name, brightness, genres }; state.presets.push(preset); }
         persist();
-        setLight(brightness, preset.id);
+        const applyTo = editorApplyTo;
         editorPrev = null;
         closeEditor(true);
-        toast(`Saved preset “${name}” · ${brightness}%.`);
-        render();
+        if (applyTo) {
+          applyLight(applyTo, preset, { quiet: true });
+          toast(`Saved “${name}” · ${brightness}% and applied it to “${applyTo}”.`);
+        } else {
+          const from = state.brightness;
+          setLight(brightness, preset.id, { send: false });
+          toast(`Saved preset “${name}” · ${brightness}%.`);
+          render();
+          animateBrightness(from, brightness);
+        }
       }
       function deleteEditorPreset() {
         const preset = presetById(editorId);
@@ -1460,7 +1512,7 @@
         $('#readingDot').hidden = !state.active;
         $('#readingDot').classList.toggle('is-paused', Boolean(state.active && !state.on));
         $('#readingState').textContent = state.active ? (state.on ? ', recording' : ', paused') : '';
-        $('#stripBrightness').textContent = `${state.brightness}%`;
+
         renderPresets();
         $('#lampTag').textContent = state.on ? 'On' : 'Off';
         $('#recTag').hidden = !state.active;
@@ -1479,9 +1531,7 @@
 
         const range = $('#brightnessRange');
         const fromDevice = state.sensorBrightness;
-        if (document.activeElement !== range) range.value = String(state.brightness);
-        range.style.setProperty('--fill', `${state.brightness}%`);
-        $('#brightnessValue').textContent = `${state.brightness}%`;
+        paintBrightness();
         const preset = activePreset();
         $('#brightnessSource').textContent = !linked ? 'Not connected' : !state.on ? 'Off' : preset ? preset.name : fromDevice ? 'Lamp' : 'Manual';
 
@@ -1524,9 +1574,11 @@
       function renderPresets() {
         renderPresetGrid($('#lampPresets'), (p) => {
           if (state.presetEditing) { openEditor(p); return; }
-          setLight(p.brightness, p.id);
+          const from = state.on ? state.brightness : 0;   // from off, the light rises from 0
+          setLight(p.brightness, p.id, { send: false });
           setPower(true);
           render();
+          animateBrightness(from, p.brightness);
         }, state.presetEditing);
         $('#presetEdit').textContent = state.presetEditing ? 'Done' : 'Edit';
         $('#presetEdit').setAttribute('aria-pressed', String(state.presetEditing));
@@ -1538,6 +1590,7 @@
         $('#suggestBox').hidden = !known || applied;
         $('#appliedBox').hidden = !applied;
         $('#readingPresets').hidden = !known || !state.presetPicker;
+        $('#readingNew').hidden = !known || !state.presetPicker;   // add another light right here, for this book
         ['#suggestOther', '#appliedChange'].forEach((id) => $(id).setAttribute('aria-expanded', String(known && state.presetPicker)));
         if (!known) return;
         if (applied) {
@@ -2071,6 +2124,7 @@
       ['#suggestOther', '#appliedChange'].forEach((id) => $(id).addEventListener('click', () => { state.presetPicker = !state.presetPicker; render(); }));
       $('#presetEdit').addEventListener('click', () => { state.presetEditing = !state.presetEditing; render(); });
       $('#presetNew').addEventListener('click', () => openEditor(null));
+      $('#readingNew').addEventListener('click', () => { const t = readingTitle(); if (t) openEditor(null, t); });
       $('#presetRange').addEventListener('input', (event) => {
         const v = Number(event.target.value);
         showEditorValue(v);
