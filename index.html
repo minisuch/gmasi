@@ -34,6 +34,7 @@
       --border: 2px solid #161616;
       --gap-card: 24px;       /* between cards in one group */
       --gap-section: 56px;    /* between sections: at least twice --gap-card */
+      --gap-group: 40px;      /* between groups inside a section (LED power, Brightness, Presets…): wider than inside a group */
       --page-x: 16px;         /* page side margin, and the space under the header: 16px on phones, 40px from tablet up */
       --r-control: var(--radius);
       --r-box: var(--radius);
@@ -200,11 +201,16 @@
     .mode-panel > .section { margin-top: calc(var(--gap-section) - var(--gap-card)); }   /* strip → section = --gap-section */
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-bottom: var(--space-4); border-bottom: var(--hair) dashed var(--ink-30); }
     .section-title { font-size: 26px; }   /* between the page title (36) and card titles (20) */
-    .session-form > .light-box { margin-top: calc(var(--gap-card) - var(--space-2)); }
+    .session-form > .light-box { margin-top: calc(var(--gap-group) - var(--space-2)); }
     .session-form { position: relative; }
     .session-row { display: flex; gap: var(--space-2); }
     .session-row .field { flex: 1; min-width: 0; }
     .today-panel { display: grid; gap: var(--space-3); }
+    /* inside a section: each group has one title in the same style; tight inside a group, --gap-group between groups */
+    .group-title { color: var(--ink); font-size: var(--t-title); }
+    .panel-card { row-gap: var(--gap-group); }
+    .panel-card > .section-head { margin-bottom: calc(var(--gap-card) - var(--gap-group)); }   /* title → first group stays --gap-card */
+    .group-text { display: grid; gap: var(--space-1); min-width: 0; }
     .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
     .live-metric { font-size: var(--t-metric); font-variant-numeric: tabular-nums; }
     .live-metric small { margin: 0 var(--space-2) 0 var(--space-1); color: var(--ink-60); font-size: var(--t-label); }
@@ -333,9 +339,9 @@
     .detail-name { font-size: var(--t-h2); text-align: center; overflow-wrap: anywhere; }
     .date-chips { display: flex; gap: var(--space-2); margin-top: var(--space-4); padding-bottom: var(--space-1); overflow-x: auto; }
     .date-chips .btn { flex: none; }
-    .detail-block { margin-top: var(--gap-card); }
+    .detail-block { margin-top: var(--gap-group); }
     .detail-block > h3 { margin-bottom: var(--space-2); }
-    .detail-inline { display: flex; align-items: baseline; gap: var(--space-2); margin-top: var(--space-6); }
+    .detail-inline { display: flex; align-items: baseline; gap: var(--space-2); margin-top: var(--gap-group); }
     .detail-time { font-size: var(--t-h2); }
     .history-panel { display: grid; gap: var(--space-3); }
     .history-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2); }
@@ -551,14 +557,16 @@
             <div class="section-head"><h2 class="section-title" id="lampTitle">Lamp</h2><span class="tag" id="lampTag">Off</span></div>
             <div class="control-block">
               <div class="control-row">
-                <span class="label" id="powerLabel">LED power</span>
+                <div class="group-text">
+                  <span class="group-title" id="powerLabel">LED power</span>
+                  <p class="hint" id="sensorHint">Optional: connect a USB sensor to follow the lamp automatically (desktop Chrome or Edge).</p>
+                </div>
                 <button class="power-switch" id="powerSwitch" type="button" role="switch" aria-checked="false" aria-labelledby="powerLabel"></button>
               </div>
-              <p class="hint" id="sensorHint">Optional: connect a USB sensor to follow the lamp automatically (desktop Chrome or Edge).</p>
             </div>
             <div class="slider-card">
               <div class="slider-head">
-                <label class="label" for="brightnessRange">Brightness</label>
+                <label class="group-title" for="brightnessRange">Brightness</label>
                 <output class="slider-value" id="brightnessValue" for="brightnessRange">62%</output>
                 <span class="label slider-source" id="brightnessSource">Manual</span>
               </div>
@@ -567,7 +575,7 @@
             </div>
             <div class="presets">
               <div class="presets-head">
-                <span class="label" id="presetsLabel">Presets</span>
+                <span class="group-title" id="presetsLabel">Presets</span>
                 <button class="text-btn label" id="presetEdit" type="button" aria-pressed="false">Edit</button>
               </div>
               <div class="preset-grid" id="lampPresets" role="group" aria-labelledby="presetsLabel"></div>
@@ -597,7 +605,7 @@
               <p class="hint" id="sessionHint">Search and pick a book to add its cover. Start turns the light on.</p>
               <!-- the app suggests a light for the book; after Apply it shows what is on, with Change -->
               <div class="light-box" id="suggestBox" hidden>
-                <div class="card-head"><span class="label">Suggested light</span><span class="tag is-outline" id="suggestTag" hidden></span></div>
+                <div class="card-head"><span class="group-title">Suggested light</span><span class="tag is-outline" id="suggestTag" hidden></span></div>
                 <p class="preset-line"><span class="preset-name" id="suggestName">–</span><span class="slider-value" id="suggestPct"></span></p>
                 <div class="pair">
                   <button class="btn is-active" id="suggestApply" type="button">Apply</button>
@@ -605,7 +613,7 @@
                 </div>
               </div>
               <div class="light-box" id="appliedBox" hidden>
-                <span class="label">Light</span>
+                <span class="group-title">Light</span>
                 <div class="applied-row">
                   <p class="preset-line"><span class="preset-name" id="appliedName">–</span><span class="slider-value" id="appliedPct"></span></p>
                   <div class="applied-actions">
@@ -617,7 +625,7 @@
               <button class="btn btn-new" id="readingNew" type="button" hidden>+ New preset</button>
             </form>
             <section class="today-panel" aria-label="Today's reading">
-              <div class="panel-head"><p class="caption" id="liveBook">Today</p><span class="label mono" id="liveClock">--:--</span></div>
+              <div class="panel-head"><p class="group-title" id="liveBook">Today</p><span class="label mono" id="liveClock">--:--</span></div>
               <p class="live-metric" id="liveMetric">0<small>m</small></p>
               <div class="goal" aria-hidden="true"><span class="goal-track"><i id="goalBar"></i></span><span class="label">Goal 60m</span></div>
               <div class="live-chart" id="liveChart" role="img" aria-label="Lamp brightness over the last 3 minutes"></div>
@@ -649,12 +657,12 @@
           <h1 class="detail-name" id="bookTitle"></h1>
           <div class="date-chips" id="dateChips" role="group" aria-label="Days read"></div>
           <div class="detail-inline">
-            <h3 class="label">Time read</h3>
+            <h3 class="group-title">Time read</h3>
             <p class="detail-time" id="detailTime">0m</p>
           </div>
           <div class="detail-block">
             <section class="fav-card" aria-labelledby="favTitle">
-              <div class="card-head"><h3 class="label" id="favTitle">Favorite light</h3><span class="tag" id="favTag" hidden>Saved</span></div>
+              <div class="card-head"><h3 class="group-title" id="favTitle">Favorite light</h3><span class="tag" id="favTag" hidden>Saved</span></div>
               <div class="fav-main">
                 <p class="fav-big" id="favBig">–</p>
                 <p class="caption" id="favWhen">Nothing saved for this book yet.</p>
@@ -669,7 +677,7 @@
           </div>
           <div class="detail-block">
             <section class="history-panel" aria-label="Lamp brightness across every session of this book">
-              <div class="card-head"><h3 class="label">Light while reading</h3><span class="tag" id="histCount">0 sessions</span></div>
+              <div class="card-head"><h3 class="group-title">Light while reading</h3><span class="tag" id="histCount">0 sessions</span></div>
               <div class="history-stats">
                 <div><strong id="histAvg">–</strong><span class="label">Average</span></div>
                 <div><strong id="histMax">–</strong><span class="label">Brightest</span></div>
@@ -679,7 +687,7 @@
             </section>
           </div>
           <div class="detail-block">
-            <h3 class="label"><label for="noteInput">One line</label></h3>
+            <h3 class="group-title"><label for="noteInput">One line</label></h3>
             <textarea class="field" id="noteInput" maxlength="300" placeholder="A line about what you read that day."></textarea>
             <p class="caption save-state" id="saveState" aria-live="polite"></p>
           </div>
@@ -1623,7 +1631,7 @@
         const fromDevice = state.sensorBrightness;
         paintBrightness();
         const preset = activePreset();
-        $('#brightnessSource').textContent = !linked ? 'Not connected' : !state.on ? 'Off' : preset ? preset.name : fromDevice ? 'Lamp' : 'Manual';
+        $('#brightnessSource').textContent = !linked ? '' : !state.on ? 'Off' : preset ? preset.name : fromDevice ? 'Lamp' : 'Manual';   // unlinked: the LED power hint already says so
 
         $('#connectButton').textContent = state.serialPort ? 'Connected' : 'Connect';
         $('#connectButton').disabled = Boolean(state.serialPort);
