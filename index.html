@@ -360,7 +360,16 @@
     .week-bar.is-today { border-style: solid; border-color: var(--ink); background: var(--ink); color: var(--paper); }    /* today */
     .week-bar.rise { animation: bar-rise var(--motion-fold) ease-out both; animation-delay: var(--delay, 0ms); }
     @keyframes bar-rise { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+    .week-bars.is-dense { gap: 3px; }   /* more than 8 bars: tighter, smaller labels */
+    .week-bars.is-dense .week-bar { padding-inline: 0; font-size: 10px; }
     .report-foot { font-size: var(--t-title); }
+    /* period picker: chips across, the custom dates below when Custom is on */
+    .period { display: grid; gap: var(--space-3); margin-bottom: var(--gap-card); }
+    .period-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .period-custom { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: var(--space-2); }
+    .period-custom[hidden] { display: none; }
+    .period-field { display: grid; gap: var(--space-1); min-width: 0; }
+    .period-field .field { min-width: 0; }
     .report-stats { grid-template-columns: repeat(3, 1fr); }
     .report-stats strong { display: block; font-size: var(--t-value); font-variant-numeric: tabular-nums; }
 
@@ -678,12 +687,26 @@
         <h1 class="view-title" id="reportTitle">Report</h1>
         <p class="label" id="reportWeek"></p>
       </div>
+      <div class="period">
+        <div class="period-chips" id="periodChips" role="group" aria-label="Report period">
+          <button class="chip" type="button" data-period="week">This week</button>
+          <button class="chip" type="button" data-period="lastweek">Last week</button>
+          <button class="chip" type="button" data-period="month">This month</button>
+          <button class="chip" type="button" data-period="30d">30 days</button>
+          <button class="chip" type="button" data-period="custom">Custom</button>
+        </div>
+        <form class="period-custom" id="periodCustom" hidden>
+          <label class="period-field"><span class="label">From</span><input class="field" id="periodFrom" type="date" required></label>
+          <label class="period-field"><span class="label">To</span><input class="field" id="periodTo" type="date" required></label>
+          <button class="btn is-active" type="submit">Show</button>
+        </form>
+      </div>
       <div class="grid">
         <section class="section report-card span-7" aria-label="Reading this week">
           <div class="section-head"><span class="tag">My reading report</span><span class="label" id="reportRange"></span></div>
           <div class="big-numbers">
             <div><strong id="reportDays">0</strong><span class="label">Reading days</span></div>
-            <div><strong id="statTotal">0m</strong><span class="label">This week</span></div>
+            <div><strong id="statTotal">0m</strong><span class="label" id="statTotalLabel">This week</span></div>
           </div>
           <hr class="rule">
           <div class="week-bars" id="weekBars" role="img"></div>
@@ -953,6 +976,7 @@
         notes: store.get('folio-notes', {}),
         active: store.get('folio-active', null),
         name: store.get('folio-name', 'Reader'),
+        period: store.get('folio-period', { kind: 'week' }),   // report range: week | lastweek | month | 30d | custom {from, to}
         covers: store.get('folio-covers', {}),           // title → { url, author, source } picked by the reader
         favs: store.get('folio-favs', {}),               // title → { brightness, savedAt, preset? }: the light that felt right for that book
         presets: store.get('folio-presets', null) || DEFAULT_PRESETS.map((p) => ({ ...p, genres: [...p.genres] })),
@@ -1163,7 +1187,7 @@
       async function loadRemote() {
         if (!remoteEnabled) return;
         try {
-          const since = new Date(Date.now() - 90 * 86400000).toISOString();
+          const since = new Date(Date.now() - 400 * 86400000).toISOString();   // covers the longest report period
           const [rows, notes, covers, favs] = await Promise.all([
             sb(`reading_sessions?select=*&started_at=gte.${encodeURIComponent(since)}&order=started_at.asc`),
             sb('book_notes?select=*'),
@@ -1919,61 +1943,139 @@
       }
 
       /* ---------- render: report ---------- */
+      /* Report period → { start, end (exclusive), kind }. Custom ranges are at most a year. */
+      const PERIOD_MAX_DAYS = 366;
+      const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+      const fromKey = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+      function periodRange(p = state.period) {
+        const today = dayStart(new Date());
+        if (p.kind === 'lastweek') { const s = addDays(weekStart(), -7); return { start: s, end: addDays(s, 7) }; }
+        if (p.kind === 'month') { const s = new Date(today.getFullYear(), today.getMonth(), 1); return { start: s, end: new Date(s.getFullYear(), s.getMonth() + 1, 1) }; }
+        if (p.kind === '30d') return { start: addDays(today, -29), end: addDays(today, 1) };
+        if (p.kind === 'custom' && p.from && p.to) return { start: fromKey(p.from), end: addDays(fromKey(p.to), 1) };
+        const s = weekStart(); return { start: s, end: addDays(s, 7) };
+      }
+      /* Bars: one per day up to 14 days, one per week up to 14 weeks, otherwise one per month */
+      function periodBuckets(start, end) {
+        const days = Math.round((end - start) / 86400000);
+        const short = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+        const out = [];
+        if (days <= 14) {
+          for (let d = new Date(start); d < end; d = addDays(d, 1)) {
+            const wd = weekdayIndex(d);
+            out.push({ start: d, end: addDays(d, 1), label: days === 7 ? DAY_NAMES[wd] : String(d.getDate()), full: days === 7 ? DAY_FULL[wd] : short.format(d), unit: 'day' });
+          }
+        } else if (days <= 98) {
+          for (let d = new Date(start); d < end;) {
+            const next = new Date(Math.min(addDays(weekStart(d), 7), end));
+            out.push({ start: d, end: next, label: `${d.getMonth() + 1}/${d.getDate()}`, full: `the week of ${short.format(d)}`, unit: 'week' });
+            d = next;
+          }
+        } else {
+          const month = new Intl.DateTimeFormat('en-US', { month: 'short' });
+          const monthFull = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
+          for (let d = new Date(start); d < end;) {
+            const next = new Date(Math.min(new Date(d.getFullYear(), d.getMonth() + 1, 1), end));
+            out.push({ start: d, end: next, label: month.format(d), full: monthFull.format(d), unit: 'month' });
+            d = next;
+          }
+        }
+        return out;
+      }
+      function renderPeriod() {
+        document.querySelectorAll('#periodChips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.period === state.period.kind)));
+        $('#periodCustom').hidden = state.period.kind !== 'custom';
+        const { start, end } = periodRange();
+        if (document.activeElement !== $('#periodFrom')) $('#periodFrom').value = dateKey(start);
+        if (document.activeElement !== $('#periodTo')) $('#periodTo').value = dateKey(addDays(end, -1));
+        $('#periodTo').max = dateKey(new Date());
+        $('#periodFrom').max = $('#periodTo').value || dateKey(new Date());
+      }
+      function setPeriod(period) {
+        state.period = period;
+        store.set('folio-period', period);
+        state.reportReplay = true;   // bars rise and numbers count again for the new range
+        render();
+      }
+
+      /* ---------- render: report ---------- */
       function renderReport() {
-        const start = weekStart();
-        const end = new Date(start); end.setDate(end.getDate() + 7);
-        const week = Array(7).fill(0);
+        renderPeriod();
+        const kind = state.period.kind;
+        const { start, end } = periodRange();
+        const buckets = periodBuckets(start, end);
+        const week = buckets.map(() => 0);
         const titles = new Set();
+        const readDays = new Set();
+        const inRange = (s) => { const d = new Date(s.startedAt); return d >= start && d < end; };
         allSessions().forEach((s) => {
+          if (!inRange(s)) return;
           const d = new Date(s.startedAt);
-          if (d >= start && d < end) { week[weekdayIndex(d)] += s.seconds; titles.add(s.title); }
+          const i = buckets.findIndex((b) => d >= b.start && d < b.end);
+          if (i >= 0) week[i] += s.seconds;
+          titles.add(s.title);
+          if (s.seconds > 0) readDays.add(dateKey(d));
         });
-        const days = week.filter((v) => v > 0).length;
+        const days = readDays.size;
         const total = week.reduce((a, b) => a + b, 0);
         const max = Math.max(...week);
         const top = max > 0 ? week.indexOf(max) : -1;
-        const todayIdx = weekdayIndex(new Date());
+        const now = new Date();
+        const todayIdx = buckets.findIndex((b) => now >= b.start && now < b.end);
 
-        const animateIn = takeEnter('report');   // true only on the render right after entering the tab
+        const entered = takeEnter('report');   // true only on the render right after entering the tab
+        const animateIn = entered || state.reportReplay;
+        state.reportReplay = false;
         countTo($('#reportDays'), days, (n) => String(Math.round(n)), animateIn);
-        const short = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-digit' });
-        const last = new Date(end); last.setDate(last.getDate() - 1);
+        const short = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-digit', ...(start.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) });
+        const last = addDays(end, -1);
         $('#reportRange').textContent = `${short.format(start)} – ${short.format(last)}`;
         const jan1 = new Date(start.getFullYear(), 0, 1);
-        $('#reportWeek').textContent = `Week ${Math.ceil(((start - jan1) / 86400000 + jan1.getDay() + 1) / 7)}`;
+        const spanDays = Math.round((end - start) / 86400000);
+        $('#reportWeek').textContent = kind === 'week' || kind === 'lastweek'
+          ? `Week ${Math.ceil(((start - jan1) / 86400000 + jan1.getDay() + 1) / 7)}`
+          : kind === 'month' ? new Intl.DateTimeFormat('en-US', { month: 'long' }).format(start) : `${spanDays} days`;
+        $('#statTotalLabel').textContent = { week: 'This week', lastweek: 'Last week', month: 'This month', '30d': '30 days' }[kind] || 'In total';
         const bars = $('#weekBars');
-        bars.setAttribute('aria-label', `Reading time by day: ${week.map((v, i) => `${DAY_NAMES[i]} ${formatDuration(v)}`).join(', ')}`);
-        bars.replaceChildren(...week.map((v, i) => {
+        bars.classList.toggle('is-dense', buckets.length > 8);
+        bars.style.gridTemplateColumns = `repeat(${buckets.length}, minmax(0, 1fr))`;
+        bars.setAttribute('aria-label', `Reading time by ${buckets[0].unit}: ${buckets.map((b, i) => `${b.full} ${formatDuration(week[i])}`).join(', ')}`);
+        bars.replaceChildren(...buckets.map((b, i) => {
+          const v = week[i];
           const cls = ['week-bar'];
           if (v === 0) cls.push('is-empty');
           if (i === top) cls.push('is-top');
           if (i === todayIdx) cls.push('is-today');
           if (animateIn) cls.push('rise');
-          const bar = el('div', cls.join(' '), DAY_NAMES[i]);
+          const bar = el('div', cls.join(' '), b.label);
           bar.style.setProperty('--h', `${max ? Math.max(22, (v / max) * 100) : 22}%`);
-          if (animateIn) bar.style.setProperty('--delay', `calc(var(--stagger-bar) * ${i})`);
-          bar.title = `${DAY_FULL[i]}, ${formatDuration(v)}`;
+          if (animateIn) bar.style.setProperty('--delay', `calc(var(--stagger-bar) * ${(i * 7) / buckets.length})`);   // the whole row rises in the same time, however many bars
+          bar.title = `${b.full}, ${formatDuration(v)}`;
           return bar;
         }));
-        $('#reportFoot').textContent = top >= 0 ? `We met most on ${DAY_FULL[top]}.` : 'We have not met yet this week.';
+        const unit = buckets[0].unit;
+        const topText = top < 0 ? '' : unit === 'month' ? `in ${buckets[top].full}` : unit === 'week' ? `in ${buckets[top].full}` : `on ${buckets[top].full}`;
+        $('#reportFoot').textContent = top >= 0 ? `We met most ${topText}.`
+          : kind === 'week' ? 'We have not met yet this week.' : 'We did not meet in these days.';
         countTo($('#statTotal'), total, formatDuration, animateIn);
         countTo($('#statBooks'), titles.size, (n) => String(Math.round(n)), animateIn);
         countTo($('#statAvg'), days ? total / days : 0, formatDuration, animateIn);
         const lit = allSessions()
-          .filter((s) => { const d = new Date(s.startedAt); return d >= start && d < end; })
+          .filter(inRange)
           .map((s) => (s.live && state.active ? state.active.light : s.light))
           .flatMap((l) => (l && l.v ? l.v : []))
           .filter((v) => v > 0);
         if (lit.length) countTo($('#statLight'), lit.reduce((a, b) => a + b, 0) / lit.length, (n) => `${Math.round(n)}%`, animateIn);
         else $('#statLight').textContent = '–';
 
-        const buckets = { dawn: 0, morning: 0, day: 0, evening: 0, night: 0 };
+        const hours = { dawn: 0, morning: 0, day: 0, evening: 0, night: 0 };
         allSessions().forEach((s) => {
           const h = new Date(s.startedAt).getHours();
           const k = h < 5 ? 'dawn' : h < 10 ? 'morning' : h < 17 ? 'day' : h < 21 ? 'evening' : 'night';
-          buckets[k] += s.seconds;
+          hours[k] += s.seconds;
         });
-        const [typeKey, typeSeconds] = Object.entries(buckets).sort((a, b) => b[1] - a[1])[0];
+        const [typeKey, typeSeconds] = Object.entries(hours).sort((a, b) => b[1] - a[1])[0];
         const type = READER_TYPES[typeSeconds > 0 ? typeKey : 'evening'];
         $('#readerType').textContent = typeSeconds > 0 ? `${type.name}.` : 'just getting started.';
         const quote = typeSeconds > 0 ? type : START_QUOTE;
@@ -1991,7 +2093,7 @@
           return li;
         }));
         $('#recCredit').hidden = !anyCover;
-        if (animateIn) riseIn(document.querySelectorAll('#recList .book'));
+        if (entered) riseIn(document.querySelectorAll('#recList .book'));
       }
 
       /* ---------- routing ---------- */
@@ -2236,6 +2338,22 @@
         if (!url) { toast('Enter a link first.'); return; }
         try { await navigator.clipboard.writeText(url); toast('Link copied.'); replay($('#copyUrlButton'), 'flash'); }
         catch (_) { $('#shareUrl').select(); toast('Link selected. Copy it from the field.'); }
+      });
+      document.querySelectorAll('#periodChips .chip').forEach((chip) => chip.addEventListener('click', () => {
+        const kind = chip.dataset.period;
+        if (kind === 'custom') {   // start from the range on screen, then let the dates be changed
+          const { start, end } = periodRange();
+          setPeriod({ kind, from: dateKey(start), to: dateKey(addDays(end, -1)) });
+          $('#periodFrom').focus();
+        } else setPeriod({ kind });
+      }));
+      $('#periodCustom').addEventListener('submit', (event) => {
+        event.preventDefault();
+        let from = $('#periodFrom').value, to = $('#periodTo').value;
+        if (!from || !to) { toast('Pick both dates.'); return; }
+        if (from > to) [from, to] = [to, from];
+        if ((fromKey(to) - fromKey(from)) / 86400000 + 1 > PERIOD_MAX_DAYS) { toast('Pick a range of one year or less.'); return; }
+        setPeriod({ kind: 'custom', from, to });
       });
       window.addEventListener('hashchange', route);
       let resizeTimer;
