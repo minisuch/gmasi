@@ -390,7 +390,7 @@
     .reader-quote cite { font-style: normal; }
     .rec-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
     .rec-list li { display: grid; gap: 6px; align-content: start; }
-    .rec-list .book { width: 100%; height: auto; aspect-ratio: 2 / 3; border-bottom-width: var(--line); border-radius: 2px var(--r-control) var(--r-control) 2px; }
+    .rec-list .book { width: min(100%, 80px); height: auto; aspect-ratio: 2 / 3; border-bottom-width: var(--line); border-radius: 2px var(--r-control) var(--r-control) 2px; }
 
     /* ---------- About ---------- */
     .steps { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; counter-reset: step; }
@@ -453,6 +453,7 @@
       .reader-card { padding-top: 0; padding-left: calc(var(--gap-section) / 2); border-top: 0; border-left: var(--border); }
       .grid > .reader-card { margin-left: calc(var(--gap-section) / -2); }
       .detail-cover { margin-inline: 0; }
+      .rec-list .book { width: 100%; }   /* wide screens: covers fill their column again */
       .detail-name { text-align: left; }
       .detail-cover + .credit { width: 168px; text-align: left; }
       /* Light sections: title across; controls left, the big card right; presets across */
@@ -738,6 +739,7 @@
             <div class="reader-head-text">
               <p class="label"><label class="sr-only" for="nameInput">Your name</label><input class="name-input" id="nameInput" maxlength="12" value="Reader"> is</p>
               <p class="title" id="readerType"></p>
+              <p class="caption" id="readerWhy" hidden></p>
             </div>
           </div>
           <blockquote class="reader-quote">
@@ -909,11 +911,11 @@
       const COVERS = ['var(--paper)', 'var(--ink-10)'];   // plain covers alternate paper / light gray
 
       const READER_TYPES = {
-        dawn: { name: 'a dawn thinker', quote: 'The bird fights its way out of the egg. The egg is the world. Who would be born must first destroy a world.', source: 'Hermann Hesse, Demian', books: [['Demian', 'Hermann Hesse'], ['The Stranger', 'Albert Camus'], ['The Old Man and the Sea', 'Ernest Hemingway']] },
-        morning: { name: 'a morning-routine reader', quote: 'Morning is when I am awake and there is a dawn in me.', source: 'Henry David Thoreau, Walden', books: [['Atomic Habits', 'James Clear'], ['The Miracle Morning', 'Hal Elrod'], ['Walden', 'Henry David Thoreau']] },
-        day: { name: 'a daytime explorer', quote: 'Not all those who wander are lost.', source: 'J.R.R. Tolkien, The Fellowship of the Ring', books: [['Sapiens', 'Yuval Noah Harari'], ['Cosmos', 'Carl Sagan'], ['Guns, Germs, and Steel', 'Jared Diamond']] },
-        evening: { name: 'an evening unwinder', quote: 'It is only with the heart that one can see rightly; what is essential is invisible to the eye.', source: 'Antoine de Saint-Exupéry, The Little Prince', books: [['The Miracles of the Namiya General Store', 'Keigo Higashino'], ['The Little Prince', 'Antoine de Saint-Exupéry'], ['The Second Chance Convenience Store', 'Kim Ho-yeon']] },
-        night: { name: 'a night-owl reader', quote: 'We are such stuff as dreams are made on, and our little life is rounded with a sleep.', source: 'William Shakespeare, The Tempest', books: [['Almond', 'Sohn Won-pyung'], ['The Dallergut Dream Department Store', 'Lee Mi-ye'], ['Pachinko', 'Min Jin Lee']] }
+        dawn: { name: 'a dawn thinker', when: 'before dawn', hours: '0–5 am', quote: 'Only that day dawns to which we are awake. There is more day to dawn.', source: 'Henry David Thoreau, Walden', books: [['Demian', 'Hermann Hesse'], ['The Stranger', 'Albert Camus'], ['The Old Man and the Sea', 'Ernest Hemingway']] },
+        morning: { name: 'a morning-routine reader', when: 'in the morning', hours: '5–10 am', quote: 'Early to bed and early to rise, makes a man healthy, wealthy, and wise.', source: 'Benjamin Franklin, Poor Richard’s Almanack', books: [['Atomic Habits', 'James Clear'], ['The Miracle Morning', 'Hal Elrod'], ['Walden', 'Henry David Thoreau']] },
+        day: { name: 'a daytime explorer', when: 'in the daytime', hours: '10 am–5 pm', quote: 'Not all those who wander are lost.', source: 'J.R.R. Tolkien, The Fellowship of the Ring', books: [['Sapiens', 'Yuval Noah Harari'], ['Cosmos', 'Carl Sagan'], ['Guns, Germs, and Steel', 'Jared Diamond']] },
+        evening: { name: 'an evening unwinder', when: 'in the evening', hours: '5–9 pm', quote: 'One loves the sunset, when one is so sad.', source: 'Antoine de Saint-Exupéry, The Little Prince', books: [['The Miracles of the Namiya General Store', 'Keigo Higashino'], ['The Little Prince', 'Antoine de Saint-Exupéry'], ['The Second Chance Convenience Store', 'Kim Ho-yeon']] },
+        night: { name: 'a night-owl reader', when: 'at night', hours: '9 pm–midnight', quote: 'We are such stuff as dreams are made on, and our little life is rounded with a sleep.', source: 'William Shakespeare, The Tempest', books: [['Almond', 'Sohn Won-pyung'], ['The Dallergut Dream Department Store', 'Lee Mi-ye'], ['Pachinko', 'Min Jin Lee']] }
       };
 
       // Named lights. Each kind of book (genre) points to at most one preset, which the Reading card suggests.
@@ -2114,6 +2116,9 @@
         const [typeKey, typeSeconds] = Object.entries(hours).sort((a, b) => b[1] - a[1])[0];
         const type = READER_TYPES[typeSeconds > 0 ? typeKey : 'evening'];
         $('#readerType').textContent = typeSeconds > 0 ? `${type.name}.` : 'just getting started.';
+        const allSeconds = Object.values(hours).reduce((a, b) => a + b, 0);
+        $('#readerWhy').hidden = !(typeSeconds > 0);   // why this type: the time of day you read most, so the quote below reads as a line for that time
+        if (typeSeconds > 0) $('#readerWhy').textContent = `You read most ${type.when}, ${type.hours} (${Math.round((typeSeconds / allSeconds) * 100)}% of your time).`;
         const quote = typeSeconds > 0 ? type : START_QUOTE;
         $('#readerQuote').textContent = `“${quote.quote}”`;
         $('#readerSource').textContent = `— ${quote.source}`;
