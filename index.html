@@ -392,6 +392,12 @@
     .steps li::before { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 2px; background: var(--ink); color: var(--paper); content: counter(step, decimal-leading-zero); font-size: var(--t-label); }
     .steps strong { display: block; font-size: var(--t-title); }
     .steps span { display: block; color: var(--ink-60); font-size: var(--t-caption); }
+    /* How to use: the cover (Figma "visual" open / close) folds between its two states */
+    .fold-demo { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-3); }
+    .fold-visual { width: 72px; height: 72px; flex: none; overflow: visible; }
+    .fold-visual polyline { fill: none; stroke: var(--ink); stroke-width: 8; stroke-linecap: square; stroke-linejoin: miter; }
+    .fold-side { display: grid; gap: var(--space-2); }
+    .fold-actions { display: flex; gap: var(--space-2); }
     .qr-row { display: flex; align-items: center; gap: var(--space-4); }
     .qr-frame { display: grid; width: 112px; height: 112px; flex: none; place-items: center; overflow: hidden; border: var(--line) dashed var(--ink); border-radius: var(--r-control); }
     .qr-frame.is-ready { border-style: solid; }
@@ -756,7 +762,18 @@
           <ol class="steps">
             <li><div><strong>Use the lamp</strong><span>Lamp mode turns the light on and sets the brightness. Connect the USB lamp there.</span></div></li>
             <li><div><strong>Switch to Reading</strong><span>Search a book, press Start; time counts while the light is on.</span></div></li>
-            <li><div><strong>Fold the cover</strong><span>Open it for direct light, fold it for indirect light.</span></div></li>
+            <li><div><strong>Fold the cover</strong><span>Open it for direct light, fold it for indirect light.</span>
+              <div class="fold-demo">
+                <svg class="fold-visual" viewBox="-6 -6 84 84" role="img" aria-labelledby="foldState"><polyline id="foldLine" points="0,72 0,0 10.5,0 10.5,72"/></svg>
+                <div class="fold-side">
+                  <p class="label" id="foldState" aria-live="polite">Closed · indirect light</p>
+                  <div class="fold-actions" role="group" aria-label="Cover">
+                    <button class="chip" type="button" data-fold="open" aria-pressed="false">Open</button>
+                    <button class="chip" type="button" data-fold="close" aria-pressed="true">Close</button>
+                  </div>
+                </div>
+              </div>
+            </div></li>
             <li><div><strong>See shelf and report</strong><span>Books land on your shelf; each week becomes a report.</span></div></li>
           </ol>
         </section>
@@ -2355,6 +2372,35 @@
         if ((fromKey(to) - fromKey(from)) / 86400000 + 1 > PERIOD_MAX_DAYS) { toast('Pick a range of one year or less.'); return; }
         setPeriod({ kind: 'custom', from, to });
       });
+      /* Cover fold: one leaf stays upright, the other turns on the top hinge.
+         closed = Figma "visual / close" (both leaves down, 10.5 apart); open = "visual / open" (second leaf flat, 90°). */
+      const FOLD_MS = 600, LEAF = 72, SPINE = 10.5;
+      let foldOpen = 0, foldTimer = 0;   // 0 = closed … 1 = open
+      function drawFold(t) {
+        const a = (1 - t) * Math.PI / 2;     // leaf angle: 90° down when closed, 0° flat when open
+        const s = SPINE * (1 - t);           // the spine closes up as the cover opens
+        const pts = [[0, LEAF], [0, 0], [s, 0], [s + LEAF * Math.cos(a), LEAF * Math.sin(a)]];
+        $('#foldLine').setAttribute('points', pts.map((p) => p.map((v) => v.toFixed(2)).join(',')).join(' '));
+      }
+      function setFold(open) {
+        const target = open ? 1 : 0;
+        document.querySelectorAll('[data-fold]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.fold === 'open') === open)));
+        $('#foldState').textContent = open ? 'Open · direct light' : 'Closed · indirect light';
+        cancelAnimationFrame(foldTimer);
+        const from = foldOpen;
+        if (from === target || reduceMotion.matches) { foldOpen = target; drawFold(target); return; }
+        const start = performance.now();
+        const span = FOLD_MS * Math.abs(target - from);
+        const step = (now) => {
+          const k = Math.min(1, (now - start) / span);
+          const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;   // ease in-out, like a hand turning a cover
+          foldOpen = from + (target - from) * e;
+          drawFold(foldOpen);
+          if (k < 1) foldTimer = requestAnimationFrame(step);
+        };
+        foldTimer = requestAnimationFrame(step);
+      }
+      document.querySelectorAll('[data-fold]').forEach((b) => b.addEventListener('click', () => setFold(b.dataset.fold === 'open')));
       window.addEventListener('hashchange', route);
       let resizeTimer;
       window.addEventListener('resize', () => {
