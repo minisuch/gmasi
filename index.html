@@ -488,7 +488,7 @@
       writing-mode: vertical-rl; transform-origin: right center; transform: rotateY(-90deg);
     }
     .is-reading > .book-spine { border: var(--line) solid var(--ink); background: var(--paper); color: var(--ink); line-height: calc(var(--spine-w) - var(--line) * 2); }   /* the inverted book gets an inverted spine */
-    .book.book-open, .detail-cover.book-open { overflow: visible; transform-style: preserve-3d; transform-origin: left center; animation: book-open 640ms cubic-bezier(.65, 0, .35, 1) backwards; animation-delay: calc(140ms * var(--i, 0)); }
+    .book.book-open, .detail-cover.book-open { overflow: visible; transform-style: preserve-3d; transform-origin: left center; will-change: transform; animation: book-open 640ms cubic-bezier(.65, 0, .35, 1) backwards; animation-delay: calc(140ms * var(--i, 0)); }
     .book-open > .book-spine { display: block; }
     @keyframes book-open {
       from { margin-right: calc(var(--spine-w) - var(--book-w)); transform: perspective(900px) translateX(var(--spine-w)) rotateY(90deg); }
@@ -1154,12 +1154,14 @@
         return null;
       }
       function applyCover(node, cover) {
+        const current = node.querySelector('.book-img');
+        if (current && cover && current.getAttribute('src') === cover.url) return true;   // same picture: keep it, no reload
         node.querySelectorAll('.book-img').forEach((img) => img.remove());
         node.classList.remove('has-cover');
         if (!cover || !cover.url) return false;
         const img = el('img', 'book-img');
         img.alt = '';
-        img.loading = 'lazy';
+        img.decoding = 'async';   // not lazy: a turning book is edge-on at first, and lazy images would wait until it faces you
         img.referrerPolicy = 'no-referrer';
         img.addEventListener('error', () => { img.remove(); node.classList.remove('has-cover'); });
         img.src = cover.url;
@@ -1783,18 +1785,27 @@
           );
         } else meta.textContent = 'Books you read under the lamp will stand here.';
         const shelf = $('#shelf');
-        shelf.replaceChildren();
-        if (!books.length) {
-          const empty = el('div', 'empty-state');
-          empty.append(el('p', 'title', 'No books yet.'), el('p', 'hint', 'On the Light tab, name a book and press Start.'));
-          shelf.append(empty);
-        }
         const perRow = Math.max(3, Math.floor((shelf.clientWidth - 16) / 100));
-        const rows = Math.max(3, Math.ceil(books.length / perRow));
-        for (let r = 0; r < rows; r += 1) {
-          const row = el('div', 'shelf-row');
-          books.slice(r * perRow, r * perRow + perRow).forEach((b) => row.append(bookNode('a', b.title, formatDuration(b.seconds), coverOf(b.title))));
-          shelf.append(row);
+        // Rebuild only when the books or the row width change. A cover arriving later is put on the book in place,
+        // so a book that is turning open keeps turning and its picture is not loaded twice.
+        const key = `${perRow}|${books.map((b) => `${b.title}:${formatDuration(b.seconds)}:${isReading(b.title)}`).join('|')}`;
+        if (shelf.dataset.key === key) {
+          const nodes = shelf.querySelectorAll('.book');
+          books.forEach((b, i) => { if (nodes[i]) applyCover(nodes[i], coverOf(b.title)); });
+        } else {
+          shelf.dataset.key = key;
+          shelf.replaceChildren();
+          if (!books.length) {
+            const empty = el('div', 'empty-state');
+            empty.append(el('p', 'title', 'No books yet.'), el('p', 'hint', 'On the Light tab, name a book and press Start.'));
+            shelf.append(empty);
+          }
+          const rows = Math.max(3, Math.ceil(books.length / perRow));
+          for (let r = 0; r < rows; r += 1) {
+            const row = el('div', 'shelf-row');
+            books.slice(r * perRow, r * perRow + perRow).forEach((b) => row.append(bookNode('a', b.title, formatDuration(b.seconds), coverOf(b.title))));
+            shelf.append(row);
+          }
         }
         $('#shelfCredit').hidden = !books.some((b) => coverOf(b.title));
         if (takeEnter('shelf')) openBooks(shelf.querySelectorAll('.book'));   // spines on the plank turn to their covers, one by one
