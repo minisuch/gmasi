@@ -1909,7 +1909,7 @@
         $('#favTag').hidden = !fav;
         const favPreset = fav && presetById(fav.preset);
         $('#favBig').textContent = fav ? `${favPreset && favPreset.brightness === fav.brightness ? `${favPreset.name} ` : ''}${fav.brightness}%` : '–';
-        $('#favWhen').textContent = fav ? `Saved on ${when.format(new Date(fav.savedAt))}. Start reading this book and the lamp uses it.` : 'Nothing saved for this book yet.';
+        $('#favWhen').textContent = fav ? `Saved on ${when.format(new Date(fav.savedAt))}.` : 'Nothing saved for this book yet.';
         $('#favSuggest').hidden = avg === null || (fav && fav.brightness === avg);
         $('#favSuggest').textContent = avg === null ? '' : `While reading this book the light averaged ${avg}%.`;
         $('#favBookApply').hidden = !fav;
