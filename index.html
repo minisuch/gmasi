@@ -766,7 +766,7 @@
               <div class="fold-demo">
                 <svg class="fold-visual" viewBox="-6 -6 84 84" role="img" aria-labelledby="foldState"><polyline id="foldLine" points="0,72 0,0 10.5,0 10.5,72"/></svg>
                 <div class="fold-side">
-                  <p class="label" id="foldState" aria-live="polite">Closed · indirect light</p>
+                  <p class="label" id="foldState" aria-live="polite">Indirect light</p>
                   <div class="fold-actions" role="group" aria-label="Cover">
                     <button class="chip" type="button" data-fold="open" aria-pressed="false">Open</button>
                     <button class="chip" type="button" data-fold="close" aria-pressed="true">Close</button>
@@ -2385,7 +2385,7 @@
       function setFold(open) {
         const target = open ? 1 : 0;
         document.querySelectorAll('[data-fold]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.fold === 'open') === open)));
-        $('#foldState').textContent = open ? 'Open · direct light' : 'Closed · indirect light';
+        $('#foldState').textContent = open ? 'Direct light' : 'Indirect light';
         cancelAnimationFrame(foldTimer);
         const from = foldOpen;
         if (from === target || reduceMotion.matches) { foldOpen = target; drawFold(target); return; }
