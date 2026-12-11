@@ -428,20 +428,17 @@
     /* intro (2 s), Figma "Section 1": the front view falls toward you around its middle until only the top edge is left
        (it cross-fades into the flat cover line), the line holds a beat, then folds at the spine: Λ ("middle") → Π ("visual").
        The folding line is drawn by JS (introFold), the falling face by CSS. */
-    .fold-scene.is-intro { perspective: 800px; }
+    .fold-scene.is-intro { perspective: 1600px; }   /* far camera: depth shows, but nothing visibly shrinks */
     .fold-scene.is-intro .fold-box { animation: fold-box 2000ms linear both; }
-    .fold-scene.is-intro .fold-front i { animation: fold-shade-away 2000ms linear both; }
-    .fold-scene.is-intro .fold-lid { animation: fold-shade-in 2000ms linear both; }
     .fold-scene.is-intro .fold-visual { animation: fold-side 2000ms linear both; }
-    /* the block rolls toward you: the front face foreshortens and greys as it turns away, the top face opens up and darkens
-       as it comes to face you, until it is the flat cover line; then the drawn line takes over exactly on top of it */
+    /* the block rolls toward you: the front face folds away as the top face opens up to face you, until it is the flat
+       cover line; then the drawn line takes over exactly on top of it (both solid ink the whole time) */
     @keyframes fold-box {
-      0%, 14% { visibility: visible; transform: rotateX(0deg); animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
-      52% { visibility: visible; transform: rotateX(-90deg); }
-      52.1%, 100% { visibility: hidden; transform: rotateX(-90deg); }
+      /* pushed back while it rolls so the face you see stays on the screen plane: same size at the start, the middle and the end */
+      0%, 14% { visibility: visible; transform: translateZ(0) rotateX(0deg); animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+      52% { visibility: visible; transform: translateZ(calc(-85 * var(--u))) rotateX(-90deg); }
+      52.1%, 100% { visibility: hidden; transform: translateZ(calc(-85 * var(--u))) rotateX(-90deg); }
     }
-    @keyframes fold-shade-away { 0%, 14% { background: var(--ink); animation-timing-function: cubic-bezier(.65, 0, .35, 1); } 52%, 100% { background: var(--ink-60); } }
-    @keyframes fold-shade-in { 0%, 14% { background: var(--ink-30); animation-timing-function: cubic-bezier(.65, 0, .35, 1); } 52%, 100% { background: var(--ink); } }
     @keyframes fold-side { 0%, 51.9% { opacity: 0; } 52%, 100% { opacity: 1; } }
     .about-keywords { margin-bottom: var(--gap-section); }
     /* typed headline with a square dot caret (reference: search bar typing) */
