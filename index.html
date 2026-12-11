@@ -446,6 +446,7 @@
     }
     @keyframes fold-side { 0%, 51.9% { opacity: 0; } 52%, 100% { opacity: 1; } }
     .about-keywords { margin-bottom: var(--gap-section); }
+    .keywords-head { padding-bottom: 0; border-bottom: 0; }   /* a one-screen scene like the hero: no rule under its title */
     /* typed headline with a square dot caret (reference: search bar typing) */
     .caret { display: inline-block; width: .42em; height: .82em; margin-left: .08em; background: var(--ink); vertical-align: -.06em; animation: caret-blink 1s steps(1, end) infinite; }
     @keyframes caret-blink { 50% { opacity: 0; } }
@@ -879,7 +880,7 @@
 
       <section class="about-keywords ticker-track" id="tickerTrack" aria-labelledby="keywordsTitle">
         <div class="section keywords-pin" id="tickerPin">
-          <div class="section-head"><h2 class="section-title" id="keywordsTitle">Three keywords</h2></div>
+          <div class="section-head keywords-head"><h2 class="section-title" id="keywordsTitle">Three keywords</h2></div>
           <div class="ticker" id="ticker">
             <span class="ticker-lead">Folio is about</span>
             <span class="ticker-window" aria-hidden="true"><span class="ticker-list" id="tickerList"><span></span><span>Fold</span><span>Page</span><span>Record</span><span></span></span></span>
