@@ -446,7 +446,10 @@
     }
     @keyframes fold-side { 0%, 51.9% { opacity: 0; } 52%, 100% { opacity: 1; } }
     .about-keywords { margin-bottom: var(--gap-section); }
-    .keywords-head { margin-bottom: var(--space-4); padding-bottom: 0; border-bottom: 0; }   /* a bit more air above the line: 24 + 16 */   /* a one-screen scene like the hero: no rule under its title */
+    .keywords-head { margin-bottom: var(--space-8); padding-bottom: 0; border-bottom: 0; }   /* more air above the line: 24 + 32 */
+    /* the typed lines come first; the keyword and its note rise in a little later in the scroll (kwReveal) */
+    .ticker-window, .note-window { transition: opacity 600ms cubic-bezier(.2, .7, .3, 1), transform 600ms cubic-bezier(.2, .7, .3, 1); }
+    .about-keywords:not(.kw-shown) .ticker-window, .about-keywords:not(.kw-shown) .note-window { opacity: 0; transform: translateY(12px); }   /* a one-screen scene like the hero: no rule under its title */
     /* typed headline with a square dot caret (reference: search bar typing) */
     .caret { display: inline-block; width: .42em; height: .82em; margin-left: .08em; background: var(--ink); vertical-align: -.06em; animation: caret-blink 1s steps(1, end) infinite; }
     @keyframes caret-blink { 50% { opacity: 0; } }
@@ -2680,8 +2683,15 @@
         kwStepAt = now;
         return true;
       }
+      function kwReveal(force) {
+        const sec = $('#tickerTrack');
+        if (sec.classList.contains('kw-shown')) return;
+        const typed = sec.dataset.typed === '1' || reduceMotion.matches;
+        if (force || (typed && $('#keywordsTitle').getBoundingClientRect().top < window.innerHeight * 0.5)) sec.classList.add('kw-shown');
+      }
       function kwOnScroll() {
         if (state.view !== 'about') { kwLock = false; return; }
+        kwReveal(false);
         const y = window.scrollY, t = kwTarget(), prev = kwLastY;
         kwLastY = y;
         if (kwLock) { kwHoldPage(); kwLastY = window.scrollY; return; }
@@ -2690,6 +2700,7 @@
         const up = prev > t && y <= t && tickerIndex > 0;
         if (down || up) {
           kwLock = true;
+          kwReveal(true);
           kwStepAt = performance.now() - KW_HOLD / 2;   // the swipe that brought us here lands the section; a short beat, then words
           window.scrollTo(0, t); kwLastY = t;
         } else if (Math.abs(y - t) > window.innerHeight) {
@@ -2727,6 +2738,7 @@
         heroSequence();
         kwLock = false; kwLastY = window.scrollY;
         tickerIndex = -1;
+        $('#tickerTrack').classList.remove('kw-shown'); delete $('#tickerTrack').dataset.typed;
         showKeyword(0);
         revealSteps();
         typeLines();
@@ -2776,6 +2788,8 @@
               line.classList.remove('type-wait');
               await typeLine(line);
             }
+            entry.target._typeGroup.dataset.typed = '1';
+            if (entry.target._typeGroup.id === 'tickerTrack') kwReveal(false);
           });
         }, { threshold: 0, rootMargin: '0px 0px -40% 0px' });   // starts once the part's title has come up to 60 % of the screen (a bit below the middle)
         groups.forEach((g) => { const head = g.querySelector('.section-head') || g; head._typeGroup = g; typeObserver.observe(head); });
