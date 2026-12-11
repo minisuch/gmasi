@@ -2570,13 +2570,13 @@
       }
       /* Cover intro on entering About, then the scroll opens and closes it:
          open once the cover has moved up past 40 % of the screen, closed again below 50 % (a gap so it doesn't flicker). */
-      let foldReady = false, foldIntroTimer = 0;
+      let foldReady = false, foldIntroTimer = 0, foldBase = null;
       function introFold() {
         const scene = $('#foldScene');
         clearTimeout(foldIntroTimer);
         cancelAnimationFrame(foldTimer); foldOpen = 0; drawFold(0);
         if (reduceMotion.matches) { foldReady = true; foldFromScroll(); return; }
-        foldReady = false;
+        foldReady = false; foldBase = null;
         scene.classList.remove('is-intro'); void scene.offsetWidth; scene.classList.add('is-intro');
         // the cover line: flat (as wide as the front view) until 1.16 s, then it folds at the spine down to Π by 1.9 s
         const t0 = performance.now();
@@ -2595,8 +2595,11 @@
         if (!foldReady || state.view !== 'about') return;
         const r = $('#foldScene').getBoundingClientRect();
         const mid = (r.top + r.height / 2) / window.innerHeight;
-        if (mid < 0.4 && foldOpen < 0.5) setFold(true);
-        else if (mid > 0.5 && foldOpen >= 0.5) setFold(false);
+        // a short scroll is enough: open once the cover has moved up 5 % of the screen from where it settled
+        // (about 40 px on a laptop), closed again when it is back within 1 %
+        if (foldBase === null) foldBase = Math.min(0.6, mid);
+        if (mid < foldBase - 0.05 && foldOpen < 0.5) setFold(true);
+        else if (mid > foldBase - 0.01 && foldOpen >= 0.5) setFold(false);
       }
       window.addEventListener('scroll', foldFromScroll, { passive: true });
 
