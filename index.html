@@ -406,68 +406,48 @@
     .steps li::before { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 2px; background: var(--ink); color: var(--paper); content: counter(step, decimal-leading-zero); font-size: var(--t-label); }
     .steps strong { display: block; font-size: var(--t-title); }
     .steps span { display: block; color: var(--ink-60); font-size: var(--t-caption); }
-    /* About */
-    .about-hero { gap: var(--gap-card); margin-bottom: var(--gap-group); }
+    /* How to use: the cover (Figma "visual" open / close) folds between its two states */
+    /* About as an exhibition panel */
+    .about-hero { gap: var(--gap-card); margin-bottom: var(--gap-section); }
     .hero-text { display: grid; gap: var(--space-3); align-content: start; }
     .hero-title { font-size: clamp(36px, 10vw, 64px); line-height: 1.1; }
-    .hero-lead { max-width: 40em; font-size: var(--t-title); }
+    .hero-lead { font-size: var(--t-title); }
+    .fold-stage { display: flex; align-items: center; gap: var(--space-6); padding: var(--space-6) 0; border-block: 1px dashed var(--ink-30); }
+    .fold-stage .fold-visual { width: 132px; height: 132px; }
     .about-keywords { margin-bottom: var(--gap-section); }
-    .keywords { display: grid; gap: var(--space-4); margin: 0; }
-    .keywords > div { display: grid; grid-template-columns: 7em 1fr; gap: var(--space-4); align-items: baseline; }
-    .keywords dt { font-size: var(--t-h2); }
-    .keywords dd { margin: 0; color: var(--ink-60); }
-
-    /* Introduction (reference: typewriter onboarding).
-       Step 1: what you type sits on a line above a bar; the lamp capsule on the bar follows the last letter.
-       Step 2: an arrow points at the capsule; pressing it darkens the stage and the lamp lights the line. */
-    .intro {
-      position: relative; display: grid; min-height: 440px; margin-bottom: var(--gap-section); padding: var(--space-6) var(--space-4);
-      grid-template-rows: auto 1fr auto; justify-items: center; overflow: hidden;
-      background: var(--paper); color: var(--ink); transition: background 500ms steps(4, end), color 500ms steps(4, end);
-      border-block: 1px dashed var(--ink-30);
-    }
-    .intro-skip { position: absolute; top: var(--space-3); right: var(--space-3); color: inherit; opacity: .6; }
-    .intro-copy { display: grid; gap: var(--space-1); max-width: 26em; margin-top: var(--space-6); text-align: center; }
-    .intro-copy .caption { color: inherit; opacity: .6; }
-    .intro-hint { margin-top: var(--space-4); color: inherit; visibility: hidden; }
-    .intro[data-step="2"] .intro-hint { visibility: visible; }
-    .intro-arrow { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; visibility: hidden; }
-    .intro[data-step="2"]:not(.is-lit) .intro-arrow { visibility: visible; }
-    .intro-arrow path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 4 4; }
-    .intro-desk { position: relative; align-self: end; width: min(100%, 520px); margin-bottom: var(--space-8); }
-    .intro-input { position: absolute; inset: 0 0 auto; z-index: 2; width: 100%; height: 3em; opacity: 0; font-size: 16px; cursor: text; }
-    .intro-line { position: relative; z-index: 1; min-height: 1.4em; margin: 0 0 var(--space-4); padding-left: var(--space-2); font-size: var(--t-title); white-space: pre; }
-    .intro-placeholder { color: var(--ink-30); }
-    .intro-bar { position: relative; height: 4px; background: currentColor; }
-    /* the capsule: three dots, with the type head (a small T) standing above it at the end of the line */
-    .intro-lamp {
-      position: absolute; top: 50%; left: clamp(0px, var(--x, 0px), calc(100% - 48px)); z-index: 3; display: flex; width: 48px; height: 20px; padding: 0;
-      align-items: center; justify-content: center; gap: 4px; border: var(--line) solid var(--ink); background: var(--paper);
-      transform: translateY(-50%); transition: left 120ms steps(2, end);
-    }
-    .intro-lamp i { width: 4px; height: 4px; background: var(--ink); }
-    .intro-lamp::before { position: absolute; bottom: calc(100% + 2px); left: 50%; width: 2px; height: 10px; background: currentColor; content: ""; transform: translateX(-50%); }
-    .intro-lamp::after { position: absolute; bottom: calc(100% + 12px); left: 50%; width: 10px; height: 2px; background: currentColor; content: ""; transform: translateX(-50%); }
-    .intro[data-step="2"]:not(.is-lit) .intro-lamp { animation: lamp-call 1.2s steps(1, end) infinite; }
-    @keyframes lamp-call { 50% { outline: 2px dashed var(--ink); outline-offset: 4px; } }
-    .intro-glow {
-      position: absolute; bottom: 2px; left: calc(clamp(0px, var(--x, 0px), calc(100% - 48px)) + 24px); width: 420px; height: 260px; opacity: 0;
-      background: radial-gradient(ellipse 50% 100% at 50% 100%, rgba(235, 235, 235, .95), rgba(235, 235, 235, .45) 45%, rgba(235, 235, 235, 0) 75%);
-      clip-path: polygon(44% 100%, 56% 100%, 100% 0, 0 0); transform: translateX(-50%); pointer-events: none; transition: left 120ms steps(2, end);
-    }
-    .intro.is-lit { background: var(--ink); color: var(--paper); }
-    .intro.is-lit .intro-glow { animation: lamp-on 700ms steps(1, end) forwards; }
-    @keyframes lamp-on { 0% { opacity: 0; } 15% { opacity: .7; } 25% { opacity: 0; } 40% { opacity: 1; } 50% { opacity: .5; } 60%, 100% { opacity: 1; } }
-    .intro.is-lit .intro-line { color: var(--paper); mix-blend-mode: difference; }   /* dark letters where the light falls, light letters in the dark */
-    .intro.is-lit .group-title { color: var(--paper); }
-    .intro.is-lit .intro-lamp::before, .intro.is-lit .intro-lamp::after { background: var(--ink); }
-    .intro-next { position: absolute; right: var(--space-4); bottom: var(--space-4); }
-    .intro.is-lit .intro-next { border-color: var(--paper); background: var(--ink); color: var(--paper); }
-    @media (prefers-reduced-motion: reduce) { .intro.is-lit .intro-glow { opacity: 1; } }
+    /* typed headline with a square dot caret (reference: search bar typing) */
+    .caret { display: inline-block; width: .42em; height: .82em; margin-left: .08em; background: var(--ink); vertical-align: -.06em; animation: caret-blink 1s steps(1, end) infinite; }
+    @keyframes caret-blink { 50% { opacity: 0; } }
+    /* typewriter lines: each line of text is typed in, one after another; the untyped rest is kept but invisible so nothing moves */
+    .type-rest, .type-wait, .type-wait * { color: transparent !important; }   /* !important: .steps span etc. set their own colour */
+    .steps .type-caret { display: inline-block; }
+    .type-caret { display: inline-block; width: .5em; height: 1em; margin-right: -.5em; background: currentColor; vertical-align: -.12em; }
+    /* rolling words (reference: toggle + rolling list): three lines show, the middle one is the word */
+    .ticker { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--gap-card); }
+    /* the words change as you scroll through this track: the line stays in the middle of the screen, one word per 30 % of the screen height */
+    /* the section (title + line) holds still in the middle of the screen while you scroll; one word per 15 % of the screen height.
+       The track's height (pin + 3 steps) is set by JS from the pin's real height. */
+    .ticker { margin-bottom: 0; }
+    /* the note rolls with the word: same distance per step, same timing */
+    .note-window { --note-h: 4.8em; display: block; height: var(--note-h); min-width: 0; max-width: 22em; overflow: hidden; color: var(--ink-60); font-size: var(--t-caption); }
+    .note-list { display: grid; transition: transform var(--motion-word) var(--ease-word); }
+    .note-list > span { display: flex; height: var(--note-h); align-items: center; line-height: 1.2; }
+    @media (max-width: 639px) { .ticker { gap: var(--space-3); } .ticker-lead { font-size: var(--t-title); } }
+    .ticker-lead { flex: none; color: var(--ink-60); font-size: var(--t-h2); }
+    .ticker-window { flex: none; }
+    .ticker-window { --line: 1.25em; display: block; height: calc(var(--line) * 3); overflow: hidden; font-size: var(--t-display);
+      -webkit-mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent); mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent); }
+    .ticker-list { display: grid; transition: transform var(--motion-word) var(--ease-word); }
+    .ticker-list > span { height: var(--line); line-height: var(--line); }
+    /* the cover state rolls in from below when it changes */
+    .roll-in { display: inline-block; animation: roll-in var(--motion-panel) steps(3, end); }
+    @keyframes roll-in { from { transform: translateY(70%); opacity: 0; } }
+    #foldState { overflow: hidden; }
     /* how to use as a flow (reference: connected step cards): a line joins the numbers, steps appear one by one as you scroll */
     .steps li { position: relative; }
     .steps li:not(:last-child)::after { position: absolute; top: 32px; bottom: calc(var(--space-6) * -1 + 4px); left: 13px; width: 2px; background: var(--ink); content: ""; }
     .steps .step-go { margin-top: var(--space-2); }
+    .steps li.is-waiting { visibility: hidden; }
     .fold-demo { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-3); }
     .fold-visual { width: 72px; height: 72px; flex: none; overflow: visible; }
     .fold-visual polyline { fill: none; stroke: var(--ink); stroke-width: 8; stroke-linecap: square; stroke-linejoin: miter; }
@@ -518,7 +498,9 @@
       .grid > .span-5 { grid-column: span 5; }
       .grid > .span-4 { grid-column: span 4; }
       .grid > .span-8 { grid-column: span 8; }
-      .intro { min-height: 480px; }
+      .about-hero { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; }
+      .fold-stage { justify-content: center; padding: var(--space-8) 0; border-block: 0; border-left: 1px dashed var(--ink-30); }
+      .fold-stage .fold-visual { width: 168px; height: 168px; }
       /* side by side: the rule stands between the two columns */
       .reader-card { padding-top: 0; padding-left: calc(var(--gap-section) / 2); border-top: 0; border-left: var(--border); }
       .grid > .reader-card { margin-left: calc(var(--gap-section) / -2); }
@@ -574,8 +556,6 @@
     }
     .flash { animation: flash var(--motion-fold) steps(1, end); }
     @keyframes flash { from { background: var(--ink); color: var(--paper); } }
-
-
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: 0ms !important; animation: none !important; }
@@ -836,49 +816,45 @@
         <h1 class="view-title" id="aboutTitle">About</h1>
         <p class="label">v1.0</p>
       </div>
-      <!-- About: the idea, then a short hands-on introduction (type a line, then light it with the lamp) -->
+      <!-- Exhibition panel: the idea first, then the three keywords, then how to use and the QR -->
       <section class="section about-hero" aria-labelledby="heroTitle">
         <div class="hero-text">
           <p class="label">Folio · a reading lamp</p>
-          <h2 class="hero-title" id="heroTitle">Fold light,<br>page by page.</h2>
+          <h2 class="hero-title" id="heroTitle" aria-label="Fold light, page by page."><span aria-hidden="true" id="heroType">Fold light,<br>page by page.</span><span class="caret" aria-hidden="true"></span></h2>
           <p class="hero-lead"><strong>Folio</strong> means a leaf of a book. Like opening and closing a page, a hand-folded cover moves the lamp between direct and indirect light.</p>
         </div>
+        <div class="fold-stage">
+          <svg class="fold-visual" viewBox="-6 -6 84 84" role="img" aria-labelledby="foldState"><polyline id="foldLine" points="0,72 0,0 10.5,0 10.5,72"/></svg>
+          <div class="fold-side">
+            <p class="label">The cover</p>
+            <p class="group-title" id="foldState" aria-live="polite">Indirect light</p>
+            <div class="fold-actions" role="group" aria-label="Cover">
+              <button class="chip" type="button" data-fold="open" aria-pressed="false">Open</button>
+              <button class="chip" type="button" data-fold="close" aria-pressed="true">Close</button>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <section class="intro" id="intro" data-step="1" aria-labelledby="introTitle">
-        <button class="text-btn label intro-skip" id="introSkip" type="button">Skip introduction</button>
-        <div class="intro-copy">
-          <h2 class="group-title" id="introTitle">Type something.</h2>
-          <p class="caption" id="introSub">A thought, a plan, a line from a book.</p>
-          <p class="intro-hint label" id="introHint">Turn on the lamp</p>
+      <section class="about-keywords ticker-track" id="tickerTrack" aria-labelledby="keywordsTitle">
+        <div class="section keywords-pin" id="tickerPin">
+          <div class="section-head"><h2 class="section-title" id="keywordsTitle">Three keywords</h2></div>
+          <div class="ticker" id="ticker">
+            <span class="ticker-lead">Folio is about</span>
+            <span class="ticker-window" aria-hidden="true"><span class="ticker-list" id="tickerList"><span></span><span>Fold</span><span>Page</span><span>Record</span><span></span></span></span>
+            <span class="note-window" aria-hidden="true"><span class="note-list" id="noteList"><span>Open for direct light, fold for indirect light.</span><span>A book is the shape of everything here.</span><span>Time with the light on becomes reading time.</span></span></span>
+            <p class="sr-only">Fold: open the cover for direct light, fold it for indirect light. Page: a book is the shape of everything here. Record: time with the light on becomes reading time.</p>
+          </div>
         </div>
-        <svg class="intro-arrow" id="introArrow" aria-hidden="true"><path id="introArrowPath"/></svg>
-        <div class="intro-desk" id="introDesk">
-          <div class="intro-glow" aria-hidden="true"></div>
-          <label class="sr-only" for="introInput">Type a line</label>
-          <input class="intro-input" id="introInput" type="text" maxlength="48" autocomplete="off" spellcheck="false">
-          <p class="intro-line" aria-hidden="true"><span id="introText"></span><span class="intro-placeholder" id="introPlaceholder">Begin here.</span></p>
-          <div class="intro-bar"><button class="intro-lamp" id="introLamp" type="button" aria-label="Turn on the lamp" aria-pressed="false"><i></i><i></i><i></i></button></div>
-        </div>
-        <button class="chip intro-next" id="introNext" type="button">Next</button>
-      </section>
-
-      <section class="section about-keywords" id="aboutKeywords" aria-labelledby="keywordsTitle">
-        <div class="section-head"><h2 class="section-title" id="keywordsTitle">Three keywords</h2></div>
-        <dl class="keywords">
-          <div><dt>Fold</dt><dd>Open for direct light, fold for indirect light.</dd></div>
-          <div><dt>Page</dt><dd>A book is the shape of everything here.</dd></div>
-          <div><dt>Record</dt><dd>Time with the light on becomes reading time.</dd></div>
-        </dl>
       </section>
 
       <div class="grid about-grid">
-        <section class="section about-card span-8" id="aboutSteps">
+        <section class="section about-card span-8">
           <div class="section-head"><h2 class="section-title">How to use</h2></div>
           <ol class="steps">
             <li><div><strong>Use the lamp</strong><span>Lamp mode turns the light on and sets the brightness. Connect the USB lamp there.</span><button class="chip step-go" type="button" data-go="lamp">Open Lamp</button></div></li>
             <li><div><strong>Switch to Reading</strong><span>Search a book, press Start; time counts while the light is on.</span><button class="chip step-go" type="button" data-go="reading">Open Reading</button></div></li>
-            <li><div><strong>Fold the cover</strong><span>Open it for direct light, fold it for indirect light.</span><button class="chip step-go" type="button" data-go="cover">Try the lamp</button></div></li>
+            <li><div><strong>Fold the cover</strong><span>Open it for direct light, fold it for indirect light.</span><button class="chip step-go" type="button" data-go="cover">Try the cover</button></div></li>
             <li><div><strong>See shelf and report</strong><span>Books land on your shelf; each week becomes a report.</span><button class="chip step-go" type="button" data-go="shelf">Open Shelf</button></div></li>
           </ol>
         </section>
@@ -1985,8 +1961,7 @@
         node.classList.remove(cls);
         void node.offsetWidth;   // restart the animation
         node.classList.add(cls);
-        const done = (e) => { if (e && e.target !== node) return;   // ignore animations of children bubbling up
-          node.classList.remove(cls); node.removeEventListener('animationend', done); node.removeEventListener('animationcancel', done); };
+        const done = () => { node.classList.remove(cls); node.removeEventListener('animationend', done); node.removeEventListener('animationcancel', done); };
         node.addEventListener('animationend', done);
         node.addEventListener('animationcancel', done);   // left the page before it finished
       }
@@ -2515,64 +2490,201 @@
         if ((fromKey(to) - fromKey(from)) / 86400000 + 1 > PERIOD_MAX_DAYS) { toast('Pick a range of one year or less.'); return; }
         setPeriod({ kind: 'custom', from, to });
       });
-      /* ---------- About: introduction ---------- */
-      const intro = $('#intro');
-      const INTRO_COPY = {
-        1: ['Type something.', 'A thought, a plan, a line from a book.', 'Next'],
-        2: ['Meet your light.', 'Press the lamp on the bar. On the real lamp, fold the cover to switch between direct and indirect light.', 'Next'],
-      };
-      function placeLamp() {
-        // the capsule sits under the end of the typed line (type head over the last letter)
-        const w = $('#introText').offsetWidth;
-        const x = Math.max(0, w + 8 - 24);
-        $('#introDesk').style.setProperty('--x', `${x}px`);
-        drawIntroArrow();
+      /* Cover fold: one leaf stays upright, the other turns on the top hinge.
+         closed = Figma "visual / close" (both leaves down, 10.5 apart); open = "visual / open" (second leaf flat, 90°). */
+      const FOLD_MS = 600, LEAF = 72, SPINE = 10.5;
+      let foldOpen = 0, foldTimer = 0;   // 0 = closed … 1 = open
+      function drawFold(t) {
+        const a = (1 - t) * Math.PI / 2;     // leaf angle: 90° down when closed, 0° flat when open
+        const s = SPINE * (1 - t);           // the spine closes up as the cover opens
+        const pts = [[0, LEAF], [0, 0], [s, 0], [s + LEAF * Math.cos(a), LEAF * Math.sin(a)]];
+        $('#foldLine').setAttribute('points', pts.map((p) => p.map((v) => v.toFixed(2)).join(',')).join(' '));
       }
-      function drawIntroArrow() {
-        if (intro.dataset.step !== '2') return;
-        const box = intro.getBoundingClientRect();
-        const hint = $('#introHint').getBoundingClientRect();
-        const lamp = $('#introLamp').getBoundingClientRect();
-        const sx = hint.right + 8 - box.left, sy = hint.top + hint.height / 2 - box.top;
-        const ex = lamp.left + lamp.width / 2 - box.left + 6, ey = lamp.top - 22 - box.top;
-        const cx = Math.min(box.width - 12, Math.max(sx, ex) + 60);   // stay inside the stage on a phone
-        $('#introArrowPath').setAttribute('d', `M${sx},${sy} C${cx},${sy} ${cx},${ey - 40} ${ex},${ey} m-6,-8 l6,8 l8,-4`);
+      function setFold(open) {
+        const target = open ? 1 : 0;
+        document.querySelectorAll('[data-fold]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.fold === 'open') === open)));
+        $('#foldState').replaceChildren(el('span', reduceMotion.matches ? '' : 'roll-in', open ? 'Direct light' : 'Indirect light'));
+        cancelAnimationFrame(foldTimer);
+        const from = foldOpen;
+        if (from === target || reduceMotion.matches) { foldOpen = target; drawFold(target); return; }
+        const start = performance.now();
+        const span = FOLD_MS * Math.abs(target - from);
+        const step = (now) => {
+          const k = Math.min(1, (now - start) / span);
+          const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;   // ease in-out, like a hand turning a cover
+          foldOpen = from + (target - from) * e;
+          drawFold(foldOpen);
+          if (k < 1) foldTimer = requestAnimationFrame(step);
+        };
+        foldTimer = requestAnimationFrame(step);
       }
-      function setIntroStep(n) {
-        intro.dataset.step = String(n);
-        const [title, sub, next] = INTRO_COPY[n];
-        $('#introTitle').textContent = title;
-        $('#introSub').textContent = sub;
-        $('#introNext').textContent = next;
-        if (n === 1) setIntroLit(false);
-        drawIntroArrow();
+      document.querySelectorAll('[data-fold]').forEach((b) => b.addEventListener('click', () => setFold(b.dataset.fold === 'open')));
+
+      /* ---------- About: typed headline, rolling keyword, flow of steps ---------- */
+      const HERO_TEXT = 'Fold light,\npage by page.';
+      let heroTimer = 0;
+      function typeHero() {
+        const host = $('#heroType');
+        clearInterval(heroTimer);
+        const show = (n) => { host.replaceChildren(...HERO_TEXT.slice(0, n).split('\n').flatMap((line, i) => (i ? [el('br'), line] : [line]))); };
+        if (reduceMotion.matches) { show(HERO_TEXT.length); return; }
+        let n = 0;
+        show(0);
+        heroTimer = setInterval(() => { n += 1; show(n); if (n >= HERO_TEXT.length) clearInterval(heroTimer); }, 60);
       }
-      function setIntroLit(on) {
-        intro.classList.toggle('is-lit', on);
-        $('#introLamp').setAttribute('aria-pressed', String(on));
-        $('#introLamp').setAttribute('aria-label', on ? 'Turn off the lamp' : 'Turn on the lamp');
-        $('#introHint').textContent = on ? 'The light finds your line.' : 'Turn on the lamp';
+      /* Keyword ticker: scroll lock.
+         When the section reaches the middle of the screen the page stops; each scroll gesture
+         (wheel / trackpad swipe, one touch swipe, arrow / space key) moves one keyword.
+         Past Record (down) or Fold (up) the next gesture scrolls the page again. */
+      let tickerIndex = 0;
+      function showKeyword(k) {
+        if (k === tickerIndex) return;
+        tickerIndex = k;
+        // the word and its note move together: one step each, same transition
+        $('#tickerList').style.transform = `translateY(calc(var(--line) * ${-k}))`;   // middle line of three = word k
+        $('#noteList').style.transform = `translateY(calc(var(--note-h) * ${-k}))`;
       }
-      $('#introInput').addEventListener('input', (e) => {
-        $('#introText').textContent = e.target.value;
-        $('#introPlaceholder').hidden = Boolean(e.target.value);
-        placeLamp();
+      const KW_LAST = 2;
+      const KW_HOLD = 250;      // ms after a step before the next one (the 400 ms roll can be overtaken)
+      const KW_GAP = 60;        // ms of quiet that marks the start of a new gesture
+      let kwLock = false, kwStepAt = 0, kwWheelAt = 0, kwWheelAbs = 0, kwLastY = window.scrollY;
+      function kwTarget() {       // scroll position that puts the section in the middle of the screen
+        const r = $('#tickerPin').getBoundingClientRect();
+        return Math.round(window.scrollY + r.top - Math.max(0, (window.innerHeight - r.height) / 2));
+      }
+      function kwHoldPage() { const t = kwTarget(); if (Math.abs(window.scrollY - t) > 1) window.scrollTo(0, t); }
+      // returns true if the gesture was used by the ticker (page must not move)
+      function kwGesture(dir, fresh) {
+        const now = performance.now();
+        if (now - kwStepAt < KW_HOLD || !fresh) return true;      // still rolling / same swipe: swallow it
+        const next = tickerIndex + dir;
+        if (next < 0 || next > KW_LAST) { kwLock = false; return false; }   // past the ends: hand the scroll back
+        showKeyword(next);
+        kwStepAt = now;
+        return true;
+      }
+      function kwOnScroll() {
+        if (state.view !== 'about') { kwLock = false; return; }
+        const y = window.scrollY, t = kwTarget(), prev = kwLastY;
+        kwLastY = y;
+        if (kwLock) { kwHoldPage(); kwLastY = window.scrollY; return; }
+        // crossing the middle point: down while words are left, or up while not back at Fold
+        const down = prev < t && y >= t && tickerIndex < KW_LAST;
+        const up = prev > t && y <= t && tickerIndex > 0;
+        if (down || up) {
+          kwLock = true;
+          kwStepAt = performance.now() - KW_HOLD / 2;   // the swipe that brought us here lands the section; a short beat, then words
+          window.scrollTo(0, t); kwLastY = t;
+        } else if (Math.abs(y - t) > window.innerHeight) {
+          showKeyword(y < t ? 0 : KW_LAST);        // far away: reset so coming back starts at the right end
+        }
+      }
+      window.addEventListener('scroll', kwOnScroll, { passive: true });
+      window.addEventListener('wheel', (e) => {
+        const now = performance.now();
+        const abs = Math.abs(e.deltaY);
+        // a new swipe: a pause, or the delta jumps up again while the last swipe's momentum is fading
+        const fresh = now - kwWheelAt > KW_GAP || abs > kwWheelAbs * 1.2 + 1;
+        kwWheelAt = now; kwWheelAbs = abs;
+        if (!kwLock || state.view !== 'about' || !e.deltaY) return;
+        if (kwGesture(e.deltaY > 0 ? 1 : -1, fresh)) e.preventDefault();
+      }, { passive: false });
+      let kwTouchY = null, kwTouchUsed = false;
+      window.addEventListener('touchstart', (e) => { kwTouchY = e.touches[0].clientY; kwTouchUsed = false; }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (!kwLock || state.view !== 'about' || kwTouchY === null) return;
+        const dy = kwTouchY - e.touches[0].clientY;
+        if (kwTouchUsed) { e.preventDefault(); return; }
+        if (Math.abs(dy) < 12) { e.preventDefault(); return; }    // wait until the swipe has a direction
+        kwTouchUsed = true;
+        if (kwGesture(dy > 0 ? 1 : -1, true)) e.preventDefault();
+        else kwTouchUsed = false;
+      }, { passive: false });
+      window.addEventListener('keydown', (e) => {
+        if (!kwLock || state.view !== 'about' || e.target.closest('input, textarea, select, button')) return;
+        const dir = ['ArrowDown', 'PageDown', ' '].includes(e.key) ? (e.shiftKey && e.key === ' ' ? -1 : 1) : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0;
+        if (dir && kwGesture(dir, true)) e.preventDefault();
       });
-      $('#introLamp').addEventListener('click', () => {
-        if (intro.dataset.step !== '2') { setIntroStep(2); }
-        setIntroLit(!intro.classList.contains('is-lit'));
-      });
-      const leaveIntro = () => $('#aboutKeywords').scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
-      $('#introNext').addEventListener('click', () => { if (intro.dataset.step === '1') setIntroStep(2); else leaveIntro(); });
-      $('#introSkip').addEventListener('click', leaveIntro);
-      window.addEventListener('resize', () => { if (state.view === 'about') drawIntroArrow(); });
+      window.addEventListener('resize', () => { if (kwLock) kwHoldPage(); });
       function startAbout() {
-        setIntroStep(1);
-        placeLamp();
+        typeHero();
+        kwLock = false; kwLastY = window.scrollY;
+        tickerIndex = -1;
+        showKeyword(0);
+        revealSteps();
+        typeLines();
+      }
+      /* Typewriter lines: when a part of About scrolls into view, its lines are typed one after another
+         with the square caret (one line finishes, then the next starts). */
+      const TYPE_LINES = '.hero-text > .label, .hero-lead, .fold-side > .label, .section-title, .ticker-lead, .steps strong, .steps li span, .qr-row .hint';
+      const TYPE_MS = 16;   // per letter
+      function typeLine(node) {
+        return new Promise((done) => {
+          if (node._typeFull === undefined) node._typeFull = node.innerHTML;
+          node.innerHTML = node._typeFull;
+          const parts = [];
+          const walk = (n) => n.childNodes.forEach((c) => (c.nodeType === 3 ? parts.push(c) : walk(c)));
+          walk(node);
+          const caret = el('span', 'type-caret');
+          caret.setAttribute('aria-hidden', 'true');
+          const slots = parts.filter((t) => t.textContent.trim()).map((t) => {
+            const full = t.textContent;
+            const rest = el('span', 'type-rest', full);
+            t.textContent = '';
+            t.after(rest);
+            return { t, rest, full };
+          });
+          let i = 0, c = 0;
+          const timer = setInterval(() => {
+            while (i < slots.length && c >= slots[i].full.length) { i += 1; c = 0; }
+            if (i >= slots.length) { clearInterval(timer); node.innerHTML = node._typeFull; done(); return; }
+            c += 1;
+            const sl = slots[i];
+            sl.t.textContent = sl.full.slice(0, c);
+            sl.rest.textContent = sl.full.slice(c);
+            sl.rest.before(caret);
+          }, TYPE_MS);
+        });
+      }
+      let typeObserver = null;
+      function typeLines() {
+        if (typeObserver) typeObserver.disconnect();
+        const groups = [...document.querySelectorAll('#view-about .about-hero, #view-about .about-keywords, #view-about .about-card')];
+        if (reduceMotion.matches || !('IntersectionObserver' in window)) return;
+        groups.forEach((g) => g.querySelectorAll(TYPE_LINES).forEach((n) => { if (n._typeFull !== undefined) n.innerHTML = n._typeFull; n.classList.add('type-wait'); }));
+        typeObserver = new IntersectionObserver((entries) => {
+          entries.filter((e) => e.isIntersecting).forEach(async (entry) => {
+            typeObserver.unobserve(entry.target);
+            for (const line of entry.target.querySelectorAll(TYPE_LINES)) {
+              line.classList.remove('type-wait');
+              await typeLine(line);
+            }
+          });
+        }, { threshold: 0.2 });
+        groups.forEach((g) => typeObserver.observe(g));
+      }
+      // steps appear one by one when they scroll into view
+      let stepObserver = null;
+      function revealSteps() {
+        const items = [...document.querySelectorAll('#view-about .steps li')];
+        if (reduceMotion.matches || !('IntersectionObserver' in window)) return;
+        if (stepObserver) stepObserver.disconnect();
+        items.forEach((li) => li.classList.add('is-waiting'));
+        let shown = 0;
+        stepObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const li = entry.target;
+            stepObserver.unobserve(li);
+            setTimeout(() => { li.classList.remove('is-waiting'); li.style.setProperty('--i', 0); replay(li, 'rise-in'); }, 140 * shown);
+            shown += 1;
+          });
+        }, { threshold: 0.4 });
+        items.forEach((li) => stepObserver.observe(li));
       }
       document.querySelectorAll('.step-go').forEach((b) => b.addEventListener('click', () => {
         const go = b.dataset.go;
-        if (go === 'cover') { intro.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' }); setIntroStep(2); return; }
+        if (go === 'cover') { $('.fold-stage').scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' }); setTimeout(() => setFold(foldOpen < 0.5), 350); return; }
         if (go === 'lamp' || go === 'reading') { state.lightMode = go; store.set('folio-light-mode', go); location.hash = '#light'; return; }
         location.hash = `#${go}`;
       }));
