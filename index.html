@@ -47,6 +47,8 @@
       --motion-press: 160ms;
       --motion-panel: 300ms;
       --motion-fold: 400ms;
+      --motion-word: 800ms;       /* About keyword change: slow and calm */
+      --ease-word: cubic-bezier(.65, 0, .35, 1);
       --motion-toggle: 400ms;     /* Lamp | Reading segment slide */
       --motion-count: 800;        /* number count-up, ms (read by JS) */
       --stagger-bar: 100ms;       /* delay between report bars */
@@ -419,18 +421,21 @@
     /* rolling words (reference: toggle + rolling list): three lines show, the middle one is the word */
     .ticker { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--gap-card); }
     /* the words change as you scroll through this track: the line stays in the middle of the screen, one word per 30 % of the screen height */
-    .ticker-track { height: calc(var(--ticker-h) + 90vh); --ticker-h: 140px; }
-    .ticker { position: sticky; top: calc(50vh - var(--ticker-h) / 2); margin-bottom: 0; }
+    /* the section (title + line) holds still in the middle of the screen while you scroll; one word per 15 % of the screen height.
+       The track's height (pin + 3 steps) is set by JS from the pin's real height. */
+    .ticker-track { position: relative; }
+    .keywords-pin { position: sticky; top: calc(50vh - var(--pin-h, 240px) / 2); }
+    .ticker { margin-bottom: 0; }
     /* the note rolls with the word: same distance per step, same timing */
     .note-window { --note-h: 4.8em; display: block; height: var(--note-h); min-width: 0; max-width: 22em; overflow: hidden; color: var(--ink-60); font-size: var(--t-caption); }
-    .note-list { display: grid; transition: transform var(--motion-fold) steps(5, end); }
+    .note-list { display: grid; transition: transform var(--motion-word) var(--ease-word); }
     .note-list > span { display: flex; height: var(--note-h); align-items: center; line-height: 1.2; }
     @media (max-width: 639px) { .ticker { gap: var(--space-3); } .ticker-lead { font-size: var(--t-title); } }
     .ticker-lead { flex: none; color: var(--ink-60); font-size: var(--t-h2); }
     .ticker-window { flex: none; }
     .ticker-window { --line: 1.25em; display: block; height: calc(var(--line) * 3); overflow: hidden; font-size: var(--t-display);
       -webkit-mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent); mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent); }
-    .ticker-list { display: grid; transition: transform var(--motion-fold) steps(5, end); }
+    .ticker-list { display: grid; transition: transform var(--motion-word) var(--ease-word); }
     .ticker-list > span { height: var(--line); line-height: var(--line); }
     /* the cover state rolls in from below when it changes */
     .roll-in { display: inline-block; animation: roll-in var(--motion-panel) steps(3, end); }
@@ -830,9 +835,9 @@
         </div>
       </section>
 
-      <section class="section about-keywords" aria-labelledby="keywordsTitle">
-        <div class="section-head"><h2 class="section-title" id="keywordsTitle">Three keywords</h2></div>
-        <div class="ticker-track" id="tickerTrack">
+      <section class="about-keywords ticker-track" id="tickerTrack" aria-labelledby="keywordsTitle">
+        <div class="section keywords-pin" id="tickerPin">
+          <div class="section-head"><h2 class="section-title" id="keywordsTitle">Three keywords</h2></div>
           <div class="ticker" id="ticker">
             <span class="ticker-lead">Folio is about</span>
             <span class="ticker-window" aria-hidden="true"><span class="ticker-list" id="tickerList"><span></span><span>Fold</span><span>Page</span><span>Record</span><span></span></span></span>
@@ -2537,20 +2542,29 @@
         $('#tickerList').style.transform = `translateY(calc(var(--line) * ${-k}))`;   // middle line of three = word k
         $('#noteList').style.transform = `translateY(calc(var(--note-h) * ${-k}))`;
       }
+      const WORD_STEP = 0.15;   // scroll per word, as a share of the screen height
+      function sizeTicker() {
+        const pin = $('#tickerPin');
+        const h = pin.offsetHeight;
+        pin.style.setProperty('--pin-h', `${h}px`);
+        $('#tickerTrack').style.height = `${h + window.innerHeight * WORD_STEP * 3}px`;
+      }
       function keywordFromScroll() {
         if (state.view !== 'about') return;
         const track = $('#tickerTrack').getBoundingClientRect();
-        const ticker = $('#ticker');
-        const stickTop = parseFloat(getComputedStyle(ticker).top) || 0;
-        const range = track.height - ticker.offsetHeight;          // how far the line stays put
+        const pin = $('#tickerPin');
+        const stickTop = parseFloat(getComputedStyle(pin).top) || 0;
+        const range = track.height - pin.offsetHeight;             // how far the section stays put
         const p = Math.min(0.999, Math.max(0, (stickTop - track.top) / range));
         showKeyword(Math.floor(p * 3));
       }
+      window.addEventListener('resize', () => { if (state.view === 'about') { sizeTicker(); keywordFromScroll(); } });
       let tickerFrame = 0;
       window.addEventListener('scroll', () => { cancelAnimationFrame(tickerFrame); tickerFrame = requestAnimationFrame(keywordFromScroll); }, { passive: true });
       function startAbout() {
         typeHero();
         tickerIndex = -1;
+        sizeTicker();
         keywordFromScroll();
         revealSteps();
       }
