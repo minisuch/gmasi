@@ -413,6 +413,10 @@
     .hero-title { font-size: clamp(36px, 10vw, 64px); line-height: 1.1; }
     .hero-lead { font-size: var(--t-title); }
     .lead-line { display: block; }
+    /* the two sentences rise in one after the other (no typing) */
+    .lead-line.is-hidden { opacity: 0; }
+    .lead-line.line-in { animation: line-in 500ms cubic-bezier(.2, .7, .3, 1) both; }
+    @keyframes line-in { from { opacity: 0; transform: translateY(8px); } }
     .fold-scene.is-waiting > * { visibility: hidden !important; }   /* the cover waits until the hero lines are typed */
     .fold-stage { display: flex; justify-content: center; padding: var(--space-6) 0; }
     /* the cover scene, drawn to the Figma "Section 1" sizes (u = 1px on wide screens) */
@@ -2614,15 +2618,15 @@
         const run = ++heroRun;
         const lines = [...document.querySelectorAll('#view-about .lead-line')];
         const scene = $('#foldScene');
-        if (reduceMotion.matches) { typeHero(); scene.classList.remove('is-waiting'); introFold(); return; }
-        lines.forEach((l) => { if (l._typeFull !== undefined) l.innerHTML = l._typeFull; l.classList.add('type-wait'); });
+        if (reduceMotion.matches) { typeHero(); lines.forEach((l) => l.classList.remove('is-hidden')); scene.classList.remove('is-waiting'); introFold(); return; }
+        lines.forEach((l) => { l.classList.remove('line-in'); l.classList.add('is-hidden'); });
         scene.classList.add('is-waiting');
         foldReady = false;
         await typeHero();
         for (const l of lines) {
           if (run !== heroRun) return;
-          l.classList.remove('type-wait');
-          await typeLine(l);
+          l.classList.remove('is-hidden'); l.classList.add('line-in');
+          await new Promise((r) => setTimeout(r, 420));   // the next line starts as this one settles
         }
         if (run !== heroRun) return;
         scene.classList.remove('is-waiting');
