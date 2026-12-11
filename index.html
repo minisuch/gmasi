@@ -413,25 +413,36 @@
     .hero-title { font-size: clamp(36px, 10vw, 64px); line-height: 1.1; }
     .hero-lead { font-size: var(--t-title); }
     .lead-line { display: block; }
-    .fold-scene.is-waiting > * { opacity: 0 !important; }   /* the cover waits until the hero lines are typed */
+    .fold-scene.is-waiting > * { visibility: hidden !important; }   /* the cover waits until the hero lines are typed */
     .fold-stage { display: flex; justify-content: center; padding: var(--space-6) 0; }
     /* the cover scene, drawn to the Figma "Section 1" sizes (u = 1px on wide screens) */
     .fold-scene { --u: .7px; position: relative; display: grid; width: calc(268 * var(--u)); height: calc(186 * var(--u)); place-items: center; }
     .fold-scene > * { grid-area: 1 / 1; }
-    .fold-front { display: flex; gap: calc(6 * var(--u)); opacity: 0; }
+    /* a real 3D block: the front face (two leaves and the spine) with the top face (the cover line, 16 deep) hinged on it */
+    .fold-box { position: relative; width: calc(268 * var(--u)); height: calc(186 * var(--u)); visibility: hidden; transform-style: preserve-3d; }   /* visibility, not opacity: opacity flattens 3D */
+    .fold-front { position: absolute; inset: 0; display: flex; gap: calc(6 * var(--u)); transform: translateZ(calc(8 * var(--u))); }
+    .fold-lid { position: absolute; top: 50%; left: 0; width: 100%; height: calc(16 * var(--u)); margin-top: calc(-8 * var(--u)); background: var(--ink); transform: rotateX(90deg) translateZ(calc(93 * var(--u))); }
     .fold-front i { width: calc(118 * var(--u)); height: calc(186 * var(--u)); background: var(--ink); }
     .fold-front i:nth-child(2) { width: calc(20 * var(--u)); }
     .fold-scene .fold-visual { width: calc(168 * var(--u)); height: calc(168 * var(--u)); }
-    /* intro (1.5 s), Figma "Section 1", in hard snaps (each move speeds up and stops dead, nothing fades):
-       the front view's top edge is the cover line; the face folds up into it around that edge (Frame 6 → Frame 6),
-       then the line snaps at the spine to Λ ("middle") and again to Π ("visual"). The line is drawn by JS (introFold). */
-    .fold-front { position: relative; top: calc(13 * var(--u)); transform-origin: 50% calc(8 * var(--u)); }   /* top edge on the line (13–29 px) */
-    .fold-scene.is-intro .fold-front { animation: fold-front 1500ms linear both; }
-    @keyframes fold-front {
-      0%, 20% { opacity: 1; transform: perspective(700px) rotateX(0deg); animation-timing-function: cubic-bezier(.6, 0, 1, .6); }
-      43.3% { opacity: 1; transform: perspective(700px) rotateX(90deg); }
-      43.4%, 100% { opacity: 0; transform: perspective(700px) rotateX(90deg); }
+    /* intro (2 s), Figma "Section 1": the front view falls toward you around its middle until only the top edge is left
+       (it cross-fades into the flat cover line), the line holds a beat, then folds at the spine: Λ ("middle") → Π ("visual").
+       The folding line is drawn by JS (introFold), the falling face by CSS. */
+    .fold-scene.is-intro { perspective: 800px; }
+    .fold-scene.is-intro .fold-box { animation: fold-box 2000ms linear both; }
+    .fold-scene.is-intro .fold-front i { animation: fold-shade-away 2000ms linear both; }
+    .fold-scene.is-intro .fold-lid { animation: fold-shade-in 2000ms linear both; }
+    .fold-scene.is-intro .fold-visual { animation: fold-side 2000ms linear both; }
+    /* the block rolls toward you: the front face foreshortens and greys as it turns away, the top face opens up and darkens
+       as it comes to face you, until it is the flat cover line; then the drawn line takes over exactly on top of it */
+    @keyframes fold-box {
+      0%, 14% { visibility: visible; transform: rotateX(0deg); animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+      52% { visibility: visible; transform: rotateX(-90deg); }
+      52.1%, 100% { visibility: hidden; transform: rotateX(-90deg); }
     }
+    @keyframes fold-shade-away { 0%, 14% { background: var(--ink); animation-timing-function: cubic-bezier(.65, 0, .35, 1); } 52%, 100% { background: var(--ink-60); } }
+    @keyframes fold-shade-in { 0%, 14% { background: var(--ink-30); animation-timing-function: cubic-bezier(.65, 0, .35, 1); } 52%, 100% { background: var(--ink); } }
+    @keyframes fold-side { 0%, 51.9% { opacity: 0; } 52%, 100% { opacity: 1; } }
     .about-keywords { margin-bottom: var(--gap-section); }
     /* typed headline with a square dot caret (reference: search bar typing) */
     .caret { display: inline-block; width: .42em; height: .82em; margin-left: .08em; background: var(--ink); vertical-align: -.06em; animation: caret-blink 1s steps(1, end) infinite; }
@@ -852,7 +863,7 @@
              then settles as the side view (Figma "visual / close"); scrolling on opens it ("visual / open") -->
         <div class="fold-stage" id="foldStage">
           <div class="fold-scene" id="foldScene" role="img" aria-label="The lamp cover, folded for indirect light">
-            <span class="fold-front" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="fold-box" aria-hidden="true"><span class="fold-front"><i></i><i></i><i></i></span><span class="fold-lid"></span></span>
             <svg class="fold-visual" viewBox="-36.75 -6 84 84" aria-hidden="true"><polyline id="foldLine" points="0,72 0,0 10.5,0 10.5,72"/></svg>
           </div>
         </div>
@@ -2530,9 +2541,9 @@
         const pts = [[0, LEAF], [0, 0], [s, 0], [s + LEAF * Math.cos(a), LEAF * Math.sin(a)]];
         $('#foldLine').setAttribute('points', pts.map((p) => p.map((v) => v.toFixed(2)).join(',')).join(' '));
       }
-      // intro shape: both leaves hang from the spine at angle a (0 = flat line, 90° = Π); the spine stays at the top
+      // intro shape: both leaves hang from the spine at angle a (0 = flat line, 90° = Π), kept centred in the box
       function drawFoldIntro(a, len) {
-        const c = Math.cos(a), sn = Math.sin(a), cx = SPINE / 2, y0 = 0;
+        const c = Math.cos(a), sn = Math.sin(a), cx = SPINE / 2, y0 = 36 - len * sn / 2;
         const pts = [[cx - SPINE / 2 - len * c, y0 + len * sn], [cx - SPINE / 2, y0], [cx + SPINE / 2, y0], [cx + SPINE / 2 + len * c, y0 + len * sn]];
         $('#foldLine').setAttribute('points', pts.map((p) => p.map((v) => v.toFixed(2)).join(',')).join(' '));
       }
@@ -2563,21 +2574,18 @@
         if (reduceMotion.matches) { foldReady = true; foldFromScroll(); return; }
         foldReady = false;
         scene.classList.remove('is-intro'); void scene.offsetWidth; scene.classList.add('is-intro');
-        // the cover line: flat and as wide as the front view (2 leaves + spine + caps = 134 units = 268 px), hidden under the face
-        // until it has folded up (650 ms); then two snaps at the spine: flat → Λ (800–1050 ms), Λ → Π (1180–1430 ms)
+        // the cover line: flat (as wide as the front view) until 1.16 s, then it folds at the spine down to Π by 1.9 s
         const t0 = performance.now();
-        const L0 = 57.75, MID = 55 * Math.PI / 180;
-        const snap = (k) => k * k * k;                          // speeds up and stops dead, like a hinge hitting its stop
-        const seg = (t, a, b) => snap(Math.min(1, Math.max(0, (t - a) / (b - a))));
+        const L0 = 57.75;                                   // flat: 2 leaves + spine + caps = 134 units = 268 px, the front view's width
         drawFoldIntro(0, L0);
         const tick = (now) => {
-          const t = now - t0;
-          const a = seg(t, 800, 1050) * MID + seg(t, 1180, 1430) * (Math.PI / 2 - MID);
-          drawFoldIntro(a, L0 + (LEAF - L0) * (a / (Math.PI / 2)));
-          if (t < 1430) foldTimer = requestAnimationFrame(tick);
+          const k = Math.min(1, Math.max(0, (now - t0 - 1160) / 740));
+          const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+          drawFoldIntro(e * Math.PI / 2, L0 + (LEAF - L0) * e);
+          if (k < 1) foldTimer = requestAnimationFrame(tick);
         };
         foldTimer = requestAnimationFrame(tick);
-        foldIntroTimer = setTimeout(() => { scene.classList.remove('is-intro'); drawFold(0); foldReady = true; foldFromScroll(); }, 1500);
+        foldIntroTimer = setTimeout(() => { scene.classList.remove('is-intro'); drawFold(0); foldReady = true; foldFromScroll(); }, 2050);
       }
       function foldFromScroll() {
         if (!foldReady || state.view !== 'about') return;
