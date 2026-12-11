@@ -412,8 +412,31 @@
     .hero-text { display: grid; gap: var(--space-3); align-content: start; }
     .hero-title { font-size: clamp(36px, 10vw, 64px); line-height: 1.1; }
     .hero-lead { font-size: var(--t-title); }
-    .fold-stage { display: flex; align-items: center; gap: var(--space-6); padding: var(--space-6) 0; border-block: 1px dashed var(--ink-30); }
-    .fold-stage .fold-visual { width: 132px; height: 132px; }
+    .fold-stage { display: flex; justify-content: center; padding: var(--space-6) 0; }
+    /* the cover scene, drawn to the Figma "Section 1" sizes (u = 1px on wide screens) */
+    .fold-scene { --u: .7px; position: relative; display: grid; width: calc(268 * var(--u)); height: calc(186 * var(--u)); place-items: center; }
+    .fold-scene > * { grid-area: 1 / 1; }
+    .fold-front { display: flex; gap: calc(6 * var(--u)); opacity: 0; transform-origin: 50% 100%; }
+    .fold-front i { width: calc(118 * var(--u)); height: calc(186 * var(--u)); background: var(--ink); }
+    .fold-front i:nth-child(2) { width: calc(20 * var(--u)); }
+    .fold-top { width: calc(268 * var(--u)); height: calc(19 * var(--u)); background: var(--ink); opacity: 0; }
+    .fold-scene .fold-visual { width: calc(168 * var(--u)); height: calc(168 * var(--u)); }
+    /* intro (1.6 s): front view → tips forward → top edge → turns into the side view and stays */
+    .fold-scene.is-intro .fold-front { animation: fold-front 1600ms cubic-bezier(.65, 0, .35, 1) both; }
+    .fold-scene.is-intro .fold-top { animation: fold-top 1600ms cubic-bezier(.65, 0, .35, 1) both; }
+    .fold-scene.is-intro .fold-visual { animation: fold-side 1600ms steps(1, end) both; }
+    @keyframes fold-front {
+      0%, 20% { opacity: 1; transform: perspective(900px) rotateX(0deg); }
+      50% { opacity: 1; transform: perspective(900px) rotateX(-90deg); }
+      50.1%, 100% { opacity: 0; transform: perspective(900px) rotateX(-90deg); }
+    }
+    @keyframes fold-top {
+      0%, 49.9% { opacity: 0; transform: none; }
+      50%, 62% { opacity: 1; transform: none; }
+      84% { opacity: 1; transform: rotate(90deg) scale(.6, 1.95); }
+      84.1%, 100% { opacity: 0; transform: rotate(90deg) scale(.6, 1.95); }
+    }
+    @keyframes fold-side { 0% { opacity: 0; } 84%, 100% { opacity: 1; } }
     .about-keywords { margin-bottom: var(--gap-section); }
     /* typed headline with a square dot caret (reference: search bar typing) */
     .caret { display: inline-block; width: .42em; height: .82em; margin-left: .08em; background: var(--ink); vertical-align: -.06em; animation: caret-blink 1s steps(1, end) infinite; }
@@ -435,18 +458,19 @@
     @media (max-width: 639px) { .ticker { gap: var(--space-3); } .ticker-lead { font-size: var(--t-title); } }
     .ticker-lead { flex: none; color: var(--ink-60); font-size: var(--t-h2); }
     .ticker-window { flex: none; }
-    .ticker-window { --line: 1.25em; display: block; height: calc(var(--line) * 3); overflow: hidden; font-size: var(--t-display);
-      -webkit-mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent); mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent); }
+    /* the word in the middle is big and dark; the words before and after peek in smaller and light (Figma: 64 / 36) */
+    .ticker-window { --line: 52px; --peek: 30px; --word: 40px; --word-side: 24px; display: block; height: calc(var(--line) + var(--peek) * 2); overflow: hidden; }
     .ticker-list { display: grid; transition: transform var(--motion-word) var(--ease-word); }
-    .ticker-list > span { height: var(--line); line-height: var(--line); }
+    .ticker-list > span { display: flex; height: var(--line); align-items: center; color: var(--ink-30); font-size: var(--word-side); line-height: 1; transition: font-size var(--motion-word) var(--ease-word), color var(--motion-word) var(--ease-word); }
+    .ticker-list > span.is-prev { align-items: flex-end; }
+    .ticker-list > span.is-next { align-items: flex-start; }
+    .ticker-list > span.is-current { color: var(--ink); font-size: var(--word); }
     /* the cover state rolls in from below when it changes */
     .roll-in { display: inline-block; animation: roll-in var(--motion-panel) steps(3, end); }
     @keyframes roll-in { from { transform: translateY(70%); opacity: 0; } }
-    #foldState { overflow: hidden; }
     /* how to use as a flow (reference: connected step cards): a line joins the numbers, steps appear one by one as you scroll */
     .steps li { position: relative; }
     .steps li:not(:last-child)::after { position: absolute; top: 32px; bottom: calc(var(--space-6) * -1 + 4px); left: 13px; width: 2px; background: var(--ink); content: ""; }
-    .steps .step-go { margin-top: var(--space-2); }
     .steps li.is-waiting { visibility: hidden; }
     .fold-demo { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-3); }
     .fold-visual { width: 72px; height: 72px; flex: none; overflow: visible; }
@@ -461,7 +485,7 @@
     .qr-frame.is-ready .qr-placeholder { display: none; }
     .qr-placeholder { text-align: center; }
     .share-form { display: grid; gap: var(--space-2); }
-    .share-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+    .share-actions { display: flex; gap: var(--space-2); }
 
     .toast {
       position: fixed; left: 50%; bottom: calc(var(--size-tabbar) + env(safe-area-inset-bottom) + var(--space-3)); z-index: 6;
@@ -499,8 +523,15 @@
       .grid > .span-4 { grid-column: span 4; }
       .grid > .span-8 { grid-column: span 8; }
       .about-hero { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; }
-      .fold-stage { justify-content: center; padding: var(--space-8) 0; border-block: 0; border-left: 1px dashed var(--ink-30); }
-      .fold-stage .fold-visual { width: 168px; height: 168px; }
+      .fold-stage { padding: var(--space-8) 0; }
+      .fold-scene { --u: 1px; }
+      /* About on wide screens (Figma "About — desktop 1280"): more air between the parts, bigger keyword line */
+      #view-about .view-head, .about-hero, .about-keywords { margin-bottom: 110px; }
+      .hero-text { gap: 20px; }
+      .ticker { gap: 40px; }
+      .ticker-lead { font-size: var(--t-display); }
+      .ticker-window { --line: 80px; --peek: 45px; --word: var(--t-metric); --word-side: var(--t-display); }
+      .note-window { margin-left: 48px; font-size: 20px; }
       /* side by side: the rule stands between the two columns */
       .reader-card { padding-top: 0; padding-left: calc(var(--gap-section) / 2); border-top: 0; border-left: var(--border); }
       .grid > .reader-card { margin-left: calc(var(--gap-section) / -2); }
@@ -814,24 +845,20 @@
     <section class="view" id="view-about" aria-labelledby="aboutTitle" hidden>
       <div class="view-head">
         <h1 class="view-title" id="aboutTitle">About</h1>
-        <p class="label">v1.0</p>
       </div>
       <!-- Exhibition panel: the idea first, then the three keywords, then how to use and the QR -->
       <section class="section about-hero" aria-labelledby="heroTitle">
         <div class="hero-text">
-          <p class="label">Folio · a reading lamp</p>
           <h2 class="hero-title" id="heroTitle" aria-label="Fold light, page by page."><span aria-hidden="true" id="heroType">Fold light,<br>page by page.</span><span class="caret" aria-hidden="true"></span></h2>
-          <p class="hero-lead"><strong>Folio</strong> means a leaf of a book. Like opening and closing a page, a hand-folded cover moves the lamp between direct and indirect light.</p>
+          <p class="hero-lead"><strong>Folio</strong> means a leaf of a book.<br>Like opening and closing a page, a hand-folded cover moves the lamp between direct and indirect light.</p>
         </div>
-        <div class="fold-stage">
-          <svg class="fold-visual" viewBox="-6 -6 84 84" role="img" aria-labelledby="foldState"><polyline id="foldLine" points="0,72 0,0 10.5,0 10.5,72"/></svg>
-          <div class="fold-side">
-            <p class="label">The cover</p>
-            <p class="group-title" id="foldState" aria-live="polite">Indirect light</p>
-            <div class="fold-actions" role="group" aria-label="Cover">
-              <button class="chip" type="button" data-fold="open" aria-pressed="false">Open</button>
-              <button class="chip" type="button" data-fold="close" aria-pressed="true">Close</button>
-            </div>
+        <!-- the cover: seen from the front (two leaves and the spine), it tips forward until only its top edge shows,
+             then settles as the side view (Figma "visual / close"); scrolling on opens it ("visual / open") -->
+        <div class="fold-stage" id="foldStage">
+          <div class="fold-scene" id="foldScene" role="img" aria-label="The lamp cover, folded for indirect light">
+            <span class="fold-front" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="fold-top" aria-hidden="true"></span>
+            <svg class="fold-visual" viewBox="-6 -6 84 84" aria-hidden="true"><polyline id="foldLine" points="0,72 0,0 10.5,0 10.5,72"/></svg>
           </div>
         </div>
       </section>
@@ -852,10 +879,10 @@
         <section class="section about-card span-8">
           <div class="section-head"><h2 class="section-title">How to use</h2></div>
           <ol class="steps">
-            <li><div><strong>Use the lamp</strong><span>Lamp mode turns the light on and sets the brightness. Connect the USB lamp there.</span><button class="chip step-go" type="button" data-go="lamp">Open Lamp</button></div></li>
-            <li><div><strong>Switch to Reading</strong><span>Search a book, press Start; time counts while the light is on.</span><button class="chip step-go" type="button" data-go="reading">Open Reading</button></div></li>
-            <li><div><strong>Fold the cover</strong><span>Open it for direct light, fold it for indirect light.</span><button class="chip step-go" type="button" data-go="cover">Try the cover</button></div></li>
-            <li><div><strong>See shelf and report</strong><span>Books land on your shelf; each week becomes a report.</span><button class="chip step-go" type="button" data-go="shelf">Open Shelf</button></div></li>
+            <li><div><strong>Use the lamp</strong><span>Lamp mode turns the light on and sets the brightness. Connect the USB lamp there.</span></div></li>
+            <li><div><strong>Switch to Reading</strong><span>Search a book, press Start; time counts while the light is on.</span></div></li>
+            <li><div><strong>Fold the cover</strong><span>Open it for direct light, fold it for indirect light.</span></div></li>
+            <li><div><strong>See shelf and report</strong><span>Books land on your shelf; each week becomes a report.</span></div></li>
           </ol>
         </section>
 
@@ -869,8 +896,7 @@
             <label class="sr-only" for="shareUrl">Web address</label>
             <input class="field mono" id="shareUrl" type="url" inputmode="url" placeholder="http://192.168.0.12:4173" autocomplete="url">
             <div class="share-actions">
-              <button class="btn is-active" type="submit">Make QR</button>
-              <button class="btn" type="button" id="copyUrlButton">Copy link</button>
+              <button class="btn is-active" type="button" id="copyUrlButton">Copy link</button>
             </div>
           </form>
         </section>
@@ -2468,6 +2494,15 @@
         store.set('folio-name', state.name);
       });
       $('#shareForm').addEventListener('submit', (event) => { event.preventDefault(); makeQr($('#shareUrl').value.trim()); });
+      // no Make QR button: the code appears by itself once a usable address has been typed (Enter still works)
+      let qrTimer = 0;
+      $('#shareUrl').addEventListener('input', (event) => {
+        clearTimeout(qrTimer);
+        const v = event.target.value.trim();
+        qrTimer = setTimeout(() => {
+          try { const u = new URL(v); if (/^https?:$/.test(u.protocol) && !['localhost', '127.0.0.1', '::1'].includes(u.hostname) && u.hostname.includes('.')) makeQr(v); } catch (_) { /* still typing */ }
+        }, 600);
+      });
       $('#copyUrlButton').addEventListener('click', async () => {
         const url = $('#shareUrl').value.trim();
         if (!url) { toast('Enter a link first.'); return; }
@@ -2502,8 +2537,7 @@
       }
       function setFold(open) {
         const target = open ? 1 : 0;
-        document.querySelectorAll('[data-fold]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.fold === 'open') === open)));
-        $('#foldState').replaceChildren(el('span', reduceMotion.matches ? '' : 'roll-in', open ? 'Direct light' : 'Indirect light'));
+        $('#foldScene').setAttribute('aria-label', open ? 'The lamp cover, opened for direct light' : 'The lamp cover, folded for indirect light');
         cancelAnimationFrame(foldTimer);
         const from = foldOpen;
         if (from === target || reduceMotion.matches) { foldOpen = target; drawFold(target); return; }
@@ -2518,7 +2552,26 @@
         };
         foldTimer = requestAnimationFrame(step);
       }
-      document.querySelectorAll('[data-fold]').forEach((b) => b.addEventListener('click', () => setFold(b.dataset.fold === 'open')));
+      /* Cover intro on entering About, then the scroll opens and closes it:
+         open once the cover has moved up past 40 % of the screen, closed again below 50 % (a gap so it doesn't flicker). */
+      let foldReady = false, foldIntroTimer = 0;
+      function introFold() {
+        const scene = $('#foldScene');
+        clearTimeout(foldIntroTimer);
+        cancelAnimationFrame(foldTimer); foldOpen = 0; drawFold(0);
+        if (reduceMotion.matches) { foldReady = true; foldFromScroll(); return; }
+        foldReady = false;
+        scene.classList.remove('is-intro'); void scene.offsetWidth; scene.classList.add('is-intro');
+        foldIntroTimer = setTimeout(() => { scene.classList.remove('is-intro'); foldReady = true; foldFromScroll(); }, 1650);
+      }
+      function foldFromScroll() {
+        if (!foldReady || state.view !== 'about') return;
+        const r = $('#foldScene').getBoundingClientRect();
+        const mid = (r.top + r.height / 2) / window.innerHeight;
+        if (mid < 0.4 && foldOpen < 0.5) setFold(true);
+        else if (mid > 0.5 && foldOpen >= 0.5) setFold(false);
+      }
+      window.addEventListener('scroll', foldFromScroll, { passive: true });
 
       /* ---------- About: typed headline, rolling keyword, flow of steps ---------- */
       const HERO_TEXT = 'Fold light,\npage by page.';
@@ -2541,7 +2594,10 @@
         if (k === tickerIndex) return;
         tickerIndex = k;
         // the word and its note move together: one step each, same transition
-        $('#tickerList').style.transform = `translateY(calc(var(--line) * ${-k}))`;   // middle line of three = word k
+        $('#tickerList').style.transform = `translateY(calc(var(--peek) - var(--line) * ${k + 1}))`;   // word k sits below one peek line
+        document.querySelectorAll('#tickerList > span').forEach((w, i) => {
+          w.classList.toggle('is-prev', i === k); w.classList.toggle('is-current', i === k + 1); w.classList.toggle('is-next', i === k + 2);
+        });
         $('#noteList').style.transform = `translateY(calc(var(--note-h) * ${-k}))`;
       }
       const KW_LAST = 2;
@@ -2611,12 +2667,13 @@
         kwLock = false; kwLastY = window.scrollY;
         tickerIndex = -1;
         showKeyword(0);
+        introFold();
         revealSteps();
         typeLines();
       }
       /* Typewriter lines: when a part of About scrolls into view, its lines are typed one after another
          with the square caret (one line finishes, then the next starts). */
-      const TYPE_LINES = '.hero-text > .label, .hero-lead, .fold-side > .label, .section-title, .ticker-lead, .steps strong, .steps li span, .qr-row .hint';
+      const TYPE_LINES = '.hero-lead, .section-title, .ticker-lead, .steps strong, .steps li span, .qr-row .hint';
       const TYPE_MS = 16;   // per letter
       function typeLine(node) {
         return new Promise((done) => {
@@ -2684,7 +2741,6 @@
       }
       document.querySelectorAll('.step-go').forEach((b) => b.addEventListener('click', () => {
         const go = b.dataset.go;
-        if (go === 'cover') { $('.fold-stage').scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' }); setTimeout(() => setFold(foldOpen < 0.5), 350); return; }
         if (go === 'lamp' || go === 'reading') { state.lightMode = go; store.set('folio-light-mode', go); location.hash = '#light'; return; }
         location.hash = `#${go}`;
       }));
