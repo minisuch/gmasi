@@ -2237,7 +2237,7 @@
       });
       $('#brightnessRange').addEventListener('input', (event) => {
         setLight(Number(event.target.value));   // moving the slider leaves the preset: the light becomes Manual
-        if (!state.on) setPower(true);   // adjusting brightness while off turns the lamp on at that level
+        if (!state.on && state.serialPort) setPower(true);   // with a lamp, adjusting brightness while off turns it on at that level; without one the switch stays off (gray)
         render();
         warnUnlinked();
       });
