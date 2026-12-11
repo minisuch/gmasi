@@ -2615,7 +2615,7 @@
         let n = 0;
         show(0);
         return new Promise((done) => {
-          heroTimer = setInterval(() => { n += 1; show(n); if (n >= HERO_TEXT.length) { clearInterval(heroTimer); done(); } }, 70);
+          heroTimer = setInterval(() => { n += 1; show(n); if (n >= HERO_TEXT.length) { clearInterval(heroTimer); done(); } }, 45);
         });
       }
       /* Hero order: the headline is typed, then "Folio means a leaf of a book.", then the second sentence,
