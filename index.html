@@ -535,6 +535,9 @@
       .fold-scene { --u: 1px; }
       /* About on wide screens (Figma "About — desktop 1280"): more air between the parts, bigger keyword line */
       #view-about .view-head, .about-hero, .about-keywords { margin-bottom: 110px; }
+      /* the first screen is only the headline and the cover: the hero fills the window below the page title (260 px from the top),
+         so Three keywords starts just under the fold */
+      .about-hero { min-height: calc(100vh - 260px); padding-bottom: 110px; align-content: center; }   /* the padding lifts the centre a little: the eye sits above the middle */
       .hero-text { gap: 20px; }
       .ticker { gap: 40px; }
       .ticker-lead { font-size: var(--t-display); }
