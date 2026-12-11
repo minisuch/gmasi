@@ -2537,7 +2537,7 @@
       });
       /* Cover fold: one leaf stays upright, the other turns on the top hinge.
          closed = Figma "visual / close" (both leaves down, 10.5 apart); open = "visual / open" (second leaf flat, 90°). */
-      const FOLD_MS = 600, LEAF = 72, SPINE = 10.5;
+      const FOLD_MS = 420, LEAF = 72, SPINE = 10.5;
       let foldOpen = 0, foldTimer = 0;   // 0 = closed … 1 = open
       function drawFold(t) {
         const a = (1 - t) * Math.PI / 2;     // leaf angle: 90° down when closed, 0° flat when open
@@ -2595,11 +2595,11 @@
         if (!foldReady || state.view !== 'about') return;
         const r = $('#foldScene').getBoundingClientRect();
         const mid = (r.top + r.height / 2) / window.innerHeight;
-        // a short scroll is enough: open once the cover has moved up 5 % of the screen from where it settled
-        // (about 40 px on a laptop), closed again when it is back within 1 %
+        // a short scroll is enough: open once the cover has moved up 2 % of the screen from where it settled
+        // (about 16 px on a laptop), closed again when it is back within 0.5 %
         if (foldBase === null) foldBase = Math.min(0.6, mid);
-        if (mid < foldBase - 0.05 && foldOpen < 0.5) setFold(true);
-        else if (mid > foldBase - 0.01 && foldOpen >= 0.5) setFold(false);
+        if (mid < foldBase - 0.02 && foldOpen < 0.5) setFold(true);
+        else if (mid > foldBase - 0.005 && foldOpen >= 0.5) setFold(false);
       }
       window.addEventListener('scroll', foldFromScroll, { passive: true });
 
