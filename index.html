@@ -413,28 +413,25 @@
     .fold-stage { display: flex; align-items: center; gap: var(--space-6); padding: var(--space-6) 0; border-block: 1px dashed var(--ink-30); }
     .fold-stage .fold-visual { width: 132px; height: 132px; }
     .about-keywords { margin-bottom: var(--gap-section); }
-    .keywords { display: grid; gap: var(--gap-card); margin: 0; padding: 0; list-style: none; }
-    .keyword { display: grid; gap: var(--space-2); align-content: start; }
-    .keyword-word { font-size: var(--t-display); }
     /* typed headline with a square dot caret (reference: search bar typing) */
     .caret { display: inline-block; width: .42em; height: .82em; margin-left: .08em; background: var(--ink); vertical-align: -.06em; animation: caret-blink 1s steps(1, end) infinite; }
     @keyframes caret-blink { 50% { opacity: 0; } }
     /* rolling words (reference: toggle + rolling list): three lines show, the middle one is the word */
     .ticker { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--gap-card); }
-    @media (max-width: 639px) {   /* phones: the keywords are stacked, so the line stays in view while they scroll past */
-      .ticker { position: sticky; top: 58px; z-index: 2; gap: var(--space-3); background: var(--paper); }
-      .ticker-lead { font-size: var(--t-title); }
-    }
+    /* the words change as you scroll through this track: the line stays in the middle of the screen, one word per 30 % of the screen height */
+    .ticker-track { height: calc(var(--ticker-h) + 90vh); --ticker-h: 140px; }
+    .ticker { position: sticky; top: calc(50vh - var(--ticker-h) / 2); margin-bottom: 0; }
+    /* the note rolls with the word: same distance per step, same timing */
+    .note-window { --note-h: 4.8em; display: block; height: var(--note-h); min-width: 0; max-width: 22em; overflow: hidden; color: var(--ink-60); font-size: var(--t-caption); }
+    .note-list { display: grid; transition: transform var(--motion-fold) steps(5, end); }
+    .note-list > span { display: flex; height: var(--note-h); align-items: center; line-height: 1.2; }
+    @media (max-width: 639px) { .ticker { gap: var(--space-3); } .ticker-lead { font-size: var(--t-title); } }
     .ticker-lead { flex: none; color: var(--ink-60); font-size: var(--t-h2); }
     .ticker-window { flex: none; }
-    .ticker-note { max-width: 22em; min-width: 0; color: var(--ink-60); font-size: var(--t-caption); }   /* a short line about the word, beside it */
-    .ticker-note .roll-in { display: block; }
     .ticker-window { --line: 1.25em; display: block; height: calc(var(--line) * 3); overflow: hidden; font-size: var(--t-display);
       -webkit-mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent); mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent); }
     .ticker-list { display: grid; transition: transform var(--motion-fold) steps(5, end); }
     .ticker-list > span { height: var(--line); line-height: var(--line); }
-    .keyword { transition: opacity var(--motion-panel) steps(3, end); }
-    .keywords.is-cycling .keyword:not(.is-current) { opacity: .5; }
     /* the cover state rolls in from below when it changes */
     .roll-in { display: inline-block; animation: roll-in var(--motion-panel) steps(3, end); }
     @keyframes roll-in { from { transform: translateY(70%); opacity: 0; } }
@@ -482,7 +479,6 @@
       .tab svg { width: 18px; height: 18px; }
       .page { width: min(100% - var(--page-x) * 2, 720px); padding-bottom: var(--space-12); }
       .grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-      .keywords { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .toast { bottom: var(--space-6); }
       .sheet { width: min(100% - var(--space-12), 480px); margin: auto; padding-bottom: var(--space-6); border-bottom: var(--line) solid var(--ink); border-radius: var(--r-box); }
       .sheet-handle { display: none; }
@@ -836,16 +832,14 @@
 
       <section class="section about-keywords" aria-labelledby="keywordsTitle">
         <div class="section-head"><h2 class="section-title" id="keywordsTitle">Three keywords</h2></div>
-        <div class="ticker" aria-hidden="true">
-          <span class="ticker-lead">Folio is about</span>
-          <span class="ticker-window"><span class="ticker-list" id="tickerList"><span></span><span>Fold</span><span>Page</span><span>Record</span><span></span></span></span>
-          <p class="ticker-note" id="tickerNote">Open for direct light, fold for indirect light.</p>
+        <div class="ticker-track" id="tickerTrack">
+          <div class="ticker" id="ticker">
+            <span class="ticker-lead">Folio is about</span>
+            <span class="ticker-window" aria-hidden="true"><span class="ticker-list" id="tickerList"><span></span><span>Fold</span><span>Page</span><span>Record</span><span></span></span></span>
+            <span class="note-window" aria-hidden="true"><span class="note-list" id="noteList"><span>Open for direct light, fold for indirect light.</span><span>A book is the shape of everything here.</span><span>Time with the light on becomes reading time.</span></span></span>
+            <p class="sr-only">Fold: open the cover for direct light, fold it for indirect light. Page: a book is the shape of everything here. Record: time with the light on becomes reading time.</p>
+          </div>
         </div>
-        <ol class="keywords" id="keywordList">
-          <li class="keyword"><span class="label">01</span><strong class="keyword-word">Fold</strong><p class="hint">Fold the cover to change the light: open for direct light, folded for indirect light.</p></li>
-          <li class="keyword"><span class="label">02</span><strong class="keyword-word">Page</strong><p class="hint">A book is the shape of everything: the lamp's cover, the shelf, the books that turn open.</p></li>
-          <li class="keyword"><span class="label">03</span><strong class="keyword-word">Record</strong><p class="hint">The time the light is on becomes reading time, kept on your shelf and in your report.</p></li>
-        </ol>
       </section>
 
       <div class="grid about-grid">
@@ -2248,7 +2242,7 @@
           if (t.dataset.tab === tab) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
         });
         if (entering) replay($(`#view-${view}`), 'is-entering');
-        if (entering && view === 'about') { state.enterView = null; riseIn(document.querySelectorAll('#view-about .keyword')); startAbout(); }
+        if (entering && view === 'about') { state.enterView = null; startAbout(); }
         render();
       }
 
@@ -2536,31 +2530,20 @@
          Range: from the section's top reaching 70 % of the screen height to its bottom reaching 40 %,
          split into three equal bands (about one short swipe each on a phone, ~190 px each on a desktop). */
       let tickerIndex = 0;
-      const TICKER_NOTES = ['Open for direct light, fold for indirect light.', 'A book is the shape of everything here.', 'Time with the light on becomes reading time.'];
       function showKeyword(k) {
         if (k === tickerIndex) return;
         tickerIndex = k;
-        $('#tickerNote').replaceChildren(el('span', reduceMotion.matches ? '' : 'roll-in', TICKER_NOTES[k]));
+        // the word and its note move together: one step each, same transition
         $('#tickerList').style.transform = `translateY(calc(var(--line) * ${-k}))`;   // middle line of three = word k
-        document.querySelectorAll('#keywordList .keyword').forEach((li, j) => li.classList.toggle('is-current', j === k));
+        $('#noteList').style.transform = `translateY(calc(var(--note-h) * ${-k}))`;
       }
       function keywordFromScroll() {
         if (state.view !== 'about') return;
-        const vh = window.innerHeight;
-        const items = [...document.querySelectorAll('#keywordList .keyword')];
-        if (window.innerWidth < 640) {
-          // phones (stacked): the keyword whose column is nearest the reading line (45 % down, under the sticky line) is the word
-          const line = vh * 0.45;
-          let best = 0, dist = Infinity;
-          items.forEach((li, j) => { const r = li.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - line); if (d < dist) { dist = d; best = j; } });
-          showKeyword(best);
-          return;
-        }
-        // wider screens (one row): three equal bands, from the section's top at 40 % of the screen to its bottom at 20 %
-        const box = $('.about-keywords').getBoundingClientRect();
-        const start = box.top - vh * 0.4;
-        const range = box.height + vh * 0.2;
-        const p = Math.min(0.999, Math.max(0, -start / range));
+        const track = $('#tickerTrack').getBoundingClientRect();
+        const ticker = $('#ticker');
+        const stickTop = parseFloat(getComputedStyle(ticker).top) || 0;
+        const range = track.height - ticker.offsetHeight;          // how far the line stays put
+        const p = Math.min(0.999, Math.max(0, (stickTop - track.top) / range));
         showKeyword(Math.floor(p * 3));
       }
       let tickerFrame = 0;
@@ -2568,11 +2551,9 @@
       function startAbout() {
         typeHero();
         tickerIndex = -1;
-        $('#keywordList').classList.add('is-cycling');
         keywordFromScroll();
         revealSteps();
       }
-      document.querySelectorAll('#keywordList .keyword').forEach((li, j) => li.addEventListener('mouseenter', () => showKeyword(j)));   // pointing at a keyword shows it; the next scroll takes over again
       // steps appear one by one when they scroll into view
       let stepObserver = null;
       function revealSteps() {
