@@ -47,7 +47,7 @@
       --motion-press: 160ms;
       --motion-panel: 300ms;
       --motion-fold: 400ms;
-      --motion-word: 800ms;       /* About keyword change: slow and calm */
+      --motion-word: 400ms;       /* About keyword change */
       --ease-word: cubic-bezier(.65, 0, .35, 1);
       --motion-toggle: 400ms;     /* Lamp | Reading segment slide */
       --motion-count: 800;        /* number count-up, ms (read by JS) */
@@ -2542,9 +2542,9 @@
         $('#noteList').style.transform = `translateY(calc(var(--note-h) * ${-k}))`;
       }
       const KW_LAST = 2;
-      const KW_HOLD = 850;      // ms after a step before the next one (the 800 ms roll + a beat)
-      const KW_GAP = 160;       // ms of quiet that marks the start of a new gesture (trackpad momentum is ignored)
-      let kwLock = false, kwStepAt = 0, kwWheelAt = 0, kwLastY = window.scrollY;
+      const KW_HOLD = 300;      // ms after a step before the next one (the 400 ms roll can be overtaken)
+      const KW_GAP = 90;        // ms of quiet that marks the start of a new gesture
+      let kwLock = false, kwStepAt = 0, kwWheelAt = 0, kwWheelAbs = 0, kwLastY = window.scrollY;
       function kwTarget() {       // scroll position that puts the section in the middle of the screen
         const r = $('#tickerPin').getBoundingClientRect();
         return Math.round(window.scrollY + r.top - Math.max(0, (window.innerHeight - r.height) / 2));
@@ -2570,7 +2570,7 @@
         const up = prev > t && y <= t && tickerIndex > 0;
         if (down || up) {
           kwLock = true;
-          kwStepAt = performance.now();           // the swipe that brought us here only lands the section
+          kwStepAt = performance.now() - KW_HOLD / 2;   // the swipe that brought us here lands the section; a short beat, then words
           window.scrollTo(0, t); kwLastY = t;
         } else if (Math.abs(y - t) > window.innerHeight) {
           showKeyword(y < t ? 0 : KW_LAST);        // far away: reset so coming back starts at the right end
@@ -2579,8 +2579,10 @@
       window.addEventListener('scroll', kwOnScroll, { passive: true });
       window.addEventListener('wheel', (e) => {
         const now = performance.now();
-        const fresh = now - kwWheelAt > KW_GAP;
-        kwWheelAt = now;
+        const abs = Math.abs(e.deltaY);
+        // a new swipe: a pause, or the delta jumps up again while the last swipe's momentum is fading
+        const fresh = now - kwWheelAt > KW_GAP || abs > kwWheelAbs * 1.4 + 4;
+        kwWheelAt = now; kwWheelAbs = abs;
         if (!kwLock || state.view !== 'about' || !e.deltaY) return;
         if (kwGesture(e.deltaY > 0 ? 1 : -1, fresh)) e.preventDefault();
       }, { passive: false });
