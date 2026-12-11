@@ -405,7 +405,7 @@
     .steps li { display: grid; grid-template-columns: 28px 1fr; gap: var(--space-3); counter-increment: step; }
     .steps li::before { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 2px; background: var(--ink); color: var(--paper); content: counter(step, decimal-leading-zero); font-size: var(--t-label); }
     .steps strong { display: block; font-size: var(--t-title); }
-    .steps span { display: block; color: var(--ink-60); font-size: var(--t-caption); }
+    .steps li div > span { display: block; color: var(--ink-60); font-size: var(--t-caption); }
     /* How to use: the cover (Figma "visual" open / close) folds between its two states */
     /* About as an exhibition panel */
     .about-hero { gap: var(--gap-card); margin-bottom: var(--gap-section); }
@@ -493,7 +493,7 @@
     .about-card .steps li::before { display: block; width: auto; height: auto; border-radius: 0; background: none; color: var(--ink-30); font-size: var(--t-h2); line-height: 1; }
     .about-card .steps li::after { content: none; }
     .about-card .steps strong { font-size: var(--t-h2); }
-    .about-card .steps span { margin-top: var(--space-1); font-size: var(--t-body); }
+    .about-card .steps li div > span { margin-top: var(--space-1); font-size: var(--t-body); }
     .about-card .qr-row .hint { font-size: var(--t-body); }
     .fold-demo { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-3); }
     .fold-visual { width: 72px; height: 72px; flex: none; overflow: visible; }
@@ -567,7 +567,7 @@
       .about-card .steps li { grid-template-columns: 64px 1fr; }
       .about-card .steps li::before { font-size: var(--t-display); }
       .about-card .steps strong { font-size: 24px; }
-      .about-card .steps span, .about-card .qr-row .hint { font-size: var(--t-title); }
+      .about-card .steps li div > span, .about-card .qr-row .hint { font-size: var(--t-title); }
       .about-card .qr-row { gap: var(--space-6); margin-bottom: var(--space-6); }
       /* side by side: the rule stands between the two columns */
       .reader-card { padding-top: 0; padding-left: calc(var(--gap-section) / 2); border-top: 0; border-left: var(--border); }
@@ -2763,9 +2763,9 @@
       }
       /* Typewriter lines: when a part of About scrolls into view, its lines are typed one after another
          with the square caret (one line finishes, then the next starts). */
-      const TYPE_LINES = '.section-title, .ticker-lead, .steps strong, .steps li span, .qr-row .hint';
+      const TYPE_LINES = '.section-title, .ticker-lead, .steps strong, .steps li div > span, .qr-row .hint';
       const TYPE_MS = 16;   // per letter
-      const PLAIN_LINES = '.steps li span, .qr-row .hint';   // these appear without the typewriter
+      const PLAIN_LINES = '.steps li div > span, .qr-row .hint';   // these appear without the typewriter
       function typeLine(node) {
         return new Promise((done) => {
           if (node._typeFull === undefined) node._typeFull = node.innerHTML;
