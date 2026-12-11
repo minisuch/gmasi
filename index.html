@@ -2542,12 +2542,12 @@
         $('#tickerList').style.transform = `translateY(calc(var(--line) * ${-k}))`;   // middle line of three = word k
         $('#noteList').style.transform = `translateY(calc(var(--note-h) * ${-k}))`;
       }
-      const WORD_STEP = 0.15;   // scroll per word, as a share of the screen height
+      const WORD_STEP = 0.3;    // scroll per word, as a share of the screen height (the section holds for 3 × this, plus the last word stays a moment)
       function sizeTicker() {
         const pin = $('#tickerPin');
         const h = pin.offsetHeight;
         pin.style.setProperty('--pin-h', `${h}px`);
-        $('#tickerTrack').style.height = `${h + window.innerHeight * WORD_STEP * 3}px`;
+        $('#tickerTrack').style.height = `${h + window.innerHeight * WORD_STEP * 3}px`;   // e.g. 844 px phone: held for ~760 px of scrolling
       }
       function keywordFromScroll() {
         if (state.view !== 'about') return;
