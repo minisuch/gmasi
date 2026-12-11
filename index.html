@@ -180,7 +180,6 @@
     .control-block .hint { margin-top: 0; }
     .control-row { display: flex; min-height: var(--size-hit); align-items: center; justify-content: space-between; gap: var(--space-3); }
     .control-row .label { color: var(--ink); }
-    .is-unlinked .label, .is-unlinked .slider-value { color: var(--ink-60); }
 
     .slider-card { display: grid; gap: var(--space-2); }
     .slider-head { display: flex; align-items: baseline; gap: var(--space-3); }
@@ -1341,7 +1340,7 @@
         saveFav(title, preset.brightness, { preset: preset.id, quiet: true });
         state.applied = { title };
         state.presetPicker = false;
-        if (!quiet) toast(`${preset.name} applied · ${preset.brightness}%${was}`);
+        if (!quiet && !warnUnlinked(`${preset.name} applied · ${preset.brightness}%`)) toast(`${preset.name} applied · ${preset.brightness}%${was}`);
         render();
         animateBrightness(from, preset.brightness);
       }
@@ -1543,6 +1542,16 @@
         if (state.serialPort && !fromLamp) sendCommand({ command: 'power', on });
         render();
       }
+      /* Without a lamp every control still works on screen; this says so once (the slider fires many times a second) */
+      let unlinkedWarnedAt = 0;
+      function warnUnlinked(prefix) {
+        if (state.serialPort) return false;
+        const now = Date.now();
+        if (!prefix && now - unlinkedWarnedAt < 4000) return true;
+        unlinkedWarnedAt = now;
+        toast(`${prefix ? `${prefix}. ` : ''}Lamp not connected: shown on screen only.`, 'serial' in navigator ? { label: 'Connect', run: connectSerial } : undefined);
+        return true;
+      }
       // Commands go out one at a time, in order, so a quick slider move followed by Stop never drops a message
       let writeQueue = Promise.resolve();
       function sendCommand(command) {
@@ -1642,21 +1651,19 @@
         $('#recTag').textContent = state.active && !state.on ? 'Paused' : 'Rec';
         $('#todayMeta').textContent = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: '2-digit' }).format(new Date()).replace(/,/g, '');
         const linked = Boolean(state.serialPort);
-        $('.strip-brightness').classList.toggle('is-off', !state.on || !linked);
+        // the controls always work: without a lamp they change the light on screen, and a toast says the lamp is not connected
+        $('.strip-brightness').classList.toggle('is-off', !state.on);
         $('#panelLamp .slider-card').classList.toggle('is-off', !state.on);
-        ['#powerSwitch', '#powerSwitchStrip'].forEach((id) => { $(id).disabled = !linked; });
-        $('#brightnessRange').disabled = !linked;
-        ['#panelLamp .control-row', '#panelLamp .slider-card', '#panelReading .mode-strip'].forEach((sel) => $(sel).classList.toggle('is-unlinked', !linked));
         $('#sensorStatus').textContent = state.serialPort ? 'Connected' : 'Not connected';
         $('#sensorDot').classList.toggle('is-on', Boolean(state.serialPort));
-        $('#sensorHint').textContent = 'Connect your lamp to turn it on and set the brightness (desktop Chrome or Edge).';
+        $('#sensorHint').textContent = 'Lamp not connected. You can try every control here; connect the lamp to light it (desktop Chrome or Edge).';
         $('#sensorHint').hidden = linked;   // once connected, the switch and slider say it all
 
         const range = $('#brightnessRange');
         const fromDevice = state.sensorBrightness;
         paintBrightness();
         const preset = activePreset();
-        $('#brightnessSource').textContent = !linked ? '' : !state.on ? 'Off' : preset ? preset.name : fromDevice ? 'Lamp' : 'Manual';   // unlinked: the LED power hint already says so
+        $('#brightnessSource').textContent = !state.on ? 'Off' : preset ? preset.name : linked && fromDevice ? 'Lamp' : 'Manual';
 
         $('#connectButton').textContent = state.serialPort ? 'Connected' : 'Connect';
         $('#connectButton').disabled = Boolean(state.serialPort);
@@ -1702,6 +1709,7 @@
           setPower(true);
           render();
           animateBrightness(from, p.brightness);
+          warnUnlinked(`${p.name} · ${p.brightness}%`);
         }, state.presetEditing);
         $('#presetEdit').textContent = state.presetEditing ? 'Done' : 'Edit';
         $('#presetEdit').setAttribute('aria-pressed', String(state.presetEditing));
@@ -2210,7 +2218,7 @@
       }
 
       /* ---------- events ---------- */
-      ['#powerSwitch', '#powerSwitchStrip'].forEach((id) => $(id).addEventListener('click', () => setPower(!state.on)));
+      ['#powerSwitch', '#powerSwitchStrip'].forEach((id) => $(id).addEventListener('click', () => { setPower(!state.on); warnUnlinked(); }));
       function setLightMode(mode, focus) {
         const changed = state.lightMode !== mode;
         state.lightMode = mode;
@@ -2231,6 +2239,7 @@
         setLight(Number(event.target.value));   // moving the slider leaves the preset: the light becomes Manual
         if (!state.on) setPower(true);   // adjusting brightness while off turns the lamp on at that level
         render();
+        warnUnlinked();
       });
       $('#sessionForm').addEventListener('submit', (event) => {
         event.preventDefault();
