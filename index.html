@@ -399,7 +399,7 @@
     .rec-list .book { width: 100%; height: auto; aspect-ratio: 2 / 3; border-bottom-width: var(--line); border-radius: 2px var(--r-control) var(--r-control) 2px; }
 
     /* ---------- About ---------- */
-    .steps { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; counter-reset: step; }
+    .steps { display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; counter-reset: step; }
     .steps li { display: grid; grid-template-columns: 28px 1fr; gap: var(--space-3); counter-increment: step; }
     .steps li::before { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 2px; background: var(--ink); color: var(--paper); content: counter(step, decimal-leading-zero); font-size: var(--t-label); }
     .steps strong { display: block; font-size: var(--t-title); }
@@ -416,6 +416,27 @@
     .keywords { display: grid; gap: var(--gap-card); margin: 0; padding: 0; list-style: none; }
     .keyword { display: grid; gap: var(--space-2); align-content: start; }
     .keyword-word { font-size: var(--t-display); }
+    /* typed headline with a square dot caret (reference: search bar typing) */
+    .caret { display: inline-block; width: .42em; height: .82em; margin-left: .08em; background: var(--ink); vertical-align: -.06em; animation: caret-blink 1s steps(1, end) infinite; }
+    @keyframes caret-blink { 50% { opacity: 0; } }
+    /* rolling words (reference: toggle + rolling list): three lines show, the middle one is the word */
+    .ticker { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--gap-card); }
+    .ticker-lead { color: var(--ink-60); font-size: var(--t-h2); }
+    .ticker-window { --line: 1.25em; display: block; height: calc(var(--line) * 3); overflow: hidden; font-size: var(--t-display);
+      -webkit-mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent); mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent); }
+    .ticker-list { display: grid; transition: transform var(--motion-fold) steps(5, end); }
+    .ticker-list > span { height: var(--line); line-height: var(--line); }
+    .keyword { transition: opacity var(--motion-panel) steps(3, end); }
+    .keywords.is-cycling .keyword:not(.is-current) { opacity: .35; }
+    /* the cover state rolls in from below when it changes */
+    .roll-in { display: inline-block; animation: roll-in var(--motion-panel) steps(3, end); }
+    @keyframes roll-in { from { transform: translateY(70%); opacity: 0; } }
+    #foldState { overflow: hidden; }
+    /* how to use as a flow (reference: connected step cards): a line joins the numbers, steps appear one by one as you scroll */
+    .steps li { position: relative; }
+    .steps li:not(:last-child)::after { position: absolute; top: 32px; bottom: calc(var(--space-6) * -1 + 4px); left: 13px; width: 2px; background: var(--ink); content: ""; }
+    .steps .step-go { margin-top: var(--space-2); }
+    .steps li.is-waiting { visibility: hidden; }
     .fold-demo { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-3); }
     .fold-visual { width: 72px; height: 72px; flex: none; overflow: visible; }
     .fold-visual polyline { fill: none; stroke: var(--ink); stroke-width: 8; stroke-linecap: square; stroke-linejoin: miter; }
@@ -789,7 +810,7 @@
       <section class="section about-hero" aria-labelledby="heroTitle">
         <div class="hero-text">
           <p class="label">Folio · a reading lamp</p>
-          <h2 class="hero-title" id="heroTitle">Fold light,<br>page by page.</h2>
+          <h2 class="hero-title" id="heroTitle" aria-label="Fold light, page by page."><span aria-hidden="true" id="heroType">Fold light,<br>page by page.</span><span class="caret" aria-hidden="true"></span></h2>
           <p class="hero-lead"><strong>Folio</strong> means a leaf of a book. Like opening and closing a page, a hand-folded cover moves the lamp between direct and indirect light.</p>
           <p class="body-secondary">The time the light is on becomes your reading time, a quiet record of what you read and when.</p>
         </div>
@@ -808,7 +829,11 @@
 
       <section class="section about-keywords" aria-labelledby="keywordsTitle">
         <div class="section-head"><h2 class="section-title" id="keywordsTitle">Three keywords</h2></div>
-        <ol class="keywords">
+        <div class="ticker" aria-hidden="true">
+          <span class="ticker-lead">Folio is about</span>
+          <span class="ticker-window"><span class="ticker-list" id="tickerList"><span>Record</span><span>Fold</span><span>Page</span><span>Record</span><span>Fold</span><span>Page</span></span></span>
+        </div>
+        <ol class="keywords" id="keywordList">
           <li class="keyword"><span class="label">01</span><strong class="keyword-word">Fold</strong><p class="hint">Fold the cover to change the light: open for direct light, folded for indirect light.</p></li>
           <li class="keyword"><span class="label">02</span><strong class="keyword-word">Page</strong><p class="hint">A book is the shape of everything: the lamp's cover, the shelf, the books that turn open.</p></li>
           <li class="keyword"><span class="label">03</span><strong class="keyword-word">Record</strong><p class="hint">The time the light is on becomes reading time, kept on your shelf and in your report.</p></li>
@@ -819,10 +844,10 @@
         <section class="section about-card span-8">
           <div class="section-head"><h2 class="section-title">How to use</h2></div>
           <ol class="steps">
-            <li><div><strong>Use the lamp</strong><span>Lamp mode turns the light on and sets the brightness. Connect the USB lamp there.</span></div></li>
-            <li><div><strong>Switch to Reading</strong><span>Search a book, press Start; time counts while the light is on.</span></div></li>
-            <li><div><strong>Fold the cover</strong><span>Open it for direct light, fold it for indirect light.</span></div></li>
-            <li><div><strong>See shelf and report</strong><span>Books land on your shelf; each week becomes a report.</span></div></li>
+            <li><div><strong>Use the lamp</strong><span>Lamp mode turns the light on and sets the brightness. Connect the USB lamp there.</span><button class="chip step-go" type="button" data-go="lamp">Open Lamp</button></div></li>
+            <li><div><strong>Switch to Reading</strong><span>Search a book, press Start; time counts while the light is on.</span><button class="chip step-go" type="button" data-go="reading">Open Reading</button></div></li>
+            <li><div><strong>Fold the cover</strong><span>Open it for direct light, fold it for indirect light.</span><button class="chip step-go" type="button" data-go="cover">Try the cover</button></div></li>
+            <li><div><strong>See shelf and report</strong><span>Books land on your shelf; each week becomes a report.</span><button class="chip step-go" type="button" data-go="shelf">Open Shelf</button></div></li>
           </ol>
         </section>
 
@@ -2215,7 +2240,7 @@
           if (t.dataset.tab === tab) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
         });
         if (entering) replay($(`#view-${view}`), 'is-entering');
-        if (entering && view === 'about') { state.enterView = null; riseIn(document.querySelectorAll('#view-about .keyword, #view-about .steps li')); }
+        if (entering && view === 'about') { state.enterView = null; riseIn(document.querySelectorAll('#view-about .keyword')); startAbout(); }
         render();
       }
 
@@ -2470,7 +2495,7 @@
       function setFold(open) {
         const target = open ? 1 : 0;
         document.querySelectorAll('[data-fold]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.fold === 'open') === open)));
-        $('#foldState').textContent = open ? 'Direct light' : 'Indirect light';
+        $('#foldState').replaceChildren(el('span', reduceMotion.matches ? '' : 'roll-in', open ? 'Direct light' : 'Indirect light'));
         cancelAnimationFrame(foldTimer);
         const from = foldOpen;
         if (from === target || reduceMotion.matches) { foldOpen = target; drawFold(target); return; }
@@ -2486,6 +2511,72 @@
         foldTimer = requestAnimationFrame(step);
       }
       document.querySelectorAll('[data-fold]').forEach((b) => b.addEventListener('click', () => setFold(b.dataset.fold === 'open')));
+
+      /* ---------- About: typed headline, rolling keyword, flow of steps ---------- */
+      const HERO_TEXT = 'Fold light,\npage by page.';
+      let heroTimer = 0;
+      function typeHero() {
+        const host = $('#heroType');
+        clearInterval(heroTimer);
+        const show = (n) => { host.replaceChildren(...HERO_TEXT.slice(0, n).split('\n').flatMap((line, i) => (i ? [el('br'), line] : [line]))); };
+        if (reduceMotion.matches) { show(HERO_TEXT.length); return; }
+        let n = 0;
+        show(0);
+        heroTimer = setInterval(() => { n += 1; show(n); if (n >= HERO_TEXT.length) clearInterval(heroTimer); }, 60);
+      }
+      // ticker: the list is Record Fold Page Record Fold Page; the middle line of three is the word. Index 1..3 = Fold, Page, Record.
+      let tickerIndex = 1, tickerTimer = 0, tickerHold = false;
+      function showKeyword(i, animate = true) {
+        const list = $('#tickerList');
+        tickerIndex = i;
+        list.style.transition = animate ? '' : 'none';
+        list.style.transform = `translateY(calc(var(--line) * ${-(i - 1)}))`;
+        if (!animate) { void list.offsetWidth; list.style.transition = ''; }
+        const k = ((i - 1) % 3);
+        document.querySelectorAll('#keywordList .keyword').forEach((li, j) => li.classList.toggle('is-current', j === k));
+      }
+      function stepTicker() {
+        if (state.view !== 'about' || tickerHold) return;
+        showKeyword(tickerIndex + 1);
+        if (tickerIndex === 4) setTimeout(() => showKeyword(1, false), 450);   // the 4th line repeats Fold: jump back unseen
+      }
+      function startAbout() {
+        typeHero();
+        clearInterval(tickerTimer);
+        showKeyword(1, false);
+        $('#keywordList').classList.toggle('is-cycling', !reduceMotion.matches);
+        if (!reduceMotion.matches) tickerTimer = setInterval(stepTicker, 2400);
+        revealSteps();
+      }
+      document.querySelectorAll('#keywordList .keyword').forEach((li, j) => {
+        li.addEventListener('mouseenter', () => { tickerHold = true; showKeyword(j + 1); });
+        li.addEventListener('mouseleave', () => { tickerHold = false; });
+      });
+      // steps appear one by one when they scroll into view
+      let stepObserver = null;
+      function revealSteps() {
+        const items = [...document.querySelectorAll('#view-about .steps li')];
+        if (reduceMotion.matches || !('IntersectionObserver' in window)) return;
+        if (stepObserver) stepObserver.disconnect();
+        items.forEach((li) => li.classList.add('is-waiting'));
+        let shown = 0;
+        stepObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const li = entry.target;
+            stepObserver.unobserve(li);
+            setTimeout(() => { li.classList.remove('is-waiting'); li.style.setProperty('--i', 0); replay(li, 'rise-in'); }, 140 * shown);
+            shown += 1;
+          });
+        }, { threshold: 0.4 });
+        items.forEach((li) => stepObserver.observe(li));
+      }
+      document.querySelectorAll('.step-go').forEach((b) => b.addEventListener('click', () => {
+        const go = b.dataset.go;
+        if (go === 'cover') { $('.fold-stage').scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' }); setTimeout(() => setFold(foldOpen < 0.5), 350); return; }
+        if (go === 'lamp' || go === 'reading') { state.lightMode = go; store.set('folio-light-mode', go); location.hash = '#light'; return; }
+        location.hash = `#${go}`;
+      }));
       window.addEventListener('hashchange', route);
       let resizeTimer;
       window.addEventListener('resize', () => {
