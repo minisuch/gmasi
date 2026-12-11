@@ -535,7 +535,10 @@
       .fold-stage { padding: var(--space-8) 0; }
       .fold-scene { --u: 1px; }
       /* About on wide screens (Figma "About — desktop 1280"): more air between the parts, bigger keyword line */
-      #view-about .view-head, .about-hero, .about-keywords { margin-bottom: 110px; }
+      #view-about .view-head { margin-bottom: 110px; }
+      .about-hero, .about-keywords { margin-bottom: 0; }
+      /* Three keywords fills a screen too (below the 56 px header), title and line centred together like the hero */
+      .keywords-pin { min-height: calc(100vh - 56px); padding-bottom: 56px; align-content: center; }
       /* the first screen is only the headline and the cover: the hero fills the window below the page title (260 px from the top),
          so Three keywords starts just under the fold */
       .about-hero { min-height: calc(100vh - 260px); padding-bottom: 110px; align-content: center; }   /* the padding lifts the centre a little: the eye sits above the middle */
@@ -543,7 +546,7 @@
       .ticker { gap: 40px; }
       .ticker-lead { font-size: var(--t-display); }
       .ticker-window { --line: 80px; --peek: 45px; --word: var(--t-metric); --word-side: var(--t-display); }
-      .note-window { margin-left: 48px; font-size: 20px; }
+      .note-window { max-width: 30em; margin-left: 48px; font-size: 20px; }   /* each note on one line */
       /* side by side: the rule stands between the two columns */
       .reader-card { padding-top: 0; padding-left: calc(var(--gap-section) / 2); border-top: 0; border-left: var(--border); }
       .grid > .reader-card { margin-left: calc(var(--gap-section) / -2); }
@@ -2662,7 +2665,8 @@
       let kwLock = false, kwStepAt = 0, kwWheelAt = 0, kwWheelAbs = 0, kwLastY = window.scrollY;
       function kwTarget() {       // scroll position that puts the section in the middle of the screen
         const r = $('#tickerPin').getBoundingClientRect();
-        return Math.round(window.scrollY + r.top - Math.max(0, (window.innerHeight - r.height) / 2));
+        const head = $('.topbar').offsetHeight;   // centre it in the part of the screen under the sticky header
+        return Math.round(window.scrollY + r.top - head - Math.max(0, (window.innerHeight - head - r.height) / 2));
       }
       function kwHoldPage() { const t = kwTarget(); if (Math.abs(window.scrollY - t) > 1) window.scrollTo(0, t); }
       // returns true if the gesture was used by the ticker (page must not move)
