@@ -415,7 +415,7 @@
     .lead-line { display: block; }
     /* the two sentences rise in one after the other (no typing) */
     .lead-line.is-hidden { opacity: 0; }
-    .lead-line.line-in { animation: line-in 500ms cubic-bezier(.2, .7, .3, 1) both; }
+    .lead-line.line-in { animation: line-in 800ms cubic-bezier(.2, .7, .3, 1) both; }
     @keyframes line-in { from { opacity: 0; transform: translateY(8px); } }
     .fold-scene.is-waiting > * { visibility: hidden !important; }   /* the cover waits until the hero lines are typed */
     .fold-stage { display: flex; justify-content: center; padding: var(--space-6) 0; }
@@ -433,8 +433,8 @@
        (it cross-fades into the flat cover line), the line holds a beat, then folds at the spine: Λ ("middle") → Π ("visual").
        The folding line is drawn by JS (introFold), the falling face by CSS. */
     .fold-scene.is-intro { perspective: 1600px; }   /* far camera: depth shows, but nothing visibly shrinks */
-    .fold-scene.is-intro .fold-box { animation: fold-box 2000ms linear both; }
-    .fold-scene.is-intro .fold-visual { animation: fold-side 2000ms linear both; }
+    .fold-scene.is-intro .fold-box { animation: fold-box 2600ms linear both; }
+    .fold-scene.is-intro .fold-visual { animation: fold-side 2600ms linear both; }
     /* the block rolls toward you: the front face folds away as the top face opens up to face you, until it is the flat
        cover line; then the drawn line takes over exactly on top of it (both solid ink the whole time) */
     @keyframes fold-box {
@@ -2583,13 +2583,13 @@
         const L0 = 57.75;                                   // flat: 2 leaves + spine + caps = 134 units = 268 px, the front view's width
         drawFoldIntro(0, L0);
         const tick = (now) => {
-          const k = Math.min(1, Math.max(0, (now - t0 - 1160) / 740));
+          const k = Math.min(1, Math.max(0, (now - t0 - 1510) / 960));   // same shape as before, 1.3× slower
           const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
           drawFoldIntro(e * Math.PI / 2, L0 + (LEAF - L0) * e);
           if (k < 1) foldTimer = requestAnimationFrame(tick);
         };
         foldTimer = requestAnimationFrame(tick);
-        foldIntroTimer = setTimeout(() => { scene.classList.remove('is-intro'); drawFold(0); foldReady = true; foldFromScroll(); }, 2050);
+        foldIntroTimer = setTimeout(() => { scene.classList.remove('is-intro'); drawFold(0); foldReady = true; foldFromScroll(); }, 2650);
       }
       function foldFromScroll() {
         if (!foldReady || state.view !== 'about') return;
@@ -2614,7 +2614,7 @@
         let n = 0;
         show(0);
         return new Promise((done) => {
-          heroTimer = setInterval(() => { n += 1; show(n); if (n >= HERO_TEXT.length) { clearInterval(heroTimer); done(); } }, 60);
+          heroTimer = setInterval(() => { n += 1; show(n); if (n >= HERO_TEXT.length) { clearInterval(heroTimer); done(); } }, 85);
         });
       }
       /* Hero order: the headline is typed, then "Folio means a leaf of a book.", then the second sentence,
@@ -2629,11 +2629,13 @@
         scene.classList.add('is-waiting');
         foldReady = false;
         await typeHero();
+        await new Promise((r) => setTimeout(r, 300));
         for (const l of lines) {
           if (run !== heroRun) return;
           l.classList.remove('is-hidden'); l.classList.add('line-in');
-          await new Promise((r) => setTimeout(r, 420));   // the next line starts as this one settles
+          await new Promise((r) => setTimeout(r, 700));   // the next line starts as this one settles
         }
+        await new Promise((r) => setTimeout(r, 300));
         if (run !== heroRun) return;
         scene.classList.remove('is-waiting');
         introFold();
