@@ -456,6 +456,8 @@
     /* typewriter lines: each line of text is typed in, one after another; the untyped rest is kept but invisible so nothing moves */
     .type-rest, .type-wait, .type-wait * { color: transparent !important; }   /* !important: .steps span etc. set their own colour */
     .steps .type-caret { display: inline-block; }
+    .type-fade { animation: type-fade 500ms ease-out both; }
+    @keyframes type-fade { from { opacity: 0; } }
     .type-caret { display: inline-block; width: .5em; height: 1em; margin-right: -.5em; background: currentColor; vertical-align: -.12em; }
     /* rolling words (reference: toggle + rolling list): three lines show, the middle one is the word */
     .ticker { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--gap-card); }
@@ -2748,6 +2750,7 @@
          with the square caret (one line finishes, then the next starts). */
       const TYPE_LINES = '.section-title, .ticker-lead, .steps strong, .steps li span, .qr-row .hint';
       const TYPE_MS = 16;   // per letter
+      const PLAIN_LINES = '.steps li span, .qr-row .hint';   // these appear without the typewriter
       function typeLine(node) {
         return new Promise((done) => {
           if (node._typeFull === undefined) node._typeFull = node.innerHTML;
@@ -2787,7 +2790,10 @@
             typeObserver.unobserve(entry.target);
             for (const line of entry.target._typeGroup.querySelectorAll(TYPE_LINES)) {
               line.classList.remove('type-wait');
-              await typeLine(line);
+              if (line.matches(PLAIN_LINES)) {   // small text just fades in, no typing
+                line.classList.remove('type-fade'); void line.offsetWidth; line.classList.add('type-fade');
+                await new Promise((r) => setTimeout(r, 120));
+              } else await typeLine(line);
             }
             entry.target._typeGroup.dataset.typed = '1';
             if (entry.target._typeGroup.id === 'tickerTrack') kwReveal(false);
