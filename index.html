@@ -412,6 +412,8 @@
     .hero-text { display: grid; gap: var(--space-3); align-content: start; }
     .hero-title { font-size: clamp(36px, 10vw, 64px); line-height: 1.1; }
     .hero-lead { font-size: var(--t-title); }
+    .lead-line { display: block; }
+    .fold-scene.is-waiting > * { opacity: 0 !important; }   /* the cover waits until the hero lines are typed */
     .fold-stage { display: flex; justify-content: center; padding: var(--space-6) 0; }
     /* the cover scene, drawn to the Figma "Section 1" sizes (u = 1px on wide screens) */
     .fold-scene { --u: .7px; position: relative; display: grid; width: calc(268 * var(--u)); height: calc(186 * var(--u)); place-items: center; }
@@ -522,7 +524,8 @@
       .grid > .span-5 { grid-column: span 5; }
       .grid > .span-4 { grid-column: span 4; }
       .grid > .span-8 { grid-column: span 8; }
-      .about-hero { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; }
+      .about-hero { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }   /* text takes the room, the cover keeps its own width */
+      .lead-line { white-space: nowrap; }   /* each sentence on one line, as in the Figma desktop frame */
       .fold-stage { padding: var(--space-8) 0; }
       .fold-scene { --u: 1px; }
       /* About on wide screens (Figma "About — desktop 1280"): more air between the parts, bigger keyword line */
@@ -850,7 +853,7 @@
       <section class="section about-hero" aria-labelledby="heroTitle">
         <div class="hero-text">
           <h2 class="hero-title" id="heroTitle" aria-label="Fold light, page by page."><span aria-hidden="true" id="heroType">Fold light,<br>page by page.</span><span class="caret" aria-hidden="true"></span></h2>
-          <p class="hero-lead"><strong>Folio</strong> means a leaf of a book.<br>Like opening and closing a page, a hand-folded cover moves the lamp between direct and indirect light.</p>
+          <p class="hero-lead"><span class="lead-line"><strong>Folio</strong> means a leaf of a book.</span><span class="lead-line">Like opening and closing a page, a hand-folded cover moves the lamp between direct and indirect light.</span></p>
         </div>
         <!-- the cover: seen from the front (two leaves and the spine), it tips forward until only its top edge shows,
              then settles as the side view (Figma "visual / close"); scrolling on opens it ("visual / open") -->
@@ -2580,10 +2583,33 @@
         const host = $('#heroType');
         clearInterval(heroTimer);
         const show = (n) => { host.replaceChildren(...HERO_TEXT.slice(0, n).split('\n').flatMap((line, i) => (i ? [el('br'), line] : [line]))); };
-        if (reduceMotion.matches) { show(HERO_TEXT.length); return; }
+        if (reduceMotion.matches) { show(HERO_TEXT.length); return Promise.resolve(); }
         let n = 0;
         show(0);
-        heroTimer = setInterval(() => { n += 1; show(n); if (n >= HERO_TEXT.length) clearInterval(heroTimer); }, 60);
+        return new Promise((done) => {
+          heroTimer = setInterval(() => { n += 1; show(n); if (n >= HERO_TEXT.length) { clearInterval(heroTimer); done(); } }, 60);
+        });
+      }
+      /* Hero order: the headline is typed, then "Folio means a leaf of a book.", then the second sentence,
+         and only then the cover appears and opens up into its side view. */
+      let heroRun = 0;
+      async function heroSequence() {
+        const run = ++heroRun;
+        const lines = [...document.querySelectorAll('#view-about .lead-line')];
+        const scene = $('#foldScene');
+        if (reduceMotion.matches) { typeHero(); scene.classList.remove('is-waiting'); introFold(); return; }
+        lines.forEach((l) => { if (l._typeFull !== undefined) l.innerHTML = l._typeFull; l.classList.add('type-wait'); });
+        scene.classList.add('is-waiting');
+        foldReady = false;
+        await typeHero();
+        for (const l of lines) {
+          if (run !== heroRun) return;
+          l.classList.remove('type-wait');
+          await typeLine(l);
+        }
+        if (run !== heroRun) return;
+        scene.classList.remove('is-waiting');
+        introFold();
       }
       /* Keyword ticker: scroll lock.
          When the section reaches the middle of the screen the page stops; each scroll gesture
@@ -2663,17 +2689,16 @@
       });
       window.addEventListener('resize', () => { if (kwLock) kwHoldPage(); });
       function startAbout() {
-        typeHero();
+        heroSequence();
         kwLock = false; kwLastY = window.scrollY;
         tickerIndex = -1;
         showKeyword(0);
-        introFold();
         revealSteps();
         typeLines();
       }
       /* Typewriter lines: when a part of About scrolls into view, its lines are typed one after another
          with the square caret (one line finishes, then the next starts). */
-      const TYPE_LINES = '.hero-lead, .section-title, .ticker-lead, .steps strong, .steps li span, .qr-row .hint';
+      const TYPE_LINES = '.section-title, .ticker-lead, .steps strong, .steps li span, .qr-row .hint';
       const TYPE_MS = 16;   // per letter
       function typeLine(node) {
         return new Promise((done) => {
@@ -2706,7 +2731,7 @@
       let typeObserver = null;
       function typeLines() {
         if (typeObserver) typeObserver.disconnect();
-        const groups = [...document.querySelectorAll('#view-about .about-hero, #view-about .about-keywords, #view-about .about-card')];
+        const groups = [...document.querySelectorAll('#view-about .about-keywords, #view-about .about-card')];
         if (reduceMotion.matches || !('IntersectionObserver' in window)) return;
         groups.forEach((g) => g.querySelectorAll(TYPE_LINES).forEach((n) => { if (n._typeFull !== undefined) n.innerHTML = n._typeFull; n.classList.add('type-wait'); }));
         typeObserver = new IntersectionObserver((entries) => {
