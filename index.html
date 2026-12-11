@@ -2559,6 +2559,7 @@
         showKeyword(Math.floor(p * 3));
       }
       window.addEventListener('resize', () => { if (state.view === 'about') { sizeTicker(); keywordFromScroll(); } });
+      if (document.fonts) document.fonts.ready.then(() => { if (state.view === 'about') { sizeTicker(); keywordFromScroll(); } });   // the pixel font changes the section height once it arrives
       let tickerFrame = 0;
       window.addEventListener('scroll', () => { cancelAnimationFrame(tickerFrame); tickerFrame = requestAnimationFrame(keywordFromScroll); }, { passive: true });
       function startAbout() {
