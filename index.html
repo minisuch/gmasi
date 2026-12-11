@@ -422,9 +422,13 @@
     /* rolling words (reference: toggle + rolling list): three lines show, the middle one is the word */
     .ticker { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--gap-card); }
     @media (max-width: 639px) {   /* phones: the keywords are stacked, so the line stays in view while they scroll past */
-      .ticker { position: sticky; top: 58px; z-index: 2; background: var(--paper); }
+      .ticker { position: sticky; top: 58px; z-index: 2; gap: var(--space-3); background: var(--paper); }
+      .ticker-lead { font-size: var(--t-title); }
     }
-    .ticker-lead { color: var(--ink-60); font-size: var(--t-h2); }
+    .ticker-lead { flex: none; color: var(--ink-60); font-size: var(--t-h2); }
+    .ticker-window { flex: none; }
+    .ticker-note { max-width: 22em; min-width: 0; color: var(--ink-60); font-size: var(--t-caption); }   /* a short line about the word, beside it */
+    .ticker-note .roll-in { display: block; }
     .ticker-window { --line: 1.25em; display: block; height: calc(var(--line) * 3); overflow: hidden; font-size: var(--t-display);
       -webkit-mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent); mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent); }
     .ticker-list { display: grid; transition: transform var(--motion-fold) steps(5, end); }
@@ -835,6 +839,7 @@
         <div class="ticker" aria-hidden="true">
           <span class="ticker-lead">Folio is about</span>
           <span class="ticker-window"><span class="ticker-list" id="tickerList"><span></span><span>Fold</span><span>Page</span><span>Record</span><span></span></span></span>
+          <p class="ticker-note" id="tickerNote">Open for direct light, fold for indirect light.</p>
         </div>
         <ol class="keywords" id="keywordList">
           <li class="keyword"><span class="label">01</span><strong class="keyword-word">Fold</strong><p class="hint">Fold the cover to change the light: open for direct light, folded for indirect light.</p></li>
@@ -2531,9 +2536,11 @@
          Range: from the section's top reaching 70 % of the screen height to its bottom reaching 40 %,
          split into three equal bands (about one short swipe each on a phone, ~190 px each on a desktop). */
       let tickerIndex = 0;
+      const TICKER_NOTES = ['Open for direct light, fold for indirect light.', 'A book is the shape of everything here.', 'Time with the light on becomes reading time.'];
       function showKeyword(k) {
         if (k === tickerIndex) return;
         tickerIndex = k;
+        $('#tickerNote').replaceChildren(el('span', reduceMotion.matches ? '' : 'roll-in', TICKER_NOTES[k]));
         $('#tickerList').style.transform = `translateY(calc(var(--line) * ${-k}))`;   // middle line of three = word k
         document.querySelectorAll('#keywordList .keyword').forEach((li, j) => li.classList.toggle('is-current', j === k));
       }
