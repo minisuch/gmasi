@@ -422,18 +422,16 @@
     .fold-front i { width: calc(118 * var(--u)); height: calc(186 * var(--u)); background: var(--ink); }
     .fold-front i:nth-child(2) { width: calc(20 * var(--u)); }
     .fold-scene .fold-visual { width: calc(168 * var(--u)); height: calc(168 * var(--u)); }
-    /* intro (2 s), Figma "Section 1": the front view falls toward you around its middle until only the top edge is left
-       (it cross-fades into the flat cover line), the line holds a beat, then folds at the spine: Λ ("middle") → Π ("visual").
-       The folding line is drawn by JS (introFold), the falling face by CSS. */
-    .fold-front { transform-origin: 50% 50%; }
-    .fold-scene.is-intro .fold-front { animation: fold-front 2000ms linear both; }
-    .fold-scene.is-intro .fold-visual { animation: fold-side 2000ms linear both; }
+    /* intro (1.5 s), Figma "Section 1", in hard snaps (each move speeds up and stops dead, nothing fades):
+       the front view's top edge is the cover line; the face folds up into it around that edge (Frame 6 → Frame 6),
+       then the line snaps at the spine to Λ ("middle") and again to Π ("visual"). The line is drawn by JS (introFold). */
+    .fold-front { position: relative; top: calc(13 * var(--u)); transform-origin: 50% calc(8 * var(--u)); }   /* top edge on the line (13–29 px) */
+    .fold-scene.is-intro .fold-front { animation: fold-front 1500ms linear both; }
     @keyframes fold-front {
-      0%, 14% { opacity: 1; transform: perspective(700px) rotateX(0deg); animation-timing-function: cubic-bezier(.5, 0, .75, .5); }
-      44% { opacity: 1; transform: perspective(700px) rotateX(-76deg); animation-timing-function: linear; }
-      52%, 100% { opacity: 0; transform: perspective(700px) rotateX(-90deg); }
+      0%, 20% { opacity: 1; transform: perspective(700px) rotateX(0deg); animation-timing-function: cubic-bezier(.6, 0, 1, .6); }
+      43.3% { opacity: 1; transform: perspective(700px) rotateX(90deg); }
+      43.4%, 100% { opacity: 0; transform: perspective(700px) rotateX(90deg); }
     }
-    @keyframes fold-side { 0%, 44% { opacity: 0; } 52%, 100% { opacity: 1; } }
     .about-keywords { margin-bottom: var(--gap-section); }
     /* typed headline with a square dot caret (reference: search bar typing) */
     .caret { display: inline-block; width: .42em; height: .82em; margin-left: .08em; background: var(--ink); vertical-align: -.06em; animation: caret-blink 1s steps(1, end) infinite; }
@@ -2532,9 +2530,9 @@
         const pts = [[0, LEAF], [0, 0], [s, 0], [s + LEAF * Math.cos(a), LEAF * Math.sin(a)]];
         $('#foldLine').setAttribute('points', pts.map((p) => p.map((v) => v.toFixed(2)).join(',')).join(' '));
       }
-      // intro shape: both leaves hang from the spine at angle a (0 = flat line, 90° = Π), kept centred in the box
+      // intro shape: both leaves hang from the spine at angle a (0 = flat line, 90° = Π); the spine stays at the top
       function drawFoldIntro(a, len) {
-        const c = Math.cos(a), sn = Math.sin(a), cx = SPINE / 2, y0 = 36 - len * sn / 2;
+        const c = Math.cos(a), sn = Math.sin(a), cx = SPINE / 2, y0 = 0;
         const pts = [[cx - SPINE / 2 - len * c, y0 + len * sn], [cx - SPINE / 2, y0], [cx + SPINE / 2, y0], [cx + SPINE / 2 + len * c, y0 + len * sn]];
         $('#foldLine').setAttribute('points', pts.map((p) => p.map((v) => v.toFixed(2)).join(',')).join(' '));
       }
@@ -2565,18 +2563,21 @@
         if (reduceMotion.matches) { foldReady = true; foldFromScroll(); return; }
         foldReady = false;
         scene.classList.remove('is-intro'); void scene.offsetWidth; scene.classList.add('is-intro');
-        // the cover line: flat (as wide as the front view) until 1.16 s, then it folds at the spine down to Π by 1.9 s
+        // the cover line: flat and as wide as the front view (2 leaves + spine + caps = 134 units = 268 px), hidden under the face
+        // until it has folded up (650 ms); then two snaps at the spine: flat → Λ (800–1050 ms), Λ → Π (1180–1430 ms)
         const t0 = performance.now();
-        const L0 = 57.75;                                   // flat: 2 leaves + spine + caps = 134 units = 268 px, the front view's width
+        const L0 = 57.75, MID = 55 * Math.PI / 180;
+        const snap = (k) => k * k * k;                          // speeds up and stops dead, like a hinge hitting its stop
+        const seg = (t, a, b) => snap(Math.min(1, Math.max(0, (t - a) / (b - a))));
         drawFoldIntro(0, L0);
         const tick = (now) => {
-          const k = Math.min(1, Math.max(0, (now - t0 - 1160) / 740));
-          const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-          drawFoldIntro(e * Math.PI / 2, L0 + (LEAF - L0) * e);
-          if (k < 1) foldTimer = requestAnimationFrame(tick);
+          const t = now - t0;
+          const a = seg(t, 800, 1050) * MID + seg(t, 1180, 1430) * (Math.PI / 2 - MID);
+          drawFoldIntro(a, L0 + (LEAF - L0) * (a / (Math.PI / 2)));
+          if (t < 1430) foldTimer = requestAnimationFrame(tick);
         };
         foldTimer = requestAnimationFrame(tick);
-        foldIntroTimer = setTimeout(() => { scene.classList.remove('is-intro'); drawFold(0); foldReady = true; foldFromScroll(); }, 2050);
+        foldIntroTimer = setTimeout(() => { scene.classList.remove('is-intro'); drawFold(0); foldReady = true; foldFromScroll(); }, 1500);
       }
       function foldFromScroll() {
         if (!foldReady || state.view !== 'about') return;
