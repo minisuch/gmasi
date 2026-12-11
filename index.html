@@ -2687,7 +2687,7 @@
         const sec = $('#tickerTrack');
         if (sec.classList.contains('kw-shown')) return;
         const typed = sec.dataset.typed === '1' || reduceMotion.matches;
-        if (force || (typed && $('#keywordsTitle').getBoundingClientRect().top < window.innerHeight * 0.5)) sec.classList.add('kw-shown');
+        if (force || (typed && $('#keywordsTitle').getBoundingClientRect().top < window.innerHeight * 0.65)) sec.classList.add('kw-shown');
       }
       function kwOnScroll() {
         if (state.view !== 'about') { kwLock = false; return; }
@@ -2791,7 +2791,7 @@
             entry.target._typeGroup.dataset.typed = '1';
             if (entry.target._typeGroup.id === 'tickerTrack') kwReveal(false);
           });
-        }, { threshold: 0, rootMargin: '0px 0px -40% 0px' });   // starts once the part's title has come up to 60 % of the screen (a bit below the middle)
+        }, { threshold: 0, rootMargin: '0px 0px -25% 0px' });   // starts once the part's title has come up to 75 % of the screen
         groups.forEach((g) => { const head = g.querySelector('.section-head') || g; head._typeGroup = g; typeObserver.observe(head); });
       }
       // steps appear one by one when they scroll into view
