@@ -495,6 +495,9 @@
     .about-card .steps strong { font-size: var(--t-h2); }
     .about-card .steps li div > span { margin-top: var(--space-1); font-size: var(--t-body); }
     .about-card .qr-row .hint { font-size: var(--t-body); }
+    /* Open on your phone waits (hidden) until How to use is written, then its QR and form fade in as its title types */
+    .about-card .qr-frame, .about-card .share-form { transition: opacity 500ms ease-out; }
+    .about-card.card-wait .qr-frame, .about-card.card-wait .share-form { opacity: 0; }
     .fold-demo { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-3); }
     .fold-visual { width: 72px; height: 72px; flex: none; overflow: visible; }
     .fold-visual polyline { fill: none; stroke: var(--ink); stroke-width: 8; stroke-linecap: square; stroke-linejoin: miter; }
@@ -2800,17 +2803,27 @@
         const groups = [...document.querySelectorAll('#view-about .about-keywords, #view-about .about-card')];
         if (reduceMotion.matches || !('IntersectionObserver' in window)) return;
         groups.forEach((g) => g.querySelectorAll(TYPE_LINES).forEach((n) => { if (n._typeFull !== undefined) n.innerHTML = n._typeFull; n.classList.add('type-wait'); }));
+        // each part can wait for the one before it: Open on your phone only starts once How to use is fully written
+        groups.forEach((g, i) => {
+          g._typeDone = new Promise((r) => { g._typeResolve = r; });
+          g._typeAfter = g.classList.contains('about-card') && groups[i - 1] && groups[i - 1].classList.contains('about-card') ? groups[i - 1] : null;
+          g.classList.toggle('card-wait', !!g._typeAfter);
+        });
         typeObserver = new IntersectionObserver((entries) => {
           entries.filter((e) => e.isIntersecting).forEach(async (entry) => {
             typeObserver.unobserve(entry.target);
-            for (const line of entry.target._typeGroup.querySelectorAll(TYPE_LINES)) {
+            const g = entry.target._typeGroup;
+            if (g._typeAfter) { await g._typeAfter._typeDone; await new Promise((r) => setTimeout(r, 250)); }
+            g.classList.remove('card-wait');
+            for (const line of g.querySelectorAll(TYPE_LINES)) {
               line.classList.remove('type-wait');
               if (line.matches(PLAIN_LINES)) {   // small text just fades in, no typing
                 line.classList.remove('type-fade'); void line.offsetWidth; line.classList.add('type-fade');
                 await new Promise((r) => setTimeout(r, 120));
               } else await typeLine(line);
             }
-            entry.target._typeGroup.dataset.typed = '1';
+            g.dataset.typed = '1';
+            g._typeResolve();
             if (entry.target._typeGroup.id === 'tickerTrack') kwReveal(false);
           });
         }, { threshold: 0, rootMargin: '0px 0px -25% 0px' });   // starts once the part's title has come up to 75 % of the screen
