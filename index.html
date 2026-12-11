@@ -2542,8 +2542,8 @@
         $('#noteList').style.transform = `translateY(calc(var(--note-h) * ${-k}))`;
       }
       const KW_LAST = 2;
-      const KW_HOLD = 300;      // ms after a step before the next one (the 400 ms roll can be overtaken)
-      const KW_GAP = 90;        // ms of quiet that marks the start of a new gesture
+      const KW_HOLD = 250;      // ms after a step before the next one (the 400 ms roll can be overtaken)
+      const KW_GAP = 60;        // ms of quiet that marks the start of a new gesture
       let kwLock = false, kwStepAt = 0, kwWheelAt = 0, kwWheelAbs = 0, kwLastY = window.scrollY;
       function kwTarget() {       // scroll position that puts the section in the middle of the screen
         const r = $('#tickerPin').getBoundingClientRect();
@@ -2581,7 +2581,7 @@
         const now = performance.now();
         const abs = Math.abs(e.deltaY);
         // a new swipe: a pause, or the delta jumps up again while the last swipe's momentum is fading
-        const fresh = now - kwWheelAt > KW_GAP || abs > kwWheelAbs * 1.4 + 4;
+        const fresh = now - kwWheelAt > KW_GAP || abs > kwWheelAbs * 1.2 + 1;
         kwWheelAt = now; kwWheelAbs = abs;
         if (!kwLock || state.view !== 'about' || !e.deltaY) return;
         if (kwGesture(e.deltaY > 0 ? 1 : -1, fresh)) e.preventDefault();
@@ -2592,7 +2592,7 @@
         if (!kwLock || state.view !== 'about' || kwTouchY === null) return;
         const dy = kwTouchY - e.touches[0].clientY;
         if (kwTouchUsed) { e.preventDefault(); return; }
-        if (Math.abs(dy) < 24) { e.preventDefault(); return; }    // wait until the swipe has a direction
+        if (Math.abs(dy) < 12) { e.preventDefault(); return; }    // wait until the swipe has a direction
         kwTouchUsed = true;
         if (kwGesture(dy > 0 ? 1 : -1, true)) e.preventDefault();
         else kwTouchUsed = false;
