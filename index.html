@@ -210,10 +210,12 @@
     .session-form { position: relative; }
     .session-row { display: flex; gap: var(--space-2); }
     .session-row .field { flex: 1; min-width: 0; }
-    .today-panel { display: grid; gap: var(--space-3); }
+    .today-panel { display: grid; gap: var(--space-4); }
+    .today-panel .live-chart { margin-top: var(--space-4); }   /* the graph is its own step under the numbers */
     /* inside a section: each group has one title in the same style; tight inside a group, --gap-group between groups */
     .group-title { color: var(--ink); font-size: var(--t-h2); }   /* 20px: clearly above the 12px hints and labels under it */
     .panel-card { row-gap: var(--gap-group); }
+    @media (max-width: 1023px) { #panelReading .panel-card { row-gap: calc(var(--space-12) + var(--space-4)); } }   /* stacked: the form and Today read as two groups */
     .panel-card > .section-head { margin-bottom: calc(var(--gap-card) - var(--gap-group)); }   /* title → first group stays --gap-card */
     .group-text { display: grid; gap: var(--space-1); min-width: 0; }
     .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
@@ -308,7 +310,7 @@
     /* Favorite light per book */
     .fav-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
     .fav-actions .btn[hidden] { display: none; }
-    .fav-card { display: grid; gap: var(--space-3); }
+    .fav-card { display: grid; gap: var(--space-4); }
     .fav-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); }
     .fav-big { font-size: var(--t-display); }
 
@@ -361,11 +363,11 @@
     .detail-cover.is-reading .label { color: var(--paper); }
     .detail-cover strong { font-size: var(--t-title); overflow-wrap: anywhere; }
     .detail-cover + .credit { text-align: center; }
-    #view-book .grid { gap: var(--space-4) var(--gap-card); }
+    #view-book .grid { gap: var(--space-8) var(--gap-card); }
     /* Book page, three levels: the book (36px title) > sections (space above, 20px heading) > labels and notes (12px) */
     .detail-name { font-size: var(--t-display); line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
     /* Days read: index tabs on a file folder. The picked day is the ink tab; the folder holds that day's time. */
-    .date-tabs { position: relative; z-index: 1; display: flex; align-items: flex-end; margin-top: var(--space-6); padding-top: var(--space-1); overflow-x: auto; scrollbar-width: none; }
+    .date-tabs { position: relative; z-index: 1; display: flex; align-items: flex-end; margin-top: var(--space-8); padding-top: var(--space-1); overflow-x: auto; scrollbar-width: none; }
     .file-tab {
       position: relative; z-index: 0; display: flex; min-width: 120px; min-height: var(--size-hit); flex: none; align-items: center; justify-content: space-between; gap: var(--space-4);
       margin-right: var(--space-1); padding: 0 var(--space-4); border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--t-body); cursor: pointer;
@@ -378,12 +380,12 @@
     .file-tab.is-active::before { border-bottom-color: var(--ink); background: var(--ink); }
     .file-tab:focus-visible { outline: var(--line) solid var(--ink); outline-offset: 2px; }
     .file-tab .ft-day { font-size: var(--t-label); }
-    .detail-block { margin-top: var(--space-12); }
-    .detail-block > h3 { margin-bottom: var(--space-3); }
-    .detail-stat { display: grid; gap: var(--space-1); margin-top: calc(var(--line) * -1); padding: var(--space-4); border: var(--line) solid var(--ink); border-radius: 0 var(--r-control) var(--r-control) var(--r-control); }
+    .detail-block { margin-top: calc(var(--space-12) + var(--space-4)); }   /* 64: sections stand apart; inside them, 16 */
+    .detail-block > h3 { margin-bottom: var(--space-4); }
+    .detail-stat { display: grid; gap: var(--space-1); margin-top: calc(var(--line) * -1); padding: var(--space-4) 0 0; border-top: var(--line) solid var(--ink); }   /* the folder: index tabs on one straight edge */
     .detail-stat h3 { color: var(--ink-60); font-size: var(--t-label); }
     .detail-time { font-size: var(--t-display); line-height: 1.1; font-variant-numeric: tabular-nums; }
-    .history-panel { display: grid; gap: var(--space-3); }
+    .history-panel { display: grid; gap: var(--space-4); }
     .history-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2); }
     .history-stats strong { display: block; font-size: var(--t-h2); font-variant-numeric: tabular-nums; }
     .history-chart { position: relative; }
@@ -471,8 +473,13 @@
     .steps li div > span { display: block; color: var(--ink-60); font-size: var(--t-caption); }
     /* How to use: the cover (Figma "visual" open / close) folds between its two states */
     /* About as an exhibition panel */
-    .about-hero { gap: var(--gap-card); margin-bottom: var(--gap-section); }
-    .hero-text { display: grid; gap: var(--space-3); align-content: start; }
+    /* About: every part fills one screen (under the header, above the phone tab bar) with its content in the middle */
+    #view-about { --screen: calc(100svh - 56px - var(--size-tabbar) - env(safe-area-inset-bottom)); }
+    .about-hero { gap: var(--gap-card); min-height: calc(var(--screen) - 96px); margin-bottom: 0; align-content: center; }   /* 96: the About title above it */
+    .keywords-pin { display: grid; min-height: var(--screen); align-content: center; }
+    .about-grid > .about-card, .ds { min-height: var(--screen); align-content: center; }
+    .about-keywords { margin-bottom: 0; }
+    .hero-text { display: grid; gap: var(--space-4); align-content: start; }
     .hero-title { font-size: clamp(36px, 10vw, 64px); line-height: 1.1; }
     .hero-lead { font-size: var(--t-title); }
     .lead-line { display: block; }
@@ -508,7 +515,6 @@
       52.1%, 100% { visibility: hidden; transform: translateZ(calc(-85 * var(--u))) rotateX(-90deg); }
     }
     @keyframes fold-side { 0%, 51.9% { opacity: 0; } 52%, 100% { opacity: 1; } }
-    .about-keywords { margin-bottom: var(--gap-section); }
     .keywords-head { margin-bottom: var(--space-8); padding-bottom: 0; border-bottom: 0; }   /* more air above the line: 24 + 32 */
     /* the typed lines come first; the keyword and its note rise in a little later in the scroll (kwReveal) */
     .ticker-window, .note-window { transition: opacity 600ms cubic-bezier(.2, .7, .3, 1), transform 600ms cubic-bezier(.2, .7, .3, 1); }
@@ -559,7 +565,7 @@
     .about-card .steps li div > span { margin-top: var(--space-1); font-size: var(--t-body); }
     .about-card .qr-row .hint { font-size: var(--t-body); }
     /* Design system section (About, last) */
-    .ds { margin-top: var(--gap-section); }
+    .ds { margin-top: 0; }
     /* the design system is a shelf: four books, click one and its page opens under the shelf */
     .ds-shelf { gap: var(--space-2); min-height: 148px; padding: 0 var(--space-2); }
     .ds-book { width: auto; flex: 1 1 0; min-width: 0; max-width: 84px; padding: var(--space-2) var(--space-1) var(--space-2) var(--space-2); cursor: pointer; font: inherit; color: var(--ink); text-align: left; }   /* phones: four books always fit on one plank */
@@ -684,6 +690,12 @@
     /* ---------- Tablet 640–1023: the mobile layout, centred; tabs move to the top bar ---------- */
     @media (min-width: 640px) {
       :root { --page-x: 40px; }
+      #view-about { --screen: calc(100svh - 56px); }   /* the tabs sit in the header from here up */
+      .reader-viz { grid-template-columns: 220px minmax(0, 1fr); align-items: center; column-gap: var(--space-8); }   /* clock and card side by side */
+      /* the cover stands beside "Fold light, page by page." */
+      .about-hero { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+      .hero-title { font-size: 48px; }
+      .hero-text { gap: var(--space-6); }
       html { scrollbar-gutter: stable; }   /* only where scrollbars take space: switching tabs never shifts the layout */
       .topbar-inner { display: grid; grid-template-columns: 1fr auto 1fr; width: min(100% - var(--page-x) * 2, var(--size-content)); }
       .wordmark { justify-self: start; }
@@ -713,11 +725,12 @@
       #view-about .view-head { margin-bottom: 110px; }
       .about-hero, .about-keywords { margin-bottom: 0; }
       /* Three keywords fills a screen too (below the 56 px header), title and line centred together like the hero */
-      .keywords-pin { min-height: calc(100vh - 56px); align-content: center; }
-      .about-grid { min-height: calc(100vh - 56px); align-content: center; align-items: start; }   /* eats the page's bottom padding so it fills the last screen exactly: same gap above and below */   /* How to use + Open on your phone: one screen, centred */   /* truly centred: the same gap above and below */
+      .about-grid { min-height: var(--screen); align-content: center; align-items: start; }
+      .about-grid > .about-card { min-height: 0; }   /* side by side: the two cards share one screen */   /* eats the page's bottom padding so it fills the last screen exactly: same gap above and below */   /* How to use + Open on your phone: one screen, centred */   /* truly centred: the same gap above and below */
       /* the first screen is only the headline and the cover: the hero fills the window below the page title (260 px from the top),
          so Three keywords starts just under the fold */
-      .about-hero { min-height: calc(100vh - 260px); padding-bottom: 110px; align-content: center; }   /* the padding lifts the centre a little: the eye sits above the middle */
+      .about-hero { min-height: calc(var(--screen) - 204px); padding-bottom: 110px; align-content: center; }
+      .hero-title { font-size: 64px; }   /* the padding lifts the centre a little: the eye sits above the middle */
       .hero-text { gap: 20px; }
       .ticker { gap: 40px; }
       .ticker-lead { font-size: var(--t-display); }
@@ -1212,7 +1225,7 @@
                 <span class="map-word is-small py-head">Made with Python</span>
                 <figure class="py-figure">
                   <img src="photos/reading-report.png" alt="Bar charts from the Supabase records: minutes read per book, and minutes read at each brightness" loading="lazy">
-                  <figcaption>tools/reading_report.py reads the reading records in Supabase and draws these charts. Run on Dec 14, 2026.</figcaption>
+                  <figcaption>tools/reading_report.py reads the reading records in Supabase<br>and draws these charts.<br>Run on Dec 14, 2026.</figcaption>
                 </figure>
               </div>
             </div>
@@ -3421,6 +3434,22 @@
         revealSteps();
         typeLines();
       }
+      /* Line breaks by phrase: About's sentences break after each sentence and each comma or semicolon,
+         so a line never ends in the middle of a thought. (The rolling keyword notes keep one line each.) */
+      const PHRASE_LINES = '#view-about .lead-line, #view-about .steps li div > span, #view-about .qr-row .hint, #view-about .map-what, #view-about .feature-list li > span, #view-about .theme-list li > span, #view-about .tool-list dd';
+      function breakPhrases(node) {
+        const texts = [];
+        const walk = (n) => n.childNodes.forEach((c) => (c.nodeType === 3 ? texts.push(c) : c.tagName !== 'A' && c.tagName !== 'STRONG' && walk(c)));
+        walk(node);
+        texts.forEach((t) => {
+          const parts = t.textContent.split(/(?<=[.,;])\s+(?=\S)/);
+          if (parts.length < 2) return;
+          const frag = document.createDocumentFragment();
+          parts.forEach((part, i) => { if (i) frag.append(el('br')); frag.append(part); });
+          t.replaceWith(frag);
+        });
+      }
+      document.querySelectorAll(PHRASE_LINES).forEach(breakPhrases);
       /* Typewriter lines: when a part of About scrolls into view, its lines are typed one after another
          with the square caret (one line finishes, then the next starts). */
       const TYPE_LINES = '.section-title, .ticker-lead, .steps strong, .steps li div > span, .qr-row .hint';
