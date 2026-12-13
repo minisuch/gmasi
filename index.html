@@ -364,12 +364,23 @@
     #view-book .grid { gap: var(--space-4) var(--gap-card); }
     /* Book page, three levels: the book (36px title) > sections (space above, 20px heading) > labels and notes (12px) */
     .detail-name { font-size: var(--t-display); line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
-    .detail-meta { margin-top: var(--space-2); text-align: center; }
-    .date-chips { display: flex; gap: var(--space-2); margin-top: var(--space-6); padding-bottom: var(--space-1); overflow-x: auto; }
-    .date-chips .btn { flex: none; }
+    /* Days read: index tabs on a file folder. The picked day is the ink tab; the folder holds that day's time. */
+    .date-tabs { position: relative; z-index: 1; display: flex; align-items: flex-end; margin-top: var(--space-6); padding-top: var(--space-1); overflow-x: auto; scrollbar-width: none; }
+    .file-tab {
+      position: relative; z-index: 0; display: flex; min-width: 120px; min-height: var(--size-hit); flex: none; align-items: center; justify-content: space-between; gap: var(--space-4);
+      margin-right: var(--space-1); padding: 0 var(--space-4); border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--t-body); cursor: pointer;
+    }
+    .file-tab::before {
+      position: absolute; inset: 0; z-index: -1; border: var(--line) solid var(--ink); border-radius: 6px 6px 0 0; background: var(--paper);
+      transform: perspective(56px) rotateX(9deg); transform-origin: bottom; content: "";
+    }
+    .file-tab.is-active { z-index: 1; color: var(--paper); }
+    .file-tab.is-active::before { border-bottom-color: var(--ink); background: var(--ink); }
+    .file-tab:focus-visible { outline: var(--line) solid var(--ink); outline-offset: 2px; }
+    .file-tab .ft-day { font-size: var(--t-label); }
     .detail-block { margin-top: var(--space-12); }
     .detail-block > h3 { margin-bottom: var(--space-3); }
-    .detail-stat { display: grid; gap: var(--space-1); margin-top: var(--space-4); }
+    .detail-stat { display: grid; gap: var(--space-1); margin-top: calc(var(--line) * -1); padding: var(--space-4); border: var(--line) solid var(--ink); border-radius: 0 var(--r-control) var(--r-control) var(--r-control); }
     .detail-stat h3 { color: var(--ink-60); font-size: var(--t-label); }
     .detail-time { font-size: var(--t-display); line-height: 1.1; font-variant-numeric: tabular-nums; }
     .history-panel { display: grid; gap: var(--space-3); }
@@ -708,7 +719,7 @@
       .detail-cover { margin-inline: 0; }
       .rec-list { margin-right: 0; padding-right: 0; }   /* side by side with the report: stay inside the column */
       .rec-list li { width: 96px; }
-      .detail-name, .detail-meta { text-align: left; }
+      .detail-name { text-align: left; }
       .detail-cover + .credit { width: 168px; text-align: left; }
       /* Light sections: title across; controls left, the big card right; presets across */
       .panel-card { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; align-items: start; }
@@ -912,8 +923,7 @@
         </div>
         <div class="span-8">
           <h1 class="detail-name" id="bookTitle"></h1>
-          <p class="label detail-meta" id="bookMeta"></p>
-          <div class="date-chips" id="dateChips" role="group" aria-label="Days read"></div>
+          <div class="date-tabs" id="dateChips" role="group" aria-label="Days read"></div>
           <div class="detail-stat">
             <h3 id="detailTimeLabel">Time read</h3>
             <p class="detail-time" id="detailTime">0m</p>
@@ -925,7 +935,6 @@
                 <p class="fav-big" id="favBig">–</p>
                 <p class="caption" id="favWhen">Nothing saved for this book yet.</p>
               </div>
-              <p class="caption" id="favSuggest" hidden></p>
               <div class="fav-actions">
                 <button class="btn" id="favBookSaveAvg" type="button" hidden>Use average next time</button>
                 <button class="btn" id="favBookSaveNow" type="button">Use current next time</button>
@@ -2455,11 +2464,14 @@
         $('#bookTitle').textContent = title;
         const dates = [...book.dates.keys()].sort().reverse();
         if (!dates.includes(state.detailDate)) state.detailDate = dates[0];
-        $('#bookMeta').textContent = `Read on ${dates.length} ${dates.length === 1 ? 'day' : 'days'}, ${formatDuration(book.seconds)} in all`;
-        $('#detailTimeLabel').textContent = `Time read on ${formatChipDate(state.detailDate)}`;
         $('#dateChips').replaceChildren(...dates.map((d) => {
           const selected = d === state.detailDate;
-          const chip = el('button', `btn${selected ? ' is-active' : ''}`, formatChipDate(d));
+          // an index tab: weekday on the left, date on the right (the full date is read out)
+          const [yy, mm, dd] = d.split('-').map(Number);
+          const day = new Date(yy, mm - 1, dd);
+          const chip = el('button', `file-tab${selected ? ' is-active' : ''}`);
+          chip.append(el('span', 'ft-day', day.toLocaleDateString('en-US', { weekday: 'short' })), el('span', 'ft-date', `${mm}/${dd}`));
+          chip.setAttribute('aria-label', formatChipDate(d));
           chip.type = 'button';
           chip.setAttribute('aria-pressed', String(selected));
           chip.addEventListener('click', () => { state.detailDate = d; $('#saveState').textContent = ''; renderBook(title); });
@@ -2540,8 +2552,6 @@
         $('#favBig').textContent = `${named}${next.brightness}%`;
         $('#favWhen').textContent = fav ? `Saved on ${when.format(new Date(fav.savedAt))}.`
           : tag === 'Last time' ? 'The light you last read at.' : 'The suggested light.';
-        $('#favSuggest').hidden = avg === null || next.brightness === avg;
-        $('#favSuggest').textContent = avg === null ? '' : `While reading this book the light averaged ${avg}%.`;
         $('#favBookSaveAvg').hidden = avg === null || next.brightness === avg;
         $('#favBookSaveAvg').textContent = avg === null ? 'Use average next time' : `Use ${avg}% next time`;
         $('#favBookSaveNow').textContent = `Use current ${state.brightness}% next time`;
