@@ -435,12 +435,16 @@
     .checkout-card { display: grid; width: 100%; max-width: 520px; gap: var(--space-3); padding: var(--space-6); border-radius: var(--r-control); background: var(--ink-10); }
     .checkout-top { display: flex; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
     .checkout-top .label { color: var(--ink); }
-    .checkout-row, .checkout-list li { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); }
-    .checkout-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-    .checkout-list .stamp { justify-self: start; padding: 2px 6px; border: var(--line) solid var(--ink); border-radius: 2px; font-size: var(--t-label); letter-spacing: 0.06em; white-space: nowrap; transform: rotate(var(--r, 0deg)); }
-    .checkout-list .checkout-book { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .checkout-list .checkout-time { font-variant-numeric: tabular-nums; }
-    .checkout-list li.checkout-empty { display: block; color: var(--ink-60); font-size: var(--t-caption); }
+    .card-since { display: flex; align-items: center; gap: var(--space-3); }
+    .checkout-card .stamp { padding: 2px 6px; border: var(--line) solid var(--ink); border-radius: 2px; font-size: var(--t-label); letter-spacing: 0.06em; white-space: nowrap; transform: rotate(-3deg); }
+    .checkout-card .stamp:empty { display: none; }
+    .card-since[hidden] { display: none; }
+    .card-facts { display: grid; gap: var(--space-4); margin: var(--space-4) 0 0; }   /* phone: one record per line */
+    @media (min-width: 600px) { .card-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .card-facts > div { display: grid; align-content: start; gap: var(--space-1); }
+    .card-facts dd { margin: 0; }
+    .card-value { font-size: var(--t-h2); font-variant-numeric: tabular-nums; }
+    .card-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .reader-badge svg { width: 64px; height: 64px; }
     .reader-head-text { display: grid; gap: var(--space-1); min-width: 0; }
     .name-input { width: 7em; max-width: 100%; padding: 0; border: 0; border-bottom: var(--hair) solid var(--ink); background: transparent; color: var(--ink); }
@@ -733,6 +737,7 @@
       #view-report .reader-badge, #view-report .reader-badge svg { width: 88px; height: 88px; }
       #view-report .reader-viz { grid-template-columns: 320px minmax(0, 560px); justify-content: start; column-gap: var(--space-12); }
       #view-report .reader-clock { width: 320px; }
+      #view-report .card-value { font-size: var(--t-display); }
       #view-report .reader-head { gap: var(--space-6); }
       #view-report #readerType { font-size: var(--t-display); line-height: 1.15; }
       #view-report .reader-card > p.title { font-size: var(--t-h2); }
@@ -1034,10 +1039,16 @@
               </div>
               <figcaption class="caption" id="clockNote" hidden></figcaption>
             </figure>
+            <!-- Library card: all-time records found nowhere else (Report shows one period, Shelf shows each book) -->
             <section class="checkout-card" aria-labelledby="checkoutTitle">
-              <div class="checkout-top"><h3 class="label" id="checkoutTitle">Checkout card</h3><span class="label" id="checkoutName"></span></div>
-              <div class="checkout-row checkout-cols label" aria-hidden="true"><span>Date</span><span>Title</span><span>Time</span></div>
-              <ol class="checkout-list" id="checkoutList"></ol>
+              <div class="checkout-top"><h3 class="label" id="checkoutTitle">Library card</h3><span class="label" id="checkoutName"></span></div>
+              <p class="card-since" id="cardSinceRow"><span class="label">Member since</span><span class="stamp" id="cardSince"></span></p>
+              <p class="caption" id="cardEmpty" hidden>Your first reading stamps this card.</p>
+              <dl class="card-facts">
+                <div><dt class="label">Usual start</dt><dd class="card-value" id="cardStart">–</dd></div>
+                <div><dt class="label">Longest sitting</dt><dd class="card-value" id="cardLongest">–</dd><dd class="caption card-note" id="cardLongestBook"></dd></div>
+                <div><dt class="label">Light at your hour</dt><dd class="card-value" id="cardLight">–</dd><dd class="caption card-note" id="cardLightHours"></dd></div>
+              </dl>
             </section>
           </div>
           <hr class="rule">
@@ -2771,7 +2782,7 @@
         const badgeKey = typeSeconds > 0 ? typeKey : 'start';
         if ($('#readerBadge').dataset.key !== badgeKey) { $('#readerBadge').innerHTML = readerIcon(badgeKey); $('#readerBadge').dataset.key = badgeKey; }
         renderReaderClock(typeSeconds > 0 ? typeKey : null);
-        renderCheckoutCard();
+        renderCheckoutCard(typeSeconds > 0 ? typeKey : null, type);
         if (document.activeElement !== $('#nameInput')) $('#nameInput').value = state.name;
         $('#recTitle').textContent = typeSeconds > 0 ? type.picks : 'New readers often start with';   // the picks are named after your reading type
         let anyCover = false;
@@ -2822,24 +2833,48 @@
         $('#clockNote').hidden = Boolean(max);   // the 0/6/12/18 marks already say what the clock is; it speaks only while empty
         $('#clockNote').textContent = 'Your reading hours draw here after your first session.';
       }
-      /* Checkout card: the latest readings, newest first, each with a date stamp set a little crooked */
+      /* Library card: when you usually start, your longest sitting, and the light you keep in your hours */
       const stampFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-digit' });
-      function renderCheckoutCard() {
+      function renderCheckoutCard(typeKey, type) {
         $('#checkoutName').textContent = state.name;
-        const rows = [...allSessions()].sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt)).slice(0, 8);
-        if (!rows.length) {
-          $('#checkoutList').replaceChildren(el('li', 'checkout-empty', 'No stamps yet. Each reading gets a date stamp here.'));
+        const sessions = allSessions();
+        if (!sessions.length) {
+          $('#cardSinceRow').hidden = true;
+          $('#cardEmpty').hidden = false;
+          ['#cardStart', '#cardLongest', '#cardLight'].forEach((id) => { $(id).textContent = '–'; });
+          $('#cardLongestBook').textContent = '';
+          $('#cardLightHours').textContent = '';
           return;
         }
-        $('#checkoutList').replaceChildren(...rows.map((s) => {
-          const li = el('li');
-          let hash = 0;
-          for (const ch of `${s.startedAt}${s.title}`) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
-          const stamp = el('span', 'stamp', stampFormat.format(new Date(s.startedAt)).toUpperCase());
-          stamp.style.setProperty('--r', `${(hash % 7) - 3}deg`);
-          li.append(stamp, el('span', 'checkout-book', s.title), el('span', 'checkout-time', formatDuration(s.seconds)));
-          return li;
-        }));
+        $('#cardSinceRow').hidden = false;
+        $('#cardEmpty').hidden = true;
+        const first = sessions.reduce((a, b) => (new Date(a.startedAt) < new Date(b.startedAt) ? a : b));
+        $('#cardSince').textContent = stampFormat.format(new Date(first.startedAt)).toUpperCase();
+        // usual start: the average clock time, taken around the clock so 23:50 and 00:10 average to midnight
+        let x = 0, y = 0;
+        sessions.forEach((s) => {
+          const d = new Date(s.startedAt);
+          const a = ((d.getHours() * 60 + d.getMinutes()) / 1440) * 2 * Math.PI;
+          x += Math.cos(a); y += Math.sin(a);
+        });
+        let minutes = Math.round(((Math.atan2(y, x) / (2 * Math.PI)) * 1440 + 1440) % 1440 / 5) * 5 % 1440;
+        $('#cardStart').textContent = `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+        const longest = sessions.reduce((a, b) => (b.seconds > a.seconds ? b : a));
+        $('#cardLongest').textContent = formatDuration(longest.seconds);
+        $('#cardLongestBook').textContent = longest.title;
+        // the lamp's brightness in the hours of your type (every saved 30 s value that fell in them, lamp on)
+        const [from, to] = typeKey ? TYPE_HOURS[typeKey] : [0, 24];
+        const lit = [];
+        sessions.forEach((s) => {
+          const light = s.live && state.active ? state.active.light : s.light;
+          if (!light || !light.v) return;
+          light.v.forEach((v, i) => {
+            const h = new Date(new Date(s.startedAt).getTime() + i * (light.step || 30) * 1000).getHours();
+            if (v > 0 && h >= from && h < to) lit.push(v);
+          });
+        });
+        $('#cardLight').textContent = lit.length ? `${Math.round(lit.reduce((a, b) => a + b, 0) / lit.length)}%` : '–';
+        $('#cardLightHours').textContent = typeKey ? type.hours : 'all hours';
       }
 
       /* ---------- routing ---------- */
