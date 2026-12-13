@@ -307,7 +307,7 @@
     .book {
       position: relative; display: flex; width: 84px; height: 124px; flex: none; flex-direction: column; justify-content: space-between;
       padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
-      border: var(--line) solid var(--ink); border-left-width: 6px; border-bottom-width: 0; border-radius: 2px var(--r-control) 0 0;
+      border: var(--line) solid var(--ink); border-left-width: 6px; border-radius: 2px var(--r-control) 0 0;   /* closed on all four sides: a lifted book (hover) keeps its bottom edge */
       background: var(--cover, var(--paper)); text-decoration: none; transition: transform var(--motion-panel) ease-out;
     }
     a.book:hover, a.book:focus-visible { transform: translateY(calc(var(--space-1) * -1)); }
@@ -693,7 +693,7 @@
     /* book-open: a book is a box. Its spine (solid ink, title running up it) sits at 90° on the cover's left edge.
        The book starts turned 90° so only the spine faces you, then turns back to show the cover,
        pushing its neighbours aside as it widens. Shelf books open one after another. */
-    .book { --book-w: 84px; --spine-w: 20px; --edge-l: 6px; --edge-t: 2px; --edge-b: 0px; }
+    .book { --book-w: 84px; --spine-w: 20px; --edge-l: 6px; --edge-t: 2px; --edge-b: 2px; }
     .detail-cover { --book-w: 168px; --spine-w: 32px; --edge-l: 8px; --edge-t: 2px; --edge-b: 2px; }
     .book-spine {
       position: absolute; top: calc(var(--edge-t) * -1); bottom: calc(var(--edge-b) * -1); left: calc((var(--edge-l) + var(--spine-w)) * -1);
@@ -1035,14 +1035,14 @@
         <div class="section-head"><h2 class="section-title" id="dsTitle">Project notes</h2></div>
         <span class="label ds-shelf-label" id="shelfProjectLabel">Project</span>
         <div class="shelf-row ds-shelf" role="group" aria-labelledby="shelfProjectLabel">
-          <button class="book ds-book" type="button" style="--cover: var(--paper)" aria-expanded="false" aria-controls="ds-trackb"><span class="book-spine" aria-hidden="true">Track B</span><span class="book-title">Track B</span><span class="book-time">3 parts</span></button>
+          <button class="book ds-book" type="button" style="--cover: var(--paper)" aria-expanded="false" aria-controls="ds-trackb"><span class="book-spine" aria-hidden="true">Track B</span><span class="book-title">Track B</span></button>
         </div>
         <span class="label ds-shelf-label" id="shelfDsLabel">Design system</span>
         <div class="shelf-row ds-shelf" role="group" aria-labelledby="shelfDsLabel">
-          <button class="book ds-book" type="button" style="--cover: var(--paper)" aria-expanded="false" aria-controls="ds-color"><span class="book-spine" aria-hidden="true">Color</span><span class="book-title">Color</span><span class="book-time">6 colors</span></button>
-          <button class="book ds-book" type="button" style="--cover: var(--ink-10)" aria-expanded="false" aria-controls="ds-type"><span class="book-spine" aria-hidden="true">Type</span><span class="book-title">Type</span><span class="book-time">5 sizes</span></button>
-          <button class="book ds-book" type="button" style="--cover: var(--paper)" aria-expanded="false" aria-controls="ds-space"><span class="book-spine" aria-hidden="true">Spacing and shape</span><span class="book-title">Spacing and shape</span><span class="book-time">7 steps</span></button>
-          <button class="book ds-book" type="button" style="--cover: var(--ink-10)" aria-expanded="false" aria-controls="ds-parts"><span class="book-spine" aria-hidden="true">Components</span><span class="book-title">Components</span><span class="book-time">5 parts</span></button>
+          <button class="book ds-book" type="button" style="--cover: var(--paper)" aria-expanded="false" aria-controls="ds-color"><span class="book-spine" aria-hidden="true">Color</span><span class="book-title">Color</span></button>
+          <button class="book ds-book" type="button" style="--cover: var(--ink-10)" aria-expanded="false" aria-controls="ds-type"><span class="book-spine" aria-hidden="true">Type</span><span class="book-title">Type</span></button>
+          <button class="book ds-book" type="button" style="--cover: var(--paper)" aria-expanded="false" aria-controls="ds-space"><span class="book-spine" aria-hidden="true">Spacing and shape</span><span class="book-title">Spacing and shape</span></button>
+          <button class="book ds-book" type="button" style="--cover: var(--ink-10)" aria-expanded="false" aria-controls="ds-parts"><span class="book-spine" aria-hidden="true">Components</span><span class="book-title">Components</span></button>
         </div>
         <div class="ds-pages">
           <div class="ds-page" id="ds-trackb" role="region" aria-label="Track B" hidden>
