@@ -2129,7 +2129,11 @@
           state.brightness = Math.max(0, Math.min(100, Math.round(reading.brightness)));
           state.sensorBrightness = true;   // the slider shows the lamp's real value; it stays usable
         }
+        // the live graph's newest point follows the lamp at once instead of waiting for the next 2 s sample
+        const last = state.samples[state.samples.length - 1];
+        if (state.active && last) { last.v = currentBrightness(); last.t = Date.now(); }
         render();
+        if (state.view === 'light') renderChart();
       }
       function parseLine(line) {
         const value = line.trim();
@@ -2149,15 +2153,37 @@
       }
       async function connectSerial() {
         if (!('serial' in navigator)) { toast('This browser cannot use serial sensors. Use desktop Chrome or Edge.'); return; }
+        let port;
+        try { port = await navigator.serial.requestPort(); }
+        catch (error) {
+          // NotFoundError = no port chosen. Chrome also returns it without showing the picker when serial ports are blocked.
+          if (error.name === 'NotFoundError') toast('No lamp chosen. If no window opened, allow serial ports for this site in Chrome (lock icon → Site settings).');
+          else if (error.name === 'SecurityError') toast('Chrome blocked serial ports for this site. Allow them via the lock icon → Site settings.');
+          else toast(`Sensor connection failed: ${error.message}`);
+          return;
+        }
+        openPort(port);
+      }
+      /* Opens a port the user already allowed and reads it line by line until it is unplugged */
+      let opening = false;
+      async function openPort(port, { quiet = false } = {}) {
+        if (state.serialPort || opening) return;
+        opening = true;
         try {
-          const port = await navigator.serial.requestPort();
           await port.open({ baudRate: 9600 });
-          state.serialPort = port;
-          toast('Sensor connected.');
-          render();
-          const decoder = new TextDecoder();
-          let buffer = '';
-          while (port.readable) {
+        } catch (error) {
+          opening = false;
+          if (!quiet) toast(`Sensor connection failed: ${error.message}`);
+          return;
+        }
+        opening = false;
+        state.serialPort = port;
+        toast(quiet ? 'Lamp reconnected.' : 'Sensor connected.');
+        render();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        try {
+          while (port.readable && state.serialPort === port) {
             const reader = port.readable.getReader();
             try {
               while (true) {
@@ -2168,18 +2194,26 @@
                 buffer = lines.pop() || '';
                 lines.forEach((line) => { const record = parseLine(line); if (record) applyReading(record); });
               }
+            } catch (error) {
+              // a framing or buffer error only spoils one chunk: keep reading; a lost device ends the loop
+              if (error.name === 'NetworkError' || !port.readable) break;
             } finally { reader.releaseLock(); }
           }
-        } catch (error) {
-          // NotFoundError = no port chosen. Chrome also returns it without showing the picker when serial ports are blocked.
-          if (error.name === 'NotFoundError') toast('No lamp chosen. If no window opened, allow serial ports for this site in Chrome (lock icon → Site settings).');
-          else if (error.name === 'SecurityError') toast('Chrome blocked serial ports for this site. Allow them via the lock icon → Site settings.');
-          else toast(`Sensor connection failed: ${error.message}`);
-          if (state.serialPort) { try { await state.serialPort.close(); } catch (_) {} }
-          state.serialPort = null;
-          state.sensorBrightness = false;
-          render();
+        } finally {
+          if (state.serialPort === port) {
+            try { await port.close(); } catch (_) {}
+            state.serialPort = null;
+            state.sensorBrightness = false;
+            toast('Lamp disconnected. It reconnects by itself when plugged back in.');
+            render();
+          }
         }
+      }
+      if ('serial' in navigator) {
+        // plugged back in: reopen it without the picker (Chrome remembers ports the user allowed)
+        navigator.serial.addEventListener('connect', (event) => openPort(event.target, { quiet: true }));
+        // after a reload, reopen the lamp the user already allowed on this site
+        navigator.serial.getPorts().then((ports) => { if (ports.length === 1) openPort(ports[0], { quiet: true }); }).catch(() => {});
       }
       /* ---------- render: light ---------- */
       function renderLight() {
