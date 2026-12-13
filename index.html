@@ -497,7 +497,20 @@
     .about-card .qr-row .hint { font-size: var(--t-body); }
     /* Design system section (About, last) */
     .ds { margin-top: var(--gap-section); }
-    .ds-grid { display: grid; gap: var(--gap-group); }
+    /* the design system is a shelf: four books, click one and its page opens under the shelf */
+    .ds-shelf { gap: var(--space-2); min-height: 148px; padding: 0 var(--space-2); }
+    .ds-book { width: auto; flex: 1 1 0; min-width: 0; max-width: 84px; padding: var(--space-2) var(--space-1) var(--space-2) var(--space-2); cursor: pointer; font: inherit; color: var(--ink); text-align: left; }   /* phones: four books always fit on one plank */
+    .ds-book .book-title { font-size: 11px; overflow-wrap: normal; -webkit-line-clamp: 3; }
+    .ds-book:hover, .ds-book:focus-visible { transform: translateY(calc(var(--space-1) * -1)); }
+    .ds-book[aria-expanded="true"] { --cover: var(--ink) !important; color: var(--paper); transform: translateY(calc(var(--space-2) * -1)); }   /* the open book is pulled up and inverted */
+    .ds-book[aria-expanded="true"] .book-time { color: var(--paper); }
+    .ds-shelf.ds-wait .ds-book { visibility: hidden; }
+    .ds-pages { perspective: 1600px; }
+    .ds-page { padding: var(--space-6); border: var(--line) solid var(--ink); border-left-width: 6px; background: var(--paper); transform-origin: left center; }   /* an open page: the thick left edge is the spine side */
+    .ds-page[hidden] { display: none; }
+    .ds-page.page-open { animation: page-open 560ms cubic-bezier(.2, .7, .3, 1) both; }
+    @keyframes page-open { from { opacity: 0; transform: rotateY(-70deg); } 40% { opacity: 1; } to { transform: rotateY(0deg); } }   /* swings open from its spine like a cover */
+    .ds-page-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-6); }
     .ds-group { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
     .ds-group ul { display: grid; margin: 0; padding: 0; list-style: none; }
     .ds-swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); }
@@ -598,11 +611,12 @@
       .about-card .steps li div > span, .about-card .qr-row .hint { font-size: var(--t-title); }
       .about-card .qr-row { gap: var(--space-6); margin-bottom: var(--space-6); }
       .ds { margin-top: 110px; }
-      .ds-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px 80px; }
+      .ds-shelf { gap: var(--space-6); padding: 0 var(--space-6); }
+      .ds-book { --book-w: 112px; width: 112px; max-width: none; height: 156px; flex: none; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); }
+      .ds-book .book-title { font-size: var(--t-body); }
+      .ds-page { padding: 40px 48px; }
       .ds-swatches { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-      .ds-grid > .ds-group:first-child { grid-column: 1 / -1; }
-      .ds-grid > .ds-group:last-child { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8) 80px; }   /* Components across the page, three per row */
-      .ds-grid > .ds-group:last-child > .group-title { grid-column: 1 / -1; }
+      .ds-group.ds-parts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8) 80px; }   /* Components: three per row */
       /* side by side: the rule stands between the two columns */
       .reader-card { padding-top: 0; padding-left: calc(var(--gap-section) / 2); border-top: 0; border-left: var(--border); }
       .grid > .reader-card { margin-left: calc(var(--gap-section) / -2); }
@@ -976,9 +990,16 @@
       <!-- Design system: the tokens and components the whole app is built from (values mirror :root) -->
       <section class="section about-card ds" aria-labelledby="dsTitle">
         <div class="section-head"><h2 class="section-title" id="dsTitle">Design system</h2></div>
-        <div class="ds-grid">
-          <div class="ds-group">
-            <h3 class="group-title">Color</h3>
+        <div class="shelf-row ds-shelf" role="group" aria-label="Design system books">
+          <button class="book ds-book" type="button" style="--cover: var(--paper)" aria-expanded="false" aria-controls="ds-color"><span class="book-spine" aria-hidden="true">Color</span><span class="book-title">Color</span><span class="book-time">6 colors</span></button>
+          <button class="book ds-book" type="button" style="--cover: var(--ink-10)" aria-expanded="false" aria-controls="ds-type"><span class="book-spine" aria-hidden="true">Type</span><span class="book-title">Type</span><span class="book-time">5 sizes</span></button>
+          <button class="book ds-book" type="button" style="--cover: var(--paper)" aria-expanded="false" aria-controls="ds-space"><span class="book-spine" aria-hidden="true">Spacing and shape</span><span class="book-title">Spacing and shape</span><span class="book-time">7 steps</span></button>
+          <button class="book ds-book" type="button" style="--cover: var(--ink-10)" aria-expanded="false" aria-controls="ds-parts"><span class="book-spine" aria-hidden="true">Components</span><span class="book-title">Components</span><span class="book-time">5 parts</span></button>
+        </div>
+        <div class="ds-pages">
+          <div class="ds-page" id="ds-color" role="region" aria-label="Color" hidden>
+            <div class="ds-page-head"><h3 class="group-title">Color</h3><button class="btn ds-close" type="button">Close</button></div>
+            <div class="ds-group">
             <ul class="ds-swatches">
               <li><span class="ds-chip" style="background: var(--paper)"></span><span class="ds-name">paper</span><span class="label">#EBEBEB</span></li>
               <li><span class="ds-chip" style="background: var(--ink)"></span><span class="ds-name">ink</span><span class="label">#161616</span></li>
@@ -987,10 +1008,12 @@
               <li><span class="ds-chip" style="background: var(--ink-30)"></span><span class="ds-name">ink-30</span><span class="label">#A6A6A6</span></li>
               <li><span class="ds-chip" style="background: var(--ink-10)"></span><span class="ds-name">ink-10</span><span class="label">#D3D3D3</span></li>
             </ul>
+            </div>
           </div>
 
-          <div class="ds-group">
-            <h3 class="group-title">Type</h3>
+          <div class="ds-page" id="ds-type" role="region" aria-label="Type" hidden>
+            <div class="ds-page-head"><h3 class="group-title">Type</h3><button class="btn ds-close" type="button">Close</button></div>
+            <div class="ds-group">
             <p class="hint">DotGothic16, one weight, for every text in the app.</p>
             <ul class="ds-type">
               <li><span class="label">36 · display</span><span style="font-size: 36px">Fold light</span></li>
@@ -999,10 +1022,12 @@
               <li><span class="label">14 · body</span><span style="font-size: 14px">Time counts while the light is on.</span></li>
               <li><span class="label">12 · caption</span><span style="font-size: 12px">Lamp not connected.</span></li>
             </ul>
+            </div>
           </div>
 
-          <div class="ds-group">
-            <h3 class="group-title">Spacing and shape</h3>
+          <div class="ds-page" id="ds-space" role="region" aria-label="Spacing and shape" hidden>
+            <div class="ds-page-head"><h3 class="group-title">Spacing and shape</h3><button class="btn ds-close" type="button">Close</button></div>
+            <div class="ds-group">
             <ul class="ds-space">
               <li><span class="label">4</span><span class="ds-bar" style="width: 4px"></span></li>
               <li><span class="label">8</span><span class="ds-bar" style="width: 8px"></span></li>
@@ -1017,10 +1042,12 @@
               <div><span class="ds-line"></span><span class="label">line 2px</span></div>
               <div><span class="ds-line is-hair"></span><span class="label">hair 1px, dashed</span></div>
             </div>
+            </div>
           </div>
 
-          <div class="ds-group">
-            <h3 class="group-title">Components</h3>
+          <div class="ds-page" id="ds-parts" role="region" aria-label="Components" hidden>
+            <div class="ds-page-head"><h3 class="group-title">Components</h3><button class="btn ds-close" type="button">Close</button></div>
+            <div class="ds-group ds-parts">
             <div class="ds-comp">
               <span class="label">Button</span>
               <div class="ds-row">
@@ -1053,6 +1080,7 @@
                 <input class="range" type="range" min="0" max="100" step="1" value="62" aria-label="Sample slider" style="--fill: 62%">
                 <output class="slider-value">62%</output>
               </div>
+            </div>
             </div>
           </div>
         </div>
@@ -2925,6 +2953,8 @@
           g._typeDone = new Promise((r) => { g._typeResolve = r; });
           g._typeAfter = g.classList.contains('about-card') && groups[i - 1] && groups[i - 1].classList.contains('about-card') ? groups[i - 1] : null;
           g.classList.toggle('card-wait', !!g._typeAfter);
+          const dsShelf = g.querySelector('.ds-shelf');
+          if (dsShelf) dsShelf.classList.add('ds-wait');
         });
         typeObserver = new IntersectionObserver((entries) => {
           entries.filter((e) => e.isIntersecting).forEach(async (entry) => {
@@ -2941,6 +2971,11 @@
             }
             g.dataset.typed = '1';
             g._typeResolve();
+            const dsShelf = g.querySelector('.ds-shelf');
+            if (dsShelf) {
+              dsShelf.classList.remove('ds-wait');
+              dsShelf.querySelectorAll('.ds-book').forEach((b, i) => { b.style.setProperty('--i', i); replay(b, 'book-open'); });
+            }
             if (entry.target._typeGroup.id === 'tickerTrack') kwReveal(false);
           });
         }, { threshold: 0, rootMargin: '0px 0px -25% 0px' });   // starts once the part's title has come up to 75 % of the screen
@@ -2958,6 +2993,27 @@
       document.querySelectorAll('.ds .range').forEach((r) => r.addEventListener('input', () => {
         r.style.setProperty('--fill', `${r.value}%`);
         r.nextElementSibling.textContent = `${r.value}%`;
+      }));
+      // Design system shelf: a book opens its page under the shelf; the same book (or Close) shuts it again
+      function openDsBook(book) {
+        const wasOpen = book && book.getAttribute('aria-expanded') === 'true';
+        document.querySelectorAll('.ds-book').forEach((b) => {
+          b.setAttribute('aria-expanded', 'false');
+          $('#' + b.getAttribute('aria-controls')).hidden = true;
+        });
+        if (!book || wasOpen) return;
+        book.setAttribute('aria-expanded', 'true');
+        const page = $('#' + book.getAttribute('aria-controls'));
+        page.hidden = false;
+        if (!reduceMotion.matches) replay(page, 'page-open');
+        const r = page.getBoundingClientRect();
+        if (r.bottom > innerHeight) window.scrollBy({ top: Math.min(r.top - 120, r.bottom - innerHeight + 24), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      }
+      document.querySelectorAll('.ds-book').forEach((b) => b.addEventListener('click', () => openDsBook(b)));
+      document.querySelectorAll('.ds-close').forEach((b) => b.addEventListener('click', () => {
+        const book = document.querySelector(`.ds-book[aria-controls="${b.closest('.ds-page').id}"]`);
+        openDsBook(null);
+        book.focus();
       }));
       // steps appear one by one when they scroll into view
       let stepObserver = null;
