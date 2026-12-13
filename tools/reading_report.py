@@ -136,19 +136,19 @@ def main():
             average = round(sum(values) / len(values)) if values else ""
             writer.writerow([s["title"], s["started_at"], round(s["seconds"] / 60, 2), average])
 
+    # the two charts side by side, so the image is wide rather than tall
     fig, (ax1, ax2) = plt.subplots(
-        2, 1, figsize=(7, 2.0 + 0.45 * (len(books) + len(BANDS))),
-        gridspec_kw={"height_ratios": [max(len(books), 1), len(BANDS)]},
+        1, 2, figsize=(12, 1.8 + 0.42 * max(len(books), len(BANDS))),
         facecolor=PAPER,
     )
     bar_chart(ax1, books, [by_book[b] for b in books], "Minutes read per book")
     bar_chart(ax2, [b[0] for b in BANDS], [by_band.get(b[0], 0) for b in BANDS], "Minutes read at each brightness")
     fig.suptitle(
         f"Folio reading, {first} to {last}: {len(sessions)} sessions, {fmt(total)}",
-        x=0.02, ha="left", color=INK, fontsize=13,
+        x=0.02, y=0.98, ha="left", color=INK, fontsize=13,
     )
     fig.text(0.02, 0.01, "Source: Folio records in Supabase (reading_sessions)", color=INK_60, fontsize=8)
-    fig.tight_layout(rect=(0, 0.03, 1, 0.95), h_pad=2.5)
+    fig.tight_layout(rect=(0, 0.05, 1, 0.96), w_pad=3)
     fig.savefig(png_path, dpi=200, facecolor=PAPER)
 
     print(f"{len(sessions)} sessions, {len(books)} books, {fmt(total)} in all ({first} to {last})")
