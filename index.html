@@ -359,13 +359,16 @@
     .detail-cover strong { font-size: var(--t-title); overflow-wrap: anywhere; }
     .detail-cover + .credit { text-align: center; }
     #view-book .grid { gap: var(--space-4) var(--gap-card); }
-    .detail-name { font-size: var(--t-h2); text-align: center; overflow-wrap: anywhere; }
-    .date-chips { display: flex; gap: var(--space-2); margin-top: var(--space-4); padding-bottom: var(--space-1); overflow-x: auto; }
+    /* Book page, three levels: the book (36px title) > sections (2px rule, 20px heading) > labels and notes (12px) */
+    .detail-name { font-size: var(--t-display); line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+    .detail-meta { margin-top: var(--space-2); text-align: center; }
+    .date-chips { display: flex; gap: var(--space-2); margin-top: var(--space-6); padding-bottom: var(--space-1); overflow-x: auto; }
     .date-chips .btn { flex: none; }
-    .detail-block { margin-top: var(--gap-group); }
-    .detail-block > h3 { margin-bottom: var(--space-2); }
-    .detail-inline { display: flex; align-items: baseline; gap: var(--space-2); margin-top: var(--gap-group); }
-    .detail-time { font-size: var(--t-h2); }
+    .detail-block { margin-top: var(--space-12); padding-top: var(--space-4); border-top: var(--line) solid var(--ink); }
+    .detail-block > h3 { margin-bottom: var(--space-3); }
+    .detail-stat { display: grid; gap: var(--space-1); margin-top: var(--space-4); }
+    .detail-stat h3 { color: var(--ink-60); font-size: var(--t-label); }
+    .detail-time { font-size: var(--t-display); line-height: 1.1; font-variant-numeric: tabular-nums; }
     .history-panel { display: grid; gap: var(--space-3); }
     .history-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2); }
     .history-stats strong { display: block; font-size: var(--t-h2); font-variant-numeric: tabular-nums; }
@@ -703,7 +706,7 @@
       .detail-cover { margin-inline: 0; }
       .rec-list { margin-right: 0; padding-right: 0; }   /* side by side with the report: stay inside the column */
       .rec-list li { width: 96px; }
-      .detail-name { text-align: left; }
+      .detail-name, .detail-meta { text-align: left; }
       .detail-cover + .credit { width: 168px; text-align: left; }
       /* Light sections: title across; controls left, the big card right; presets across */
       .panel-card { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; align-items: start; }
@@ -907,9 +910,10 @@
         </div>
         <div class="span-8">
           <h1 class="detail-name" id="bookTitle"></h1>
+          <p class="label detail-meta" id="bookMeta"></p>
           <div class="date-chips" id="dateChips" role="group" aria-label="Days read"></div>
-          <div class="detail-inline">
-            <h3 class="group-title">Time read</h3>
+          <div class="detail-stat">
+            <h3 id="detailTimeLabel">Time read</h3>
             <p class="detail-time" id="detailTime">0m</p>
           </div>
           <div class="detail-block">
@@ -2449,6 +2453,8 @@
         $('#bookTitle').textContent = title;
         const dates = [...book.dates.keys()].sort().reverse();
         if (!dates.includes(state.detailDate)) state.detailDate = dates[0];
+        $('#bookMeta').textContent = `Read on ${dates.length} ${dates.length === 1 ? 'day' : 'days'}, ${formatDuration(book.seconds)} in all`;
+        $('#detailTimeLabel').textContent = `Time read on ${formatChipDate(state.detailDate)}`;
         $('#dateChips').replaceChildren(...dates.map((d) => {
           const selected = d === state.detailDate;
           const chip = el('button', `btn${selected ? ' is-active' : ''}`, formatChipDate(d));
