@@ -886,16 +886,16 @@
           </div>
           <div class="detail-block">
             <section class="fav-card" aria-labelledby="favTitle">
-              <div class="card-head"><h3 class="group-title" id="favTitle">Favorite light</h3><span class="tag" id="favTag" hidden>Saved</span></div>
+              <div class="card-head"><h3 class="group-title" id="favTitle">Light for this book</h3><span class="tag" id="favTag" hidden>Saved</span></div>
               <div class="fav-main">
                 <p class="fav-big" id="favBig">–</p>
                 <p class="caption" id="favWhen">Nothing saved for this book yet.</p>
               </div>
+              <p class="caption fav-next" id="favNext"></p>
               <p class="caption" id="favSuggest" hidden></p>
               <div class="fav-actions">
-                <button class="btn is-active" id="favBookApply" type="button">Apply</button>
-                <button class="btn" id="favBookSaveAvg" type="button" hidden>Save average</button>
-                <button class="btn" id="favBookSaveNow" type="button">Save current</button>
+                <button class="btn" id="favBookSaveAvg" type="button" hidden>Use average next time</button>
+                <button class="btn" id="favBookSaveNow" type="button">Use current next time</button>
               </div>
             </section>
           </div>
@@ -1652,19 +1652,9 @@
         state.favs[title] = fav;
         persist();
         saveFavRemote(title, fav);
-        if (!quiet) toast(`Saved ${fav.brightness}% as the light for “${title}”.`);
+        if (!quiet) toast(`“${title}” will start at ${fav.brightness}% next time.`);
         render();
         if (state.view === 'book' && state.bookTitle === title) replay($('#favBig'), 'flash');
-      }
-      // Set the lamp to the saved brightness and turn it on (works without a lamp too: the page uses it)
-      function applyFav(title, { quiet = false } = {}) {
-        const fav = state.favs[title];
-        if (!fav) return false;
-        setLight(fav.brightness, fav.preset);
-        setPower(true);
-        if (!quiet) toast(`Light set to ${fav.brightness}% for “${title}”.`);
-        render();
-        return true;
       }
 
       /* ---------- light presets ---------- */
@@ -2351,17 +2341,21 @@
         const fav = state.favs[title];
         const avg = averageLight(title);
         const when = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
-        $('#favTag').hidden = !fav;
-        const favPreset = fav && presetById(fav.preset);
-        $('#favBig').textContent = fav ? `${favPreset && favPreset.brightness === fav.brightness ? `${favPreset.name} ` : ''}${fav.brightness}%` : '–';
-        $('#favWhen').textContent = fav ? `Saved on ${when.format(new Date(fav.savedAt))}.` : 'Nothing saved for this book yet.';
-        $('#favSuggest').hidden = avg === null || (fav && fav.brightness === avg);
+        // the light Start will use for this book: saved, else last time, else the suggested one
+        const { preset: next, tag } = suggestionFor(title);
+        const named = next.id && presetById(next.id) ? `${next.name} ` : '';
+        $('#favTag').hidden = !tag;
+        $('#favTag').textContent = tag;
+        $('#favBig').textContent = `${named}${next.brightness}%`;
+        $('#favWhen').textContent = fav ? `Saved on ${when.format(new Date(fav.savedAt))}.`
+          : tag === 'Last time' ? 'The light you last read at.' : 'The suggested light.';
+        $('#favNext').textContent = `Next time you press Start, the lamp turns on at ${next.brightness}%.`;
+        $('#favSuggest').hidden = avg === null || next.brightness === avg;
         $('#favSuggest').textContent = avg === null ? '' : `While reading this book the light averaged ${avg}%.`;
-        $('#favBookApply').hidden = !fav;
-        $('#favBookSaveAvg').hidden = avg === null || (fav && fav.brightness === avg);
-        $('#favBookSaveAvg').textContent = avg === null ? 'Save average' : `Save ${avg}%`;
-        $('#favBookSaveNow').textContent = `Save current ${state.brightness}%`;
-        $('#favBookSaveNow').hidden = fav && fav.brightness === state.brightness;
+        $('#favBookSaveAvg').hidden = avg === null || next.brightness === avg;
+        $('#favBookSaveAvg').textContent = avg === null ? 'Use average next time' : `Use ${avg}% next time`;
+        $('#favBookSaveNow').textContent = `Use current ${state.brightness}% next time`;
+        $('#favBookSaveNow').hidden = next.brightness === state.brightness;
       }
 
       /* Light while reading: every session of one book, laid end to end, the selected day highlighted */
@@ -2811,7 +2805,6 @@
         if (event.target === event.currentTarget && outside && event.detail) closeEditor(false);
       });
       $('#presetName').addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); saveEditor(); } });
-      $('#favBookApply').addEventListener('click', () => { if (state.bookTitle) applyFav(state.bookTitle); });
       $('#favBookSaveAvg').addEventListener('click', () => { const a = state.bookTitle && averageLight(state.bookTitle); if (a !== null && a !== false) saveFav(state.bookTitle, a); });
       $('#favBookSaveNow').addEventListener('click', () => { if (state.bookTitle) saveFav(state.bookTitle, state.brightness); });
       $('#nameInput').addEventListener('input', (event) => {
