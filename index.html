@@ -583,6 +583,12 @@
     .ds-leaf { position: absolute; inset: 0; z-index: 4; margin: 0; pointer-events: none; transform-origin: 50% 50%; backface-visibility: hidden; }
     .ds-leaf.is-left { clip-path: inset(0 50% 0 0); }
     .ds-leaf.is-right { clip-path: inset(0 0 0 50%); }
+    /* tablets: a long notes page is split into sheets that turn over on the spine */
+    .ds-group > .is-off { display: none; }
+    .ds-turn { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
+    .ds-turn[hidden] { display: none; }
+    .ds-turn .label { min-width: 40px; text-align: center; }
+    .ds-turning { position: absolute; z-index: 4; margin: 0; pointer-events: none; transform-origin: left center; backface-visibility: hidden; }
     .ds-specimen { display: grid; gap: var(--space-2); align-content: start; }
     .ds-aa { font-size: var(--t-metric); line-height: 1; }
     .ds-shelf-label { display: block; margin-bottom: calc(var(--space-2) - var(--gap-card)); }
@@ -1124,9 +1130,9 @@
           <div class="section-head"><h2 class="section-title">How to use</h2></div>
           <ol class="steps">
             <li><div><strong>Use the lamp</strong><span>Lamp mode turns the light on and sets the brightness. Connect the USB lamp there.</span></div></li>
-            <li><div><strong>Switch to Reading</strong><span>Search a book, press Start; time counts while the light is on.</span></div></li>
-            <li><div><strong>Fold the cover</strong><span>Shape the light by hand while you read; no button needed.</span></div></li>
-            <li><div><strong>See shelf and report</strong><span>Books land on your shelf; each week becomes a report.</span></div></li>
+            <li><div><strong>Switch to Reading</strong><span>Search a book and press Start. Time counts while the light is on.</span></div></li>
+            <li><div><strong>Fold the cover</strong><span>Shape the light by hand while you read. No button needed.</span></div></li>
+            <li><div><strong>See shelf and report</strong><span>Books land on your shelf, and each week becomes a report.</span></div></li>
           </ol>
         </section>
 
@@ -1202,7 +1208,7 @@
               <div class="map-item">
                 <span class="map-word is-small">Lamp and app</span>
                 <ol class="feature-list">
-                  <li><strong>Material</strong><span>The lamp's colors and materials feel industrial; the app's gray e-ink palette carries that look on screen.</span></li>
+                  <li><strong>Material</strong><span>The lamp's colors and materials feel industrial, and the app's gray e-ink palette carries that look on screen.</span></li>
                   <li><strong>Fold</strong><span>The cover's fold became the fold graphic on this page and the app's icons.</span></li>
                   <li><strong>Name</strong><span>The lamp and the app share one name, Folio.</span></li>
                 </ol>
@@ -1210,7 +1216,7 @@
               <div class="map-item">
                 <span class="map-word is-small">Tools from class</span>
                 <dl class="tool-list">
-                  <dt>GitHub</dt><dd>Code and history; GitHub Pages hosts this site</dd>
+                  <dt>GitHub</dt><dd>Keeps the code and its history, and hosts this site on GitHub Pages</dd>
                   <dt>Supabase</dt><dd>Saves reading sessions and the light for each book</dd>
                   <dt>Python</dt><dd>Turns the reading records in Supabase into graphs</dd>
                 </dl>
@@ -1780,7 +1786,7 @@
         sb('book_lights?on_conflict=title', {
           method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
           body: JSON.stringify({ title, brightness: fav.brightness, saved_at: fav.savedAt })
-        }).catch((error) => console.error('book_lights not available; favorite kept on this device', error));
+        }).catch((error) => console.error('book_lights not available, favorite kept on this device', error));
       }
 
       /* ---------- favorite light per book ---------- */
@@ -2323,7 +2329,7 @@
         $('#panelLamp .slider-card').classList.toggle('is-off', !state.on);
         $('#sensorStatus').textContent = state.serialPort ? 'Connected' : 'Not connected';
         $('#sensorDot').classList.toggle('is-on', Boolean(state.serialPort));
-        $('#sensorHint').textContent = 'Lamp not connected. You can try every control here; connect the lamp to light it (desktop Chrome or Edge).';
+        $('#sensorHint').textContent = 'Lamp not connected. You can still try every control here. Connect the lamp to light it (desktop Chrome or Edge).';
         $('#sensorHint').hidden = linked;   // once connected, the switch and slider say it all
 
         const range = $('#brightnessRange');
@@ -3442,7 +3448,7 @@
         const walk = (n) => n.childNodes.forEach((c) => (c.nodeType === 3 ? texts.push(c) : c.tagName !== 'A' && c.tagName !== 'STRONG' && walk(c)));
         walk(node);
         texts.forEach((t) => {
-          const parts = t.textContent.split(/(?<=[.,;])\s+(?=\S)/);
+          const parts = t.textContent.split(/(?<=[.,])\s+(?=\S)/);
           if (parts.length < 2) return;
           const frag = document.createDocumentFragment();
           parts.forEach((part, i) => { if (i) frag.append(el('br')); frag.append(part); });
@@ -3584,6 +3590,7 @@
         book.setAttribute('aria-expanded', 'true');
         const page = dsPageOf(book);
         page.hidden = false;
+        dsSheets(page);
         if (reduceMotion.matches) { book.style.visibility = 'hidden'; return; }
         dsBusy = true;
         page.classList.add('is-behind');
@@ -3660,6 +3667,72 @@
         dsShut();
         dsBusy = false;
       }
+      // tablets (640 to 1023px): a notes page taller than the screen is cut into sheets, turned with Prev and Next
+      const DS_MID = matchMedia('(min-width: 640px) and (max-width: 1023px)');
+      function dsShow(page, i) {
+        page.dataset.sheet = i;
+        page.querySelectorAll('.ds-group > *').forEach((n) => n.classList.toggle('is-off', +n.dataset.sheet !== i));
+        const nav = page.querySelector('.ds-turn');
+        const n = +page.dataset.sheets;
+        nav.querySelector('.label').textContent = `${i + 1} / ${n}`;
+        nav.querySelector('[data-dir="-1"]').disabled = i === 0;
+        nav.querySelector('[data-dir="1"]').disabled = i === n - 1;
+      }
+      function dsSheets(page) {
+        const group = page.querySelector('.ds-group');
+        const items = [...group.children];
+        let nav = page.querySelector('.ds-turn');
+        if (!nav) {
+          nav = document.createElement('div');
+          nav.className = 'ds-turn';
+          nav.innerHTML = '<button class="btn" type="button" data-dir="-1">Prev</button><span class="label" aria-live="polite"></span><button class="btn" type="button" data-dir="1">Next</button>';
+          page.querySelector('.ds-close').before(nav);
+          nav.addEventListener('click', (e) => { const b = e.target.closest('[data-dir]'); if (b) dsTurn(page, +b.dataset.dir); });
+        }
+        page.style.minHeight = '';
+        items.forEach((n) => { n.classList.remove('is-off'); n.dataset.sheet = 0; });
+        page.dataset.sheets = 1;
+        nav.hidden = true;
+        if (!DS_MID.matches || page.hidden) return;
+        const budget = Math.max(400, innerHeight - 220);   // the screen less the header, the page head and its padding
+        const gap = parseFloat(getComputedStyle(group).rowGap) || 0;
+        let sheet = 0, used = 0;
+        items.forEach((n) => {
+          const h = n.getBoundingClientRect().height;
+          if (used && used + gap + h > budget) { sheet += 1; used = 0; }
+          n.dataset.sheet = sheet;
+          used += (used ? gap : 0) + h;
+        });
+        if (sheet === 0) return;
+        page.dataset.sheets = sheet + 1;
+        nav.hidden = false;
+        let tall = 0;   // every sheet gets the height of the tallest, so the page does not jump as it turns
+        for (let i = 0; i <= sheet; i += 1) { dsShow(page, i); tall = Math.max(tall, page.getBoundingClientRect().height); }
+        page.style.minHeight = `${Math.ceil(tall)}px`;
+        dsShow(page, 0);
+      }
+      // a turn: the sheet lifts off and swings over on the left edge (the spine); going back, the previous sheet swings down onto it
+      async function dsTurn(page, dir) {
+        const cur = +page.dataset.sheet, to = cur + dir;
+        if (dsBusy || to < 0 || to >= +page.dataset.sheets) return;
+        if (reduceMotion.matches) { dsShow(page, to); return; }
+        dsBusy = true;
+        const host = page.parentElement;
+        const box = px(dsBox(page, host));
+        if (dir < 0) dsShow(page, to);
+        const leaf = dsCopy(page, 'ds-turning');
+        Object.assign(leaf.style, box);
+        if (dir < 0) dsShow(page, cur); else dsShow(page, to);
+        host.append(leaf);
+        const up = { transform: `${P} rotateY(0deg)` }, over = { transform: `${P} rotateY(-90deg)` };
+        await leaf.animate(dir > 0 ? [up, over] : [over, up], { duration: 520, easing: dir > 0 ? 'cubic-bezier(.5, 0, .9, .6)' : 'cubic-bezier(.1, .4, .3, 1)', fill: 'forwards' }).finished;
+        if (dir < 0) dsShow(page, to);
+        leaf.remove();
+        dsBusy = false;
+        const b = page.querySelector(`.ds-turn [data-dir="${dir}"]`);
+        if (b.disabled) page.querySelector(`.ds-turn [data-dir="${-dir}"]`).focus();
+      }
+      DS_MID.addEventListener('change', () => document.querySelectorAll('.ds-page:not([hidden])').forEach(dsSheets));
       document.querySelectorAll('.ds-book').forEach((b) => b.addEventListener('click', () => openDsBook(b)));
       document.querySelectorAll('.ds-close').forEach((b) => b.addEventListener('click', () => {
         const book = document.querySelector(`.ds-book[aria-controls="${b.closest('.ds-page').id}"]`);
