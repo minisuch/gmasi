@@ -543,6 +543,7 @@
     .theme-sample.is-line i { width: 52px; height: 24px; border: var(--line) solid var(--ink); }
     .feature-list { counter-reset: feat; }
     .feature-list li { display: grid; grid-template-columns: 32px 1fr; counter-increment: feat; }
+    .feature-list .map-go { margin-left: var(--space-1); color: var(--ink); white-space: nowrap; }
     .feature-list li::before { grid-row: span 2; color: var(--ink-30); font-size: var(--t-h2); content: counter(feat); }
     /* the GitHub link at the very end of About */
     .about-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); margin-top: var(--gap-section); }
@@ -1008,7 +1009,7 @@
           <ol class="steps">
             <li><div><strong>Use the lamp</strong><span>Lamp mode turns the light on and sets the brightness. Connect the USB lamp there.</span></div></li>
             <li><div><strong>Switch to Reading</strong><span>Search a book, press Start; time counts while the light is on.</span></div></li>
-            <li><div><strong>Fold the cover</strong><span>Open it for direct light, fold it for indirect light.</span></div></li>
+            <li><div><strong>Fold the cover</strong><span>Shape the light by hand while you read; no button needed.</span></div></li>
             <li><div><strong>See shelf and report</strong><span>Books land on your shelf; each week becomes a report.</span></div></li>
           </ol>
         </section>
@@ -1034,7 +1035,6 @@
         <div class="section-head"><h2 class="section-title" id="dsTitle">Project notes</h2></div>
         <span class="label ds-shelf-label" id="shelfProjectLabel">Project</span>
         <div class="shelf-row ds-shelf" role="group" aria-labelledby="shelfProjectLabel">
-          <button class="book ds-book" type="button" style="--cover: var(--ink-10)" aria-expanded="false" aria-controls="ds-keywords"><span class="book-spine" aria-hidden="true">Keywords</span><span class="book-title">Keywords</span><span class="book-time">3 words</span></button>
           <button class="book ds-book" type="button" style="--cover: var(--paper)" aria-expanded="false" aria-controls="ds-trackb"><span class="book-spine" aria-hidden="true">Track B</span><span class="book-title">Track B</span><span class="book-time">3 parts</span></button>
         </div>
         <span class="label ds-shelf-label" id="shelfDsLabel">Design system</span>
@@ -1045,30 +1045,6 @@
           <button class="book ds-book" type="button" style="--cover: var(--ink-10)" aria-expanded="false" aria-controls="ds-parts"><span class="book-spine" aria-hidden="true">Components</span><span class="book-title">Components</span><span class="book-time">5 parts</span></button>
         </div>
         <div class="ds-pages">
-          <div class="ds-page" id="ds-keywords" role="region" aria-label="Keywords" hidden>
-            <div class="ds-page-head"><h3 class="group-title">Keywords</h3><button class="btn ds-close" type="button">Close</button></div>
-            <div class="ds-group">
-              <div class="map-item">
-                <span class="map-word">Fold</span>
-                <p class="map-what">Open the hand-folded cover for direct light, fold it for indirect light.</p>
-                <p class="label">The lamp cover, LED power and brightness, the cover drawing in About</p>
-                <a class="map-go" href="#light">Light</a>
-              </div>
-              <div class="map-item">
-                <span class="map-word">Page</span>
-                <p class="map-what">A book is the shape of the interface: every book you read stands on a shelf, and opens to its record.</p>
-                <p class="label">Shelf tab, book covers and spines, these book pages</p>
-                <a class="map-go" href="#shelf">Shelf</a>
-              </div>
-              <div class="map-item">
-                <span class="map-word">Record</span>
-                <p class="map-what">The time the light is on becomes reading time, and each week becomes a report.</p>
-                <p class="label">Reading mode in Light, Report tab</p>
-                <a class="map-go" href="#report">Report</a>
-              </div>
-            </div>
-          </div>
-
           <div class="ds-page" id="ds-trackb" role="region" aria-label="Track B" hidden>
             <div class="ds-page-head"><h3 class="group-title">Track B</h3><button class="btn ds-close" type="button">Close</button></div>
             <div class="ds-group">
@@ -1080,17 +1056,17 @@
               <div class="map-item">
                 <span class="map-word is-small">Design theme</span>
                 <ul class="theme-list">
-                  <li><span class="theme-sample is-eink" aria-hidden="true"><i></i><i></i></span><span><strong>E-ink</strong>Paper gray and ink black only, like an e-reader screen.</span></li>
+                  <li><span class="theme-sample is-eink" aria-hidden="true"><i></i><i></i></span><span><strong>E-ink</strong>Gray paper and black ink, like an e-reader screen. All six tones are in the Color book.</span></li>
                   <li><span class="theme-sample is-dither" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Dither pattern</strong>Grays in pictures are a 2px ink checker at 25, 50 and 75%.</span></li>
                   <li><span class="theme-sample is-line" aria-hidden="true"><i></i></span><span><strong>2px line</strong>One 2px ink line for every card, field and button, with square corners.</span></li>
                 </ul>
               </div>
               <div class="map-item">
-                <span class="map-word is-small">Features from the keywords</span>
+                <span class="map-word is-small">Keywords to features</span>
                 <ol class="feature-list">
-                  <li><strong>Fold</strong>Direct and indirect light from one folding cover.</li>
-                  <li><strong>Page</strong>A shelf of the books you read, each one opens to its time.</li>
-                  <li><strong>Record</strong>Reading time counted while the light is on, summed in a weekly report.</li>
+                  <li><strong>Fold</strong><span>The folding cover sets direct or indirect light; in the app, LED power, brightness and presets. <a class="map-go" href="#light">Light</a></span></li>
+                  <li><strong>Page</strong><span>The interface is a book: books you read stand on a shelf and open to their reading time. <a class="map-go" href="#shelf">Shelf</a></span></li>
+                  <li><strong>Record</strong><span>Time with the light on is counted as reading time and summed every week. <a class="map-go" href="#report">Report</a></span></li>
                 </ol>
               </div>
             </div>
