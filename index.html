@@ -256,7 +256,9 @@
     .preset-cell { cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     .preset-cell .preset-tile { cursor: inherit; }
     .is-sorting, .is-sorting .preset-cell { cursor: grabbing; }
-    .preset-cell.is-dragging { z-index: 1; }
+    #lampPresets { position: relative; }   /* offsetLeft/Top of the cells are measured from here */
+    .preset-cell.is-dragging { z-index: 2; }
+    .preset-cell.is-dragging .preset-tile { box-shadow: 4px 4px 0 var(--ink); }
     .preset-cell.is-dragging .preset-tile { border-style: solid; background: var(--ink-10); color: var(--ink); }
     .preset-cell.is-dragging .preset-x { color: var(--ink); }
     #presetHint[hidden] { display: none; }
@@ -1861,24 +1863,34 @@
         closeEditor(false);
         deletePreset(id);
       }
-      /* Edit mode: drag a preset onto another to move it there. The others slide aside (FLIP, 180 ms);
-         the new order is saved on release. A drag never counts as a tap, so it does not open the editor. */
+      /* Edit mode: drag to reorder. The held preset follows the finger; the others make room only when the
+         finger reaches the middle of one, one move at a time, sliding over 220 ms. The order is saved on release.
+         Hit tests use layout boxes (offsetLeft…), not the moving pictures, so sliding tiles never trigger more moves.
+         A drag never counts as a tap, so it does not open the editor. */
       function sortablePresets(host) {
         let drag = null, endedAt = 0;
+        const EASE = 'cubic-bezier(.2, .8, .2, 1)';
+        const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const box = (c) => { const h = host.getBoundingClientRect(); return { left: h.left + c.offsetLeft, top: h.top + c.offsetTop, width: c.offsetWidth, height: c.offsetHeight }; };
+        const follow = (x, y) => {
+          const b = box(drag.cell);
+          drag.cell.style.transform = `translate(${x - drag.gx - b.left}px, ${y - drag.gy - b.top}px)`;
+        };
         const slide = (change) => {
-          const cells = [...host.children];
-          const was = new Map(cells.map((c) => [c, c.getBoundingClientRect()]));
+          const cells = [...host.children].filter((c) => c !== drag.cell);
+          const was = new Map(cells.map((c) => [c, box(c)]));
           change();
-          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          if (still()) return;
           cells.forEach((c) => {
-            const a = was.get(c), b = c.getBoundingClientRect();
-            if (a.left !== b.left || a.top !== b.top) c.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
+            const a = was.get(c), b = box(c);
+            if (a.left !== b.left || a.top !== b.top) c.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: 220, easing: EASE });
           });
         };
         host.addEventListener('pointerdown', (e) => {
           const cell = e.target.closest('.preset-cell');
           if (!cell || e.target.closest('.preset-x') || e.button !== 0) return;
-          drag = { cell, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+          const b = box(cell);
+          drag = { cell, x: e.clientX, y: e.clientY, gx: e.clientX - b.left, gy: e.clientY - b.top, id: e.pointerId, moved: false, lockUntil: 0 };
         });
         host.addEventListener('pointermove', (e) => {
           if (!drag || e.pointerId !== drag.id) return;
@@ -1890,28 +1902,52 @@
             host.classList.add('is-sorting');
           }
           e.preventDefault();
+          drag.px = e.clientX; drag.py = e.clientY;
+          follow(drag.px, drag.py);
+          check();
+        });
+        // one move at a time: while tiles slide, wait, then look again where the finger is now (even if it stopped)
+        function check() {
+          if (!drag) return;
+          const now = performance.now();
+          if (now < drag.lockUntil) {
+            clearTimeout(drag.timer);
+            drag.timer = setTimeout(check, drag.lockUntil - now);
+            return;
+          }
+          const { px: x, py: y } = drag;
+          // the middle half of a tile is the target, so passing over an edge moves nothing
           const over = [...host.children].find((c) => {
             if (c === drag.cell) return false;
-            const r = c.getBoundingClientRect();
-            return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+            const r = box(c);
+            return Math.abs(x - (r.left + r.width / 2)) < r.width / 4 && Math.abs(y - (r.top + r.height / 2)) < r.height / 2.5;
           });
           if (!over) return;
           const cells = [...host.children];
           const ahead = cells.indexOf(over) < cells.indexOf(drag.cell);
           slide(() => host.insertBefore(drag.cell, ahead ? over : over.nextSibling));
-        });
+          follow(x, y);   // its slot moved, so keep it under the finger
+          drag.lockUntil = now + 220;
+        }
         const end = (e) => {
           if (!drag || e.pointerId !== drag.id) return;
           const d = drag;
           drag = null;
+          clearTimeout(d.timer);
           if (!d.moved) return;
           endedAt = performance.now();
-          d.cell.classList.remove('is-dragging');
-          host.classList.remove('is-sorting');
-          const order = [...host.children].map((c) => c.dataset.id);
-          state.presets.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-          persist();
-          render();
+          const from = d.cell.style.transform;
+          d.cell.style.transform = '';
+          const finish = () => {
+            d.cell.classList.remove('is-dragging');
+            host.classList.remove('is-sorting');
+            const order = [...host.children].map((c) => c.dataset.id);
+            state.presets.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+            persist();
+            render();
+          };
+          if (still() || !from) { finish(); return; }
+          d.cell.animate([{ transform: from }, { transform: 'none' }], { duration: 180, easing: EASE }).finished.then(finish, finish);   // settles into its slot
         };
         host.addEventListener('pointerup', end);
         host.addEventListener('pointercancel', end);
