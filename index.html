@@ -253,6 +253,13 @@
               mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 1h2v1H1zM9 1h2v1H9zM2 2h2v1H2zM8 2h2v1H8zM3 3h2v1H3zM7 3h2v1H7zM4 4h4v1H4zM5 5h2v1H5zM4 6h4v1H4zM3 7h2v1H3zM7 7h2v1H7zM2 8h2v1H2zM8 8h2v1H8zM1 9h2v1H1zM9 9h2v1H9z'/%3E%3C/svg%3E") center / contain no-repeat; }
     .preset-cell:has(.preset-tile[aria-pressed="true"]) .preset-x { color: var(--paper); }
     .preset-x:active { background: var(--ink-10); }
+    .preset-cell { cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .preset-cell .preset-tile { cursor: inherit; }
+    .is-sorting, .is-sorting .preset-cell { cursor: grabbing; }
+    .preset-cell.is-dragging { z-index: 1; }
+    .preset-cell.is-dragging .preset-tile { border-style: solid; background: var(--ink-10); color: var(--ink); }
+    .preset-cell.is-dragging .preset-x { color: var(--ink); }
+    #presetHint[hidden] { display: none; }
     .preset-name { min-width: 0; overflow: hidden; font-size: var(--t-title); text-overflow: ellipsis; white-space: nowrap; }
     .btn-new[hidden] { display: none; }
     .btn-new { justify-self: start; border: var(--line) dashed var(--ink-50); color: var(--ink-60); font-size: var(--t-label); }
@@ -809,6 +816,7 @@
                 <button class="btn btn-edit" id="presetEdit" type="button" aria-pressed="false">Edit</button>
               </div>
               <div class="preset-grid" id="lampPresets" role="group" aria-labelledby="presetsLabel"></div>
+              <p class="caption" id="presetHint" hidden>Drag to reorder. Tap to edit, × to delete.</p>
               <button class="btn btn-new" id="presetNew" type="button">+ New preset</button>
             </div>
           </section>
@@ -897,7 +905,6 @@
                 <p class="fav-big" id="favBig">–</p>
                 <p class="caption" id="favWhen">Nothing saved for this book yet.</p>
               </div>
-              <p class="caption fav-next" id="favNext"></p>
               <p class="caption" id="favSuggest" hidden></p>
               <div class="fav-actions">
                 <button class="btn" id="favBookSaveAvg" type="button" hidden>Use average next time</button>
@@ -1742,6 +1749,7 @@
           x.setAttribute('aria-label', `Delete ${p.name}`);
           x.addEventListener('click', () => deletePreset(p.id));
           const cell = el('div', 'preset-cell');
+          cell.dataset.id = p.id;
           cell.append(b, x);
           return cell;
         }));
@@ -1852,6 +1860,62 @@
         const id = editorId;
         closeEditor(false);
         deletePreset(id);
+      }
+      /* Edit mode: drag a preset onto another to move it there. The others slide aside (FLIP, 180 ms);
+         the new order is saved on release. A drag never counts as a tap, so it does not open the editor. */
+      function sortablePresets(host) {
+        let drag = null, endedAt = 0;
+        const slide = (change) => {
+          const cells = [...host.children];
+          const was = new Map(cells.map((c) => [c, c.getBoundingClientRect()]));
+          change();
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          cells.forEach((c) => {
+            const a = was.get(c), b = c.getBoundingClientRect();
+            if (a.left !== b.left || a.top !== b.top) c.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
+          });
+        };
+        host.addEventListener('pointerdown', (e) => {
+          const cell = e.target.closest('.preset-cell');
+          if (!cell || e.target.closest('.preset-x') || e.button !== 0) return;
+          drag = { cell, x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+        });
+        host.addEventListener('pointermove', (e) => {
+          if (!drag || e.pointerId !== drag.id) return;
+          if (!drag.moved) {
+            if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+            drag.moved = true;
+            host.setPointerCapture(e.pointerId);
+            drag.cell.classList.add('is-dragging');
+            host.classList.add('is-sorting');
+          }
+          e.preventDefault();
+          const over = [...host.children].find((c) => {
+            if (c === drag.cell) return false;
+            const r = c.getBoundingClientRect();
+            return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+          });
+          if (!over) return;
+          const cells = [...host.children];
+          const ahead = cells.indexOf(over) < cells.indexOf(drag.cell);
+          slide(() => host.insertBefore(drag.cell, ahead ? over : over.nextSibling));
+        });
+        const end = (e) => {
+          if (!drag || e.pointerId !== drag.id) return;
+          const d = drag;
+          drag = null;
+          if (!d.moved) return;
+          endedAt = performance.now();
+          d.cell.classList.remove('is-dragging');
+          host.classList.remove('is-sorting');
+          const order = [...host.children].map((c) => c.dataset.id);
+          state.presets.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+          persist();
+          render();
+        };
+        host.addEventListener('pointerup', end);
+        host.addEventListener('pointercancel', end);
+        host.addEventListener('click', (e) => { if (performance.now() - endedAt < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
       }
       // Remove a preset (at least one always stays). Undo puts it back in the same place.
       function deletePreset(id) {
@@ -2122,6 +2186,7 @@
           warnUnlinked(`${p.name}, ${p.brightness}%`);
         }, state.presetEditing);
         $('#presetEdit').textContent = state.presetEditing ? 'Done' : 'Edit';
+        $('#presetHint').hidden = !state.presetEditing;
         $('#presetEdit').setAttribute('aria-pressed', String(state.presetEditing));
 
         const typed = $('#bookInput').value.trim();
@@ -2355,7 +2420,6 @@
         $('#favBig').textContent = `${named}${next.brightness}%`;
         $('#favWhen').textContent = fav ? `Saved on ${when.format(new Date(fav.savedAt))}.`
           : tag === 'Last time' ? 'The light you last read at.' : 'The suggested light.';
-        $('#favNext').textContent = `Next time you press Start, the lamp turns on at ${next.brightness}%.`;
         $('#favSuggest').hidden = avg === null || next.brightness === avg;
         $('#favSuggest').textContent = avg === null ? '' : `While reading this book the light averaged ${avg}%.`;
         $('#favBookSaveAvg').hidden = avg === null || next.brightness === avg;
@@ -2794,6 +2858,7 @@
       $('#suggestApply').addEventListener('click', () => { const t = readingTitle(); if (t) applyLight(t, suggestionFor(t).preset); });
       ['#suggestOther', '#appliedChange'].forEach((id) => $(id).addEventListener('click', () => { state.presetPicker = !state.presetPicker; render(); }));
       $('#presetEdit').addEventListener('click', () => { state.presetEditing = !state.presetEditing; render(); });
+      sortablePresets($('#lampPresets'));
       $('#presetNew').addEventListener('click', () => openEditor(null));
       $('#readingNew').addEventListener('click', () => { const t = readingTitle(); if (t) openEditor(null, t); });
       $('#presetRange').addEventListener('input', (event) => {
