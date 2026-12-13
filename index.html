@@ -3103,7 +3103,7 @@
       /* About pager: the first parts turn like pages. One scroll gesture (a wheel or trackpad swipe, one touch swipe,
          an arrow / space key) glides the page to the next part in 760 ms (ease in-out, quart) and nothing in between:
            1 the idea (the first gesture opens the cover, the page stays)  2 Three keywords (one gesture per keyword)
-           3 How to use + Open on your phone (waits while its lines are being written)  4 Project notes.
+           3 How to use + Open on your phone  4 Project notes.
          From Project notes on, the page scrolls freely; scrolling back up above it turns pages again. */
       const PAGE_MS = 760, HERO_HOLD = 900;
       let pageBusyUntil = 0, pageAnim = 0, wheelAt = 0, wheelAbs = 0;
@@ -3146,7 +3146,6 @@
           const next = tickerIndex + dir;
           if (next >= 0 && next <= KW_LAST) { showKeyword(next); kwStepAt = now; return true; }
         }
-        if (here && here.kind === 'card' && dir > 0 && here.card._typeDone && here.card.dataset.typed !== '1') return true;   // still being written
         const target = dir > 0 ? stops.find((x) => x.at > y + 2) : [...stops].reverse().find((x) => x.at < y - 2);
         if (!target) return dir < 0 && y <= 2;
         pageTo(target, dir);
