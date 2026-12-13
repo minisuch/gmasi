@@ -229,6 +229,9 @@
     .presets-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
     .presets-head .label { color: var(--ink); }
     .text-btn { min-height: var(--size-hit); margin: calc((var(--size-hit) - 16px) / -2) calc(var(--space-2) * -1); padding: 0 var(--space-2); border: 0; background: transparent; color: var(--ink-60); }
+    /* Presets Edit: a bordered button like every other control; Done is inverted while editing */
+    .btn-edit { min-height: 36px; padding: 0 var(--space-4); font-size: var(--t-body); }
+    .btn-edit[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
     .text-btn[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
     .preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
     .preset-grid[hidden] { display: none; }
@@ -667,6 +670,9 @@
       .ds-page { padding: 40px 56px; border-left-width: var(--line); }
       .ds-page::after { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; border-left: var(--hair) dashed var(--ink-30); content: ""; }   /* the gutter */
       .ds-page > .ds-group { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 112px; row-gap: var(--space-8); align-items: start; }
+      /* Track B: Main UI and Keywords stack on the left, Design theme fills the right, so no row leaves a gap */
+      .ds-page > .ds-group > .map-item { grid-column: 1; }
+      .ds-page > .ds-group > .map-item.is-theme { grid-column: 2; grid-row: 1 / span 2; }
       .ds-page > .ds-group > .ds-swatches { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)) 88px repeat(3, minmax(0, 1fr)); }
       .ds-page > .ds-group > .ds-swatches li:nth-child(4) { grid-column: 5; }
       .ds-aa { font-size: 120px; }
@@ -800,7 +806,7 @@
             <div class="presets">
               <div class="presets-head">
                 <span class="group-title" id="presetsLabel">Presets</span>
-                <button class="text-btn label" id="presetEdit" type="button" aria-pressed="false">Edit</button>
+                <button class="btn btn-edit" id="presetEdit" type="button" aria-pressed="false">Edit</button>
               </div>
               <div class="preset-grid" id="lampPresets" role="group" aria-labelledby="presetsLabel"></div>
               <button class="btn btn-new" id="presetNew" type="button">+ New preset</button>
@@ -1060,23 +1066,23 @@
             <div class="ds-group">
               <div class="map-item">
                 <span class="map-word is-small">Main UI</span>
-                <p class="map-what">Light is the main screen: Lamp and Reading modes, LED power, a brightness slider and presets on one page.</p>
+                <p class="map-what">Lamp and Reading modes, brightness and presets on one page.</p>
                 <a class="map-go" href="#light">Light</a>
               </div>
-              <div class="map-item">
+              <div class="map-item is-theme">
                 <span class="map-word is-small">Design theme</span>
                 <ul class="theme-list">
-                  <li><span class="theme-sample is-eink" aria-hidden="true"><i></i><i></i></span><span><strong>E-ink</strong>Gray paper and black ink, like an e-reader screen. All six tones are in the Color book.</span></li>
-                  <li><span class="theme-sample is-dither" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Dither pattern</strong>Grays in pictures are a 2px ink checker at 25, 50 and 75%.</span></li>
-                  <li><span class="theme-sample is-line" aria-hidden="true"><i></i></span><span><strong>2px line</strong>One 2px ink line for every card, field and button, with square corners.</span></li>
+                  <li><span class="theme-sample is-eink" aria-hidden="true"><i></i><i></i></span><span><strong>E-ink</strong>Gray paper and black ink, like an e-reader.</span></li>
+                  <li><span class="theme-sample is-dither" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Dither pattern</strong>Grays drawn as a 2px ink checker.</span></li>
+                  <li><span class="theme-sample is-line" aria-hidden="true"><i></i></span><span><strong>2px line</strong>One line weight, square corners.</span></li>
                 </ul>
               </div>
               <div class="map-item">
                 <span class="map-word is-small">Keywords to features</span>
                 <ol class="feature-list">
-                  <li><strong>Fold</strong><span>The folding cover sets direct or indirect light; in the app, LED power, brightness and presets. <a class="map-go" href="#light">Light</a></span></li>
-                  <li><strong>Page</strong><span>The interface is a book: books you read stand on a shelf and open to their reading time. <a class="map-go" href="#shelf">Shelf</a></span></li>
-                  <li><strong>Record</strong><span>Time with the light on is counted as reading time and summed every week. <a class="map-go" href="#report">Report</a></span></li>
+                  <li><strong>Fold</strong><span>Fold the cover for direct or indirect light. <a class="map-go" href="#light">Light</a></span></li>
+                  <li><strong>Page</strong><span>Books you read stand on a shelf. <a class="map-go" href="#shelf">Shelf</a></span></li>
+                  <li><strong>Record</strong><span>Light-on time is summed every week. <a class="map-go" href="#report">Report</a></span></li>
                 </ol>
               </div>
             </div>
