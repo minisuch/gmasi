@@ -3442,19 +3442,15 @@
         const groups = [...document.querySelectorAll('#view-about .about-keywords, #view-about .about-card')];
         if (reduceMotion.matches || !('IntersectionObserver' in window)) return;
         groups.forEach((g) => g.querySelectorAll(TYPE_LINES).forEach((n) => { if (n._typeFull !== undefined) n.innerHTML = n._typeFull; n.classList.add('type-wait'); }));
-        // each part can wait for the one before it: Open on your phone only starts once How to use is fully written
-        groups.forEach((g, i) => {
-          g._typeDone = new Promise((r) => { g._typeResolve = r; });
-          g._typeAfter = g.classList.contains('about-card') && groups[i - 1] && groups[i - 1].classList.contains('about-card') ? groups[i - 1] : null;
-          g.classList.toggle('card-wait', !!g._typeAfter);
+        // each part starts as soon as it comes into view, even if the part before it is still typing
+        groups.forEach((g) => {
+          g.classList.remove('card-wait');
           g.querySelectorAll('.ds-shelf').forEach((sh) => sh.classList.add('ds-wait'));
         });
         typeObserver = new IntersectionObserver((entries) => {
           entries.filter((e) => e.isIntersecting).forEach(async (entry) => {
             typeObserver.unobserve(entry.target);
             const g = entry.target._typeGroup;
-            if (g._typeAfter) { await g._typeAfter._typeDone; await new Promise((r) => setTimeout(r, 250)); }
-            g.classList.remove('card-wait');
             for (const line of g.querySelectorAll(TYPE_LINES)) {
               line.classList.remove('type-wait');
               if (line.matches(PLAIN_LINES)) {   // small text just fades in, no typing
@@ -3463,7 +3459,6 @@
               } else await typeLine(line);
             }
             g.dataset.typed = '1';
-            g._typeResolve();
             g.querySelectorAll('.ds-shelf').forEach((sh) => sh.classList.remove('ds-wait'));
             g.querySelectorAll('.ds-book').forEach((b, i) => { b.style.setProperty('--i', i); replay(b, 'book-open'); });
             if (entry.target._typeGroup.id === 'tickerTrack') kwReveal(false);
@@ -3630,14 +3625,12 @@
         if (reduceMotion.matches || !('IntersectionObserver' in window)) return;
         if (stepObserver) stepObserver.disconnect();
         items.forEach((li) => li.classList.add('is-waiting'));
-        let shown = 0;
         stepObserver = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
+          // steps that come into view together rise one after another; nothing waits on steps seen earlier
+          entries.filter((entry) => entry.isIntersecting).forEach((entry, k) => {
             const li = entry.target;
             stepObserver.unobserve(li);
-            setTimeout(() => { li.classList.remove('is-waiting'); li.style.setProperty('--i', 0); replay(li, 'rise-in'); }, 140 * shown);
-            shown += 1;
+            setTimeout(() => { li.classList.remove('is-waiting'); li.style.setProperty('--i', 0); replay(li, 'rise-in'); }, 140 * k);
           });
         }, { threshold: 0.4 });
         items.forEach((li) => stepObserver.observe(li));
