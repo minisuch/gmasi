@@ -1041,7 +1041,7 @@
                 <div class="clock-face" id="readerClock" role="img" aria-label="Reading time by hour of the day"></div>
                 <span class="reader-badge" id="readerBadge" aria-hidden="true"></span>
               </div>
-              <figcaption class="caption" id="clockNote">Reading time by hour, midnight at the top</figcaption>
+              <figcaption class="caption" id="clockNote" hidden></figcaption>
             </figure>
             <section class="checkout-card" aria-labelledby="checkoutTitle">
               <div class="checkout-top"><h3 class="label" id="checkoutTitle">Checkout card</h3><span class="label" id="checkoutName"></span></div>
@@ -2850,7 +2850,8 @@
         // grid only: the inner ring the bars stand on and a faint ring for the longest bar
         $('#readerClock').innerHTML = `<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r0}" fill="none" stroke="var(--ink-30)" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${c}" cy="${c}" r="${rMax}" fill="none" stroke="var(--ink-10)" stroke-width="1"/>${bars}${ticks}</svg>`;
         $('#readerClock').setAttribute('aria-label', max ? `Reading time by hour. Most at ${pad(byHour.indexOf(max))}:00.` : 'Reading time by hour: nothing yet.');
-        $('#clockNote').textContent = max ? 'Reading time by hour, midnight at the top' : 'Your reading hours draw here after your first session.';
+        $('#clockNote').hidden = Boolean(max);   // the 0/6/12/18 marks already say what the clock is; it speaks only while empty
+        $('#clockNote').textContent = 'Your reading hours draw here after your first session.';
       }
       /* Checkout card: the latest readings, newest first, each with a date stamp set a little crooked */
       const stampFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-digit' });
