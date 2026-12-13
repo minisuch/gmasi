@@ -508,8 +508,17 @@
     .ds-pages { perspective: 1600px; }
     .ds-page { padding: var(--space-6); border: var(--line) solid var(--ink); border-left-width: 6px; background: var(--paper); transform-origin: left center; }   /* an open page: the thick left edge is the spine side */
     .ds-page[hidden] { display: none; }
-    .ds-page.page-open { animation: page-open 560ms cubic-bezier(.2, .7, .3, 1) both; }
-    @keyframes page-open { from { opacity: 0; transform: rotateY(-70deg); } 40% { opacity: 1; } to { transform: rotateY(0deg); } }   /* swings open from its spine like a cover */
+    .ds-pages { position: relative; }
+    .ds-page { position: relative; }
+    .ds-page.is-behind { visibility: hidden; }   /* while its two halves swing open on top of it */
+    /* book-to-spread: the book drops from the shelf, turns to show its spine, then opens from the spine into two pages */
+    .ds-fly { position: absolute; z-index: 5; margin: 0; overflow: visible; pointer-events: none; transform-origin: center center; transform-style: preserve-3d; }
+    .ds-fly > .book-spine { display: block; }   /* turned side-on, the spine with its title faces you */
+    .ds-leaf { position: absolute; inset: 0; z-index: 4; margin: 0; pointer-events: none; transform-origin: 50% 50%; backface-visibility: hidden; }
+    .ds-leaf.is-left { clip-path: inset(0 50% 0 0); }
+    .ds-leaf.is-right { clip-path: inset(0 0 0 50%); }
+    .ds-specimen { display: grid; gap: var(--space-2); align-content: start; }
+    .ds-aa { font-size: var(--t-metric); line-height: 1; }
     .ds-page-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-6); }
     .ds-group { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
     .ds-group ul { display: grid; margin: 0; padding: 0; list-style: none; }
@@ -519,7 +528,7 @@
     .ds-name { font-size: var(--t-body); }
     .ds-type { gap: var(--space-3); }
     .ds-type li { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: baseline; gap: var(--space-3); }
-    .ds-type li > span:last-child { overflow: hidden; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+    .ds-type li > span:last-child { line-height: 1.2; }
     .ds-space { gap: var(--space-2); }
     .ds-space li { display: grid; grid-template-columns: 32px auto; align-items: center; gap: var(--space-3); }
     .ds-bar { display: block; height: 16px; background: var(--ink); }
@@ -614,9 +623,12 @@
       .ds-shelf { gap: var(--space-6); padding: 0 var(--space-6); }
       .ds-book { --book-w: 112px; width: 112px; max-width: none; height: 156px; flex: none; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); }
       .ds-book .book-title { font-size: var(--t-body); }
-      .ds-page { padding: 40px 48px; }
-      .ds-swatches { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-      .ds-group.ds-parts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8) 80px; }   /* Components: three per row */
+      .ds-page { padding: 40px 56px; border-left-width: var(--line); }
+      .ds-page::after { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; border-left: var(--hair) dashed var(--ink-30); content: ""; }   /* the gutter */
+      .ds-page > .ds-group { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 112px; row-gap: var(--space-8); align-items: start; }
+      .ds-page > .ds-group > .ds-swatches { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)) 88px repeat(3, minmax(0, 1fr)); }
+      .ds-page > .ds-group > .ds-swatches li:nth-child(4) { grid-column: 5; }
+      .ds-aa { font-size: 120px; }
       /* side by side: the rule stands between the two columns */
       .reader-card { padding-top: 0; padding-left: calc(var(--gap-section) / 2); border-top: 0; border-left: var(--border); }
       .grid > .reader-card { margin-left: calc(var(--gap-section) / -2); }
@@ -1014,7 +1026,7 @@
           <div class="ds-page" id="ds-type" role="region" aria-label="Type" hidden>
             <div class="ds-page-head"><h3 class="group-title">Type</h3><button class="btn ds-close" type="button">Close</button></div>
             <div class="ds-group">
-            <p class="hint">DotGothic16, one weight, for every text in the app.</p>
+            <div class="ds-specimen"><span class="ds-aa" aria-hidden="true">Aa</span><span class="group-title">DotGothic16</span><p class="hint">One weight, for every text in the app.</p></div>
             <ul class="ds-type">
               <li><span class="label">36 · display</span><span style="font-size: 36px">Fold light</span></li>
               <li><span class="label">20 · heading</span><span style="font-size: 20px">LED power</span></li>
@@ -2995,25 +3007,112 @@
         r.nextElementSibling.textContent = `${r.value}%`;
       }));
       // Design system shelf: a book opens its page under the shelf; the same book (or Close) shuts it again
-      function openDsBook(book) {
-        const wasOpen = book && book.getAttribute('aria-expanded') === 'true';
+      const dsPageOf = (book) => $('#' + book.getAttribute('aria-controls'));
+      let dsBusy = false;
+      const EASE_IO = 'cubic-bezier(.65, 0, .35, 1)';
+      function dsShut() {
         document.querySelectorAll('.ds-book').forEach((b) => {
           b.setAttribute('aria-expanded', 'false');
-          $('#' + b.getAttribute('aria-controls')).hidden = true;
+          b.style.visibility = '';
+          dsPageOf(b).hidden = true;
         });
-        if (!book || wasOpen) return;
+      }
+      // a copy that only moves: no ids, not focusable, not read out
+      function dsCopy(node, cls) {
+        const c = node.cloneNode(true);
+        c.removeAttribute('id');
+        c.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+        c.setAttribute('aria-hidden', 'true');
+        c.inert = true;
+        c.className = `${node.className} ${cls}`;
+        return c;
+      }
+      async function openDsBook(book) {
+        if (dsBusy) return;
+        const wasOpen = book && book.getAttribute('aria-expanded') === 'true';
+        if (wasOpen) { await closeDsBook(book); return; }
+        dsShut();
+        if (!book) return;
         book.setAttribute('aria-expanded', 'true');
-        const page = $('#' + book.getAttribute('aria-controls'));
+        const page = dsPageOf(book);
         page.hidden = false;
-        if (!reduceMotion.matches) replay(page, 'page-open');
-        const r = page.getBoundingClientRect();
-        if (r.bottom > innerHeight) window.scrollBy({ top: Math.min(r.top - 120, r.bottom - innerHeight + 24), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+        if (reduceMotion.matches) return;
+        dsBusy = true;
+        page.classList.add('is-behind');
+        // bring the whole spread into view first, then play the sequence in page coordinates
+        const pr0 = page.getBoundingClientRect();
+        const bar = document.querySelector('.tabbar');
+        const barH = bar && getComputedStyle(bar).position === 'fixed' ? bar.getBoundingClientRect().height : 0;   // phones: the tab bar covers the bottom
+        const room = innerHeight - barH;
+        if (pr0.bottom > room - 16) window.scrollBy({ top: Math.min(pr0.top - 72, pr0.bottom - room + 24), behavior: 'smooth' });
+        const host = page.parentElement;   // .ds-pages
+        const hr = host.getBoundingClientRect(), br = book.getBoundingClientRect(), pr = page.getBoundingClientRect();
+        // 1. the book leaves the shelf and drops to the middle of where the spread will be, growing to the page's height
+        const fly = dsCopy(book, 'ds-fly');
+        fly.setAttribute('aria-expanded', 'false');
+        fly.style.left = `${br.left - hr.left}px`;
+        fly.style.top = `${br.top - hr.top}px`;
+        fly.style.width = `${br.width}px`;
+        fly.style.height = `${br.height}px`;
+        host.append(fly);
+        book.style.visibility = 'hidden';   // its slot on the shelf stays, empty, while it is out
+        const scale = Math.min(pr.height / br.height, (pr.width / 2) / br.width);
+        const dx = (pr.left + pr.width / 2) - (br.left + br.width / 2);
+        const dy = (pr.top + pr.height / 2) - (br.top + br.height / 2);
+        const at = (x, y, sc, ry) => `translate(${x}px, ${y}px) perspective(1400px) scale(${sc}) rotateY(${ry}deg)`;
+        await fly.animate([
+          { transform: at(0, 0, 1, 0) },
+          { transform: at(dx, dy, scale, 0), offset: 0.58, easing: EASE_IO },
+          { transform: at(dx, dy, scale, 90) },   // 2. it turns: only the spine faces you
+        ], { duration: 900, easing: EASE_IO, fill: 'forwards' }).finished;
+        // 3. it opens from the spine: two halves swing out to a flat spread
+        const left = dsCopy(page, 'ds-leaf is-left');
+        const right = dsCopy(page, 'ds-leaf is-right');
+        left.classList.remove('is-behind'); right.classList.remove('is-behind');
+        left.style.top = right.style.top = `${pr.top - hr.top}px`;
+        left.style.height = right.style.height = `${pr.height}px`;
+        left.style.bottom = right.style.bottom = 'auto';
+        host.append(left, right);
+        fly.parentNode && fly.parentNode.removeChild(fly);
+        const open = { duration: 700, easing: 'cubic-bezier(.2, .7, .3, 1)', fill: 'forwards' };
+        await Promise.all([
+          left.animate([{ transform: 'perspective(1400px) rotateY(88deg)' }, { transform: 'perspective(1400px) rotateY(0deg)' }], open).finished,
+          right.animate([{ transform: 'perspective(1400px) rotateY(-88deg)' }, { transform: 'perspective(1400px) rotateY(0deg)' }], open).finished,
+        ]);
+        page.classList.remove('is-behind');
+        host.removeChild(left); host.removeChild(right);
+        book.style.visibility = '';
+        dsBusy = false;
+      }
+      // closing runs the opening backwards: the pages fold shut into the spine, and the book is back on the shelf
+      async function closeDsBook(book) {
+        const page = dsPageOf(book);
+        if (reduceMotion.matches || page.hidden) { dsShut(); return; }
+        dsBusy = true;
+        const host = page.parentElement;
+        const hr = host.getBoundingClientRect(), pr = page.getBoundingClientRect();
+        const left = dsCopy(page, 'ds-leaf is-left'), right = dsCopy(page, 'ds-leaf is-right');
+        left.style.top = right.style.top = `${pr.top - hr.top}px`;
+        left.style.height = right.style.height = `${pr.height}px`;
+        left.style.bottom = right.style.bottom = 'auto';
+        host.append(left, right);
+        page.classList.add('is-behind');
+        const shut = { duration: 420, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'forwards' };
+        await Promise.all([
+          left.animate([{ transform: 'perspective(1400px) rotateY(0deg)' }, { transform: 'perspective(1400px) rotateY(90deg)' }], shut).finished,
+          right.animate([{ transform: 'perspective(1400px) rotateY(0deg)' }, { transform: 'perspective(1400px) rotateY(-90deg)' }], shut).finished,
+        ]);
+        host.removeChild(left); host.removeChild(right);
+        page.classList.remove('is-behind');
+        dsShut();
+        replay(book, 'flash');
+        dsBusy = false;
       }
       document.querySelectorAll('.ds-book').forEach((b) => b.addEventListener('click', () => openDsBook(b)));
       document.querySelectorAll('.ds-close').forEach((b) => b.addEventListener('click', () => {
         const book = document.querySelector(`.ds-book[aria-controls="${b.closest('.ds-page').id}"]`);
-        openDsBook(null);
         book.focus();
+        openDsBook(book);
       }));
       // steps appear one by one when they scroll into view
       let stepObserver = null;
