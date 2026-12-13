@@ -3061,7 +3061,7 @@
         book.setAttribute('aria-expanded', 'true');
         const page = dsPageOf(book);
         page.hidden = false;
-        if (reduceMotion.matches) return;
+        if (reduceMotion.matches) { book.style.visibility = 'hidden'; return; }
         dsBusy = true;
         page.classList.add('is-behind');
         const pr0 = page.getBoundingClientRect();
@@ -3100,8 +3100,7 @@
         ]);
         page.classList.remove('is-behind');
         host.removeChild(left); host.removeChild(right);
-        book.style.visibility = '';
-        dsBusy = false;
+        dsBusy = false;   // the book stays off the shelf while it is open
       }
       // close: the same film backwards; the left page turns back over as the cover, and the book goes back up to its shelf
       async function closeDsBook(book) {
@@ -3141,8 +3140,7 @@
       document.querySelectorAll('.ds-book').forEach((b) => b.addEventListener('click', () => openDsBook(b)));
       document.querySelectorAll('.ds-close').forEach((b) => b.addEventListener('click', () => {
         const book = document.querySelector(`.ds-book[aria-controls="${b.closest('.ds-page').id}"]`);
-        book.focus();
-        openDsBook(book);
+        openDsBook(book).then(() => book.focus());   // back on the shelf, then focus it
       }));
       // steps appear one by one when they scroll into view
       let stepObserver = null;
