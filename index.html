@@ -3013,9 +3013,13 @@
         // a short scroll is enough: open once the cover has moved up 0.8 % of the screen from where it settled
         // (about 6 px on a laptop), closed again when it is back within 0.2 %
         if (foldBase === null) foldBase = Math.min(0.6, mid);
+        // closes only on the way back up: the first pixels of a scroll down (after the hero hold opened it) must not shut it
+        const up = window.scrollY < foldLastY;
+        foldLastY = window.scrollY;
         if (mid < foldBase - 0.008 && foldOpen < 0.5) setFold(true);
-        else if (mid > foldBase - 0.002 && foldOpen >= 0.5) setFold(false);
+        else if (up && mid > foldBase - 0.002 && foldOpen >= 0.5) setFold(false);
       }
+      let foldLastY = window.scrollY;
       window.addEventListener('scroll', foldFromScroll, { passive: true });
       /* Hero hold: at the top of About, the first scroll down does not move the page; it opens the cover.
          The page stays put while it opens and a beat after (HERO_HOLD), then the next scroll moves on.
