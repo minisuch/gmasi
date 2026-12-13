@@ -421,36 +421,39 @@
 
     /* Report: space, not a rule, starts the reader section */
     .reader-card { padding-top: var(--gap-card); }
-    .reader-head { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-4); }
     .reader-badge { display: grid; width: 64px; height: 64px; flex: none; place-items: center; color: var(--ink); }
-    /* 24-hour clock: one bar per hour, longer for more reading; the hours of your type in ink. The badge sits in the middle. */
+    /* 24-hour clock: one bar per hour, longer for more reading; the hours of your type in ink */
     .reader-viz { display: grid; gap: var(--space-8); align-items: start; }
     .reader-clock { display: grid; width: min(100%, 280px); gap: var(--space-2); margin: 0; justify-items: center; }
-    .clock-wrap { position: relative; width: 100%; }
     .clock-face svg { display: block; width: 100%; height: auto; }
     .clock-face text { fill: var(--ink-60); font-size: 11px; }
-    .clock-wrap .reader-badge { position: absolute; inset: 0; margin: auto; }
     .reader-clock figcaption { text-align: center; }
-    /* Borrower card: a library checkout card. Its printed rules are drawn like a chart grid: 1px, ink-30. */
-    .checkout-card { position: relative; display: grid; width: 100%; max-width: 520px; gap: var(--space-4); padding: var(--space-8) var(--space-6) var(--space-6); border-radius: var(--r-control); background: var(--ink-10); }
-    .checkout-card::before { position: absolute; top: var(--space-3); left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--paper); content: ""; }   /* the punched hole */
-    .checkout-top { display: flex; justify-content: space-between; gap: var(--space-3); }
-    .checkout-top .label { color: var(--ink); letter-spacing: 0.08em; text-transform: uppercase; }
-    .card-name { display: flex; align-items: baseline; gap: var(--space-3); padding-bottom: var(--space-2); border-bottom: 1px solid var(--ink-30); font-size: var(--t-title); }
-    .card-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-    .card-table th, .card-table td { height: 48px; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--ink-30); font-weight: normal; text-align: left; vertical-align: middle; }
-    .card-table tr > :first-child { width: 112px; padding-left: 0; border-right: 1px solid var(--ink-30); }
-    .card-table thead th { height: auto; color: var(--ink-60); }
-    .card-table tbody th { font-size: var(--t-body); }
-    .card-table .card-value { display: inline-block; font-size: var(--t-h2); font-variant-numeric: tabular-nums; transform: rotate(-2deg); }   /* stamped, a little crooked */
-    .card-table tr:nth-child(odd) .card-value { transform: rotate(1.5deg); }
-    .card-note { display: block; color: var(--ink-60); font-size: var(--t-caption); }
-    .card-note:empty { display: none; }
-    .checkout-card .stamp { display: inline-block; padding: 2px 6px; border: var(--line) solid var(--ink); border-radius: 2px; font-size: var(--t-label); letter-spacing: 0.06em; white-space: nowrap; transform: rotate(-3deg); }
-    .checkout-card .stamp:empty { display: none; }
-    .reader-badge svg { width: 64px; height: 64px; }
-    .reader-head-text { display: grid; gap: var(--space-1); min-width: 0; }
-    .name-input { width: 7em; max-width: 100%; padding: 0; border: 0; border-bottom: var(--hair) solid var(--ink); background: transparent; color: var(--ink); }
+    /* Library card, laid out like an ID: a dither frame, the reader icon in the photo box, form lines, a rubber stamp for the type */
+    .library-card { width: 100%; max-width: 640px; padding: 10px; border-radius: 12px; background: var(--dither-25); }
+    .lc-inner {
+      position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: start; gap: var(--space-4) var(--space-6);
+      padding: var(--space-6); border-radius: 6px; background: var(--ink-10); overflow: hidden;
+    }
+    .lc-photo { display: grid; aspect-ratio: 3 / 4; place-items: center; outline: 1px solid var(--ink); outline-offset: -1px; background: var(--paper); }
+    .lc-head { display: grid; gap: var(--space-1); text-align: center; }
+    .lc-title { font-size: var(--t-title); letter-spacing: 0.08em; text-transform: uppercase; }
+    .lc-no { font-size: var(--t-label); letter-spacing: 0.06em; }
+    .lc-fields, .lc-sign, .lc-empty { grid-column: 1 / -1; }
+    .lc-fields { display: grid; gap: var(--space-3); margin: 0; }
+    .lc-fields > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--space-2); }
+    .lc-fields dt { font-size: var(--t-label); }
+    .lc-fields dd { min-width: 0; margin: 0; padding: 0 var(--space-2) 2px; border-bottom: 1px dotted var(--ink-50); font-size: var(--t-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* the printed dotted line you write on */
+    .lc-sub { color: var(--ink-60); font-size: var(--t-label); }
+    .lc-sign { display: grid; justify-items: end; gap: 2px; margin-top: var(--space-2); }
+    .lc-sign .name-input { width: 12ch; max-width: 100%; padding: 0 var(--space-2); border: 0; border-bottom: 1px dotted var(--ink-50); border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: var(--t-h2); text-align: center; transform: skewX(-12deg); }   /* signed by hand */
+    .lc-sign-label { font-size: 10px; letter-spacing: 0.04em; }
+    .lc-stamp {   /* the reader type, inked on with a rubber stamp */
+      position: absolute; right: var(--space-6); bottom: 72px; display: grid; justify-items: center; padding: var(--space-2) var(--space-4);
+      border: var(--line) solid var(--ink-60); border-radius: 50%; color: var(--ink-60); text-transform: uppercase; transform: rotate(-10deg); pointer-events: none;
+    }
+    .lc-stamp #readerType { font-size: var(--t-title); letter-spacing: 0.06em; white-space: nowrap; }
+    .lc-stamp-sub { font-size: var(--t-label); }
+    .lc-stamp-sub:empty { display: none; }    .reader-badge svg { width: 64px; height: 64px; }
     .rec-list {   /* one row of books, swiped sideways; it runs to the screen edge so the next cover peeks in */
       display: flex; gap: var(--space-2); margin: 0 calc(var(--page-x) * -1) 0 0; padding: 0 var(--page-x) var(--space-2) 0; list-style: none;
       overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; overscroll-behavior-x: contain;
@@ -738,10 +741,12 @@
       /* Report, full width: the analysis reads at headline size; picks fill the row as a grid of six */
       #view-report .reader-card { gap: var(--space-8); }
       #view-report .reader-badge, #view-report .reader-badge svg { width: 88px; height: 88px; }
-      #view-report .reader-viz { grid-template-columns: 320px minmax(0, 560px); justify-content: start; column-gap: var(--space-12); }
+      #view-report .reader-viz { grid-template-columns: 320px minmax(0, 640px); justify-content: start; align-items: center; column-gap: var(--space-12); }
+      #view-report .lc-inner { grid-template-columns: 136px minmax(0, 1fr); }
+      #view-report .lc-photo { grid-row: 1 / 4; }
+      #view-report .lc-fields, #view-report .lc-sign, #view-report .lc-empty { grid-column: 2; }
+      #view-report .lc-head { text-align: left; }
       #view-report .reader-clock { width: 320px; }
-      #view-report .reader-head { gap: var(--space-6); }
-      #view-report #readerType { font-size: var(--t-display); line-height: 1.15; }
       #view-report .reader-card > p.title { font-size: var(--t-h2); }
       .rec-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4); margin-right: 0; padding-right: 0; overflow: visible; }
       .rec-list li { width: auto; }
@@ -1025,38 +1030,32 @@
         </section>
 
         <section class="section reader-card span-5" aria-label="Reader type">
-          <div class="reader-head">
-            <div class="reader-head-text">
-              <p class="label"><label class="sr-only" for="nameInput">Your name</label><input class="name-input" id="nameInput" maxlength="12" value="Reader"> is</p>
-              <p class="title" id="readerType"></p>
-              <p class="caption" id="readerWhy" hidden></p>
-            </div>
-          </div>
-          <!-- When you read (a 24-hour clock) and what you read (a library checkout card, one date stamp per reading) -->
+          <!-- When you read (a 24-hour clock) and who you are as a reader (a library card, like an ID: icon in the photo box) -->
           <div class="reader-viz">
             <figure class="reader-clock">
-              <div class="clock-wrap">
-                <div class="clock-face" id="readerClock" role="img" aria-label="Reading time by hour of the day"></div>
-                <span class="reader-badge" id="readerBadge" aria-hidden="true"></span>
-              </div>
+              <div class="clock-face" id="readerClock" role="img" aria-label="Reading time by hour of the day"></div>
               <figcaption class="caption" id="clockNote" hidden></figcaption>
             </figure>
-            <!-- Borrower card: a library checkout card printed with your reading traits (nothing Shelf or Report already shows) -->
-            <section class="checkout-card" aria-labelledby="checkoutTitle">
-              <div class="checkout-top"><span class="label">Folio library</span><h3 class="label" id="checkoutTitle">Borrower card</h3></div>
-              <p class="card-name"><span class="label">Name</span><span id="checkoutName"></span></p>
-              <table class="card-table">
-                <thead><tr><th class="label" scope="col">Stamp</th><th class="label" scope="col">Record</th></tr></thead>
-                <tbody>
-                  <tr><td><span class="stamp" id="cardSince"></span></td><th scope="row">Member since</th></tr>
-                  <tr><td><span class="card-value" id="cardStart">–</span></td><th scope="row">Usual start</th></tr>
-                  <tr><td><span class="card-value" id="cardLongest">–</span></td><th scope="row">Longest sitting<span class="card-note" id="cardLongestBook"></span></th></tr>
-                  <tr><td><span class="card-value" id="cardLight">–</span></td><th scope="row">Light at <span id="cardLightHours">your hours</span></th></tr>
-                  <tr class="card-blank" aria-hidden="true"><td></td><td></td></tr>
-                  <tr class="card-blank" aria-hidden="true"><td></td><td></td></tr>
-                </tbody>
-              </table>
-              <p class="caption" id="cardEmpty" hidden>Your first reading stamps this card.</p>
+            <section class="library-card" aria-labelledby="checkoutTitle">
+              <div class="lc-inner">
+                <div class="lc-photo"><span class="reader-badge" id="readerBadge" aria-hidden="true"></span></div>
+                <div class="lc-head">
+                  <h3 class="lc-title" id="checkoutTitle">Folio library card</h3>
+                  <p class="lc-no" id="cardNo">No. –</p>
+                </div>
+                <dl class="lc-fields">
+                  <div><dt>Member since</dt><dd id="cardSince">–</dd></div>
+                  <div><dt>Usual start</dt><dd id="cardStart">–</dd></div>
+                  <div><dt>Longest sitting</dt><dd><span id="cardLongest">–</span> <span class="lc-sub" id="cardLongestBook"></span></dd></div>
+                  <div><dt>Light at <span id="cardLightHours">your hours</span></dt><dd id="cardLight">–</dd></div>
+                </dl>
+                <p class="caption lc-empty" id="cardEmpty" hidden>Your first reading fills in this card.</p>
+                <div class="lc-sign">
+                  <label class="sr-only" for="nameInput">Your name</label><input class="name-input" id="nameInput" maxlength="12" value="Reader">
+                  <span class="lc-sign-label">Signature of holder</span>
+                </div>
+                <p class="lc-stamp" aria-label="Reader type"><span id="readerType"></span><span class="lc-stamp-sub" id="readerWhy"></span></p>
+              </div>
             </section>
           </div>
           <hr class="rule">
@@ -2783,10 +2782,10 @@
         });
         const [typeKey, typeSeconds] = Object.entries(hours).sort((a, b) => b[1] - a[1])[0];
         const type = READER_TYPES[typeSeconds > 0 ? typeKey : 'evening'];
-        $('#readerType').textContent = typeSeconds > 0 ? `${type.name}.` : 'just getting started.';
+        $('#readerType').textContent = typeSeconds > 0 ? type.name.replace(/^an? /, '') : 'new reader';   // the stamp on the card
         const allSeconds = Object.values(hours).reduce((a, b) => a + b, 0);
-        $('#readerWhy').hidden = !(typeSeconds > 0);   // why this type: the time of day you read most
-        if (typeSeconds > 0) $('#readerWhy').textContent = `You read most ${type.when}, ${type.hours} (${Math.round((typeSeconds / allSeconds) * 100)}% of your time).`;
+        // why this type, under it on the stamp: those hours and their share of your reading
+        $('#readerWhy').textContent = typeSeconds > 0 ? `${type.hours}, ${Math.round((typeSeconds / allSeconds) * 100)}%` : '';
         const badgeKey = typeSeconds > 0 ? typeKey : 'start';
         if ($('#readerBadge').dataset.key !== badgeKey) { $('#readerBadge').innerHTML = readerIcon(badgeKey); $('#readerBadge').dataset.key = badgeKey; }
         renderReaderClock(typeSeconds > 0 ? typeKey : null);
@@ -2841,13 +2840,13 @@
         $('#clockNote').hidden = Boolean(max);   // the 0/6/12/18 marks already say what the clock is; it speaks only while empty
         $('#clockNote').textContent = 'Your reading hours draw here after your first session.';
       }
-      /* Library card: when you usually start, your longest sitting, and the light you keep in your hours */
-      const stampFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-digit' });
+      /* Library card: card number and member since (your first reading), usual start, longest sitting, the light you keep in your hours */
+      const sinceFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
       function renderCheckoutCard(typeKey, type) {
-        $('#checkoutName').textContent = state.name;
         const sessions = allSessions();
         if (!sessions.length) {
-          $('#cardSince').textContent = '';
+          $('#cardNo').textContent = 'No. –';
+          $('#cardSince').textContent = '–';
           $('#cardEmpty').hidden = false;
           ['#cardStart', '#cardLongest', '#cardLight'].forEach((id) => { $(id).textContent = '–'; });
           $('#cardLongestBook').textContent = '';
@@ -2856,7 +2855,9 @@
         }
         $('#cardEmpty').hidden = true;
         const first = sessions.reduce((a, b) => (new Date(a.startedAt) < new Date(b.startedAt) ? a : b));
-        $('#cardSince').textContent = stampFormat.format(new Date(first.startedAt)).toUpperCase();
+        const since = new Date(first.startedAt);
+        $('#cardSince').textContent = sinceFormat.format(since);
+        $('#cardNo').textContent = `No. FL-${since.getFullYear()}${pad(since.getMonth() + 1)}${pad(since.getDate())}`;   // card number: the day you joined
         // usual start: the average clock time, taken around the clock so 23:50 and 00:10 average to midnight
         let x = 0, y = 0;
         sessions.forEach((s) => {
@@ -3120,7 +3121,6 @@
       $('#nameInput').addEventListener('input', (event) => {
         state.name = event.target.value.trim() || 'Reader';
         store.set('folio-name', state.name);
-        $('#checkoutName').textContent = state.name;   // the card is made out to you
       });
       $('#shareForm').addEventListener('submit', (event) => { event.preventDefault(); makeQr($('#shareUrl').value.trim()); });
       // no Make QR button: the code appears by itself once a usable address has been typed (Enter still works)
