@@ -444,15 +444,16 @@
     .lc-fields dt { font-size: var(--t-label); }
     .lc-fields dd { min-width: 0; margin: 0; padding: 0 var(--space-2) 2px; border-bottom: 1px dotted var(--ink-50); font-size: var(--t-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* the printed dotted line you write on */
     .lc-sub { color: var(--ink-60); font-size: var(--t-label); }
-    .lc-sign { display: grid; min-height: 132px; align-content: end; justify-items: end; gap: 2px; margin-top: var(--space-2); }   /* room above the name for the stamp */
+    .lc-sign { display: grid; justify-items: end; gap: 2px; margin-top: var(--space-2); }
     .lc-sign .name-input { width: 12ch; max-width: 100%; padding: 0 var(--space-2); border: 0; border-bottom: 1px dotted var(--ink-50); border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: var(--t-h2); text-align: center; transform: skewX(-12deg); }   /* signed by hand */
     .lc-sign-label { font-size: 10px; letter-spacing: 0.04em; }
     .lc-stamp {   /* the reader type, inked on with a rubber stamp */
-      position: absolute; right: var(--space-6); bottom: 76px; display: grid; justify-items: center; gap: 2px; padding: var(--space-3) var(--space-6);
+      position: absolute; right: 4px; bottom: 64px; display: grid; justify-items: center; gap: 2px; padding: var(--space-3) var(--space-6);
       border: var(--line) solid var(--ink-60); border-radius: 50%; color: var(--ink-60); text-transform: uppercase; transform: rotate(-10deg); pointer-events: none;
     }
-    .lc-stamp #readerType { font-size: var(--t-title); letter-spacing: 0.06em; white-space: nowrap; }
-    .lc-stamp-sub { font-size: var(--t-label); }
+    .lc-stamp #readerType { font-size: var(--t-body); letter-spacing: 0.06em; white-space: nowrap; }   /* stamped over the printed lines, above the signature */
+    .lc-stamp-sub { font-size: 10px; white-space: nowrap; }
+    @media (min-width: 600px) { .lc-stamp { right: var(--space-6); bottom: 70px; } .lc-stamp #readerType { font-size: var(--t-title); } .lc-stamp-sub { font-size: var(--t-label); } }
     .lc-stamp-sub:empty { display: none; }    .reader-badge svg { width: 64px; height: 64px; }
     .rec-list {   /* one row of books, swiped sideways; it runs to the screen edge so the next cover peeks in */
       display: flex; gap: var(--space-2); margin: 0 calc(var(--page-x) * -1) 0 0; padding: 0 var(--page-x) var(--space-2) 0; list-style: none;
