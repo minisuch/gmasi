@@ -427,6 +427,7 @@
     .reader-clock { display: grid; width: min(100%, 280px); gap: var(--space-2); margin: 0; justify-items: center; }
     .clock-face svg { display: block; width: 100%; height: auto; }
     .clock-face text { fill: var(--ink-60); font-size: 11px; }
+    .clock-face text.clock-now { fill: var(--ink); font-size: 24px; font-variant-numeric: tabular-nums; }
     .reader-clock figcaption { text-align: center; }
     /* Library card, laid out like an ID: a dither frame, the reader icon in the photo box, form lines, a rubber stamp for the type */
     .library-card { width: 100%; max-width: 640px; padding: 10px; border-radius: 12px; background: var(--dither-25); }
@@ -2808,6 +2809,9 @@
       /* 24-hour reading clock: every session's time is split over the clock hours it ran through */
       const TYPE_HOURS = { dawn: [0, 5], morning: [5, 10], day: [10, 17], evening: [17, 21], night: [21, 24] };
       function renderReaderClock(typeKey) {
+        state.clockType = typeKey;
+        const now = new Date();
+        state.clockMinute = now.getMinutes();
         const byHour = Array(24).fill(0);
         allSessions().forEach((s) => {
           let t = new Date(s.startedAt);
@@ -2835,8 +2839,14 @@
           const a = (h / 24) * 2 * Math.PI - Math.PI / 2;
           return `<text x="${(c + 131 * Math.cos(a)).toFixed(1)}" y="${(c + 131 * Math.sin(a)).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${h}</text>`;
         }).join('');
+        // now: the time in the middle and a small ink pointer on the rim, so you see where today sits against your hours
+        const na = ((now.getHours() + now.getMinutes() / 60) / 24) * 2 * Math.PI - Math.PI / 2;
+        const tip = pt(rMax + 2, na), l = pt(rMax + 11, na - 0.045), r = pt(rMax + 11, na + 0.045);
+        const nowMark = `<path d="M${tip}L${l}L${r}Z" fill="var(--ink)"/>`
+          + `<text class="clock-now" x="${c}" y="${c - 4}" text-anchor="middle" dominant-baseline="central">${pad(now.getHours())}:${pad(now.getMinutes())}</text>`
+          + `<text x="${c}" y="${c + 18}" text-anchor="middle" dominant-baseline="central">NOW</text>`;
         // grid only: the inner ring the bars stand on and a faint ring for the longest bar
-        $('#readerClock').innerHTML = `<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r0}" fill="none" stroke="var(--ink-30)" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${c}" cy="${c}" r="${rMax}" fill="none" stroke="var(--ink-10)" stroke-width="1"/>${bars}${ticks}</svg>`;
+        $('#readerClock').innerHTML = `<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r0}" fill="none" stroke="var(--ink-30)" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${c}" cy="${c}" r="${rMax}" fill="none" stroke="var(--ink-10)" stroke-width="1"/>${bars}${ticks}${nowMark}</svg>`;
         $('#readerClock').setAttribute('aria-label', max ? `Reading time by hour. Most at ${pad(byHour.indexOf(max))}:00.` : 'Reading time by hour: nothing yet.');
         $('#clockNote').hidden = Boolean(max);   // the 0/6/12/18 marks already say what the clock is; it speaks only while empty
         $('#clockNote').textContent = 'Your reading hours draw here after your first session.';
@@ -3656,6 +3666,9 @@
           } else if (state.active.seconds % 10 === 0 && state.on) store.set('folio-active', state.active);
         }
         if (state.view === 'light') renderLight();
+        // the reading clock shows the time now: redraw it when the minute turns
+        const minute = new Date().getMinutes();
+        if (state.view === 'report' && minute !== state.clockMinute) renderReaderClock(state.clockType);
       }, 1000);
       setInterval(() => {
         if (state.active) {     // the graph records only during a reading session
