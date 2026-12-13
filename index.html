@@ -582,6 +582,7 @@
       .detail-cover + .credit { width: 168px; text-align: left; }
       /* Light sections: title across; controls left, the big card right; presets across */
       .panel-card { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; align-items: start; }
+      .panel-card[aria-labelledby="lampTitle"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* Lamp: LED power and Brightness half and half */
       .panel-card > .section-head { grid-column: 1 / -1; }
       .panel-card > .control-block, .panel-card > .session-form { grid-column: 1; grid-row: 2; }
       .panel-card > .slider-card, .panel-card > .today-panel { grid-column: 2; grid-row: 2; }
