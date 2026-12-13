@@ -444,11 +444,11 @@
     .lc-fields dt { font-size: var(--t-label); }
     .lc-fields dd { min-width: 0; margin: 0; padding: 0 var(--space-2) 2px; border-bottom: 1px dotted var(--ink-50); font-size: var(--t-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* the printed dotted line you write on */
     .lc-sub { color: var(--ink-60); font-size: var(--t-label); }
-    .lc-sign { display: grid; justify-items: end; gap: 2px; margin-top: var(--space-2); }
+    .lc-sign { display: grid; min-height: 72px; align-content: end; justify-items: end; gap: 2px; margin-top: var(--space-2); }   /* the stamp sits to its left */
     .lc-sign .name-input { width: 12ch; max-width: 100%; padding: 0 var(--space-2); border: 0; border-bottom: 1px dotted var(--ink-50); border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: var(--t-h2); text-align: center; transform: skewX(-12deg); }   /* signed by hand */
     .lc-sign-label { font-size: 10px; letter-spacing: 0.04em; }
     .lc-stamp {   /* the reader type, inked on with a rubber stamp */
-      position: absolute; right: var(--space-6); bottom: 72px; display: grid; justify-items: center; padding: var(--space-2) var(--space-4);
+      position: absolute; left: var(--space-6); bottom: var(--space-6); display: grid; justify-items: center; gap: 2px; padding: var(--space-3) var(--space-6);
       border: var(--line) solid var(--ink-60); border-radius: 50%; color: var(--ink-60); text-transform: uppercase; transform: rotate(-10deg); pointer-events: none;
     }
     .lc-stamp #readerType { font-size: var(--t-title); letter-spacing: 0.06em; white-space: nowrap; }
@@ -746,6 +746,7 @@
       #view-report .lc-photo { grid-row: 1 / 4; }
       #view-report .lc-fields, #view-report .lc-sign, #view-report .lc-empty { grid-column: 2; }
       #view-report .lc-head { text-align: left; }
+      #view-report .lc-stamp { left: calc(var(--space-6) + 136px + var(--space-6)); }   /* under the fields, beside the signature */
       #view-report .reader-clock { width: 320px; }
       #view-report .reader-card > p.title { font-size: var(--t-h2); }
       .rec-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4); margin-right: 0; padding-right: 0; overflow: visible; }
@@ -1047,7 +1048,7 @@
                   <div><dt>Member since</dt><dd id="cardSince">–</dd></div>
                   <div><dt>Usual start</dt><dd id="cardStart">–</dd></div>
                   <div><dt>Longest sitting</dt><dd><span id="cardLongest">–</span> <span class="lc-sub" id="cardLongestBook"></span></dd></div>
-                  <div><dt>Light at <span id="cardLightHours">your hours</span></dt><dd id="cardLight">–</dd></div>
+                  <div><dt>Usual brightness</dt><dd><span id="cardLight">–</span> <span class="lc-sub" id="cardLightHours"></span></dd></div>
                 </dl>
                 <p class="caption lc-empty" id="cardEmpty" hidden>Your first reading fills in this card.</p>
                 <div class="lc-sign">
@@ -2785,7 +2786,7 @@
         $('#readerType').textContent = typeSeconds > 0 ? type.name.replace(/^an? /, '') : 'new reader';   // the stamp on the card
         const allSeconds = Object.values(hours).reduce((a, b) => a + b, 0);
         // why this type, under it on the stamp: those hours and their share of your reading
-        $('#readerWhy').textContent = typeSeconds > 0 ? `${type.hours}, ${Math.round((typeSeconds / allSeconds) * 100)}%` : '';
+        $('#readerWhy').textContent = typeSeconds > 0 ? `${Math.round((typeSeconds / allSeconds) * 100)}% read ${type.when}` : '';   // share of reading time
         const badgeKey = typeSeconds > 0 ? typeKey : 'start';
         if ($('#readerBadge').dataset.key !== badgeKey) { $('#readerBadge').innerHTML = readerIcon(badgeKey); $('#readerBadge').dataset.key = badgeKey; }
         renderReaderClock(typeSeconds > 0 ? typeKey : null);
@@ -2850,7 +2851,7 @@
           $('#cardEmpty').hidden = false;
           ['#cardStart', '#cardLongest', '#cardLight'].forEach((id) => { $(id).textContent = '–'; });
           $('#cardLongestBook').textContent = '';
-          $('#cardLightHours').textContent = 'your hours';
+          $('#cardLightHours').textContent = '';
           return;
         }
         $('#cardEmpty').hidden = true;
@@ -2882,7 +2883,7 @@
           });
         });
         $('#cardLight').textContent = lit.length ? `${Math.round(lit.reduce((a, b) => a + b, 0) / lit.length)}%` : '–';
-        $('#cardLightHours').textContent = typeKey ? type.hours : 'all hours';
+        $('#cardLightHours').textContent = lit.length ? (typeKey ? type.when : 'at all hours') : '';   // the lamp's brightness, in the hours of your type
       }
 
       /* ---------- routing ---------- */
