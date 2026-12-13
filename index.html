@@ -502,8 +502,6 @@
     .ds-book { width: auto; flex: 1 1 0; min-width: 0; max-width: 84px; padding: var(--space-2) var(--space-1) var(--space-2) var(--space-2); cursor: pointer; font: inherit; color: var(--ink); text-align: left; }   /* phones: four books always fit on one plank */
     .ds-book .book-title { font-size: 11px; overflow-wrap: normal; -webkit-line-clamp: 3; }
     .ds-book:hover, .ds-book:focus-visible { transform: translateY(calc(var(--space-1) * -1)); }
-    .ds-book[aria-expanded="true"] { --cover: var(--ink) !important; color: var(--paper); transform: translateY(calc(var(--space-2) * -1)); }   /* the open book is pulled up and inverted */
-    .ds-book[aria-expanded="true"] .book-time { color: var(--paper); }
     .ds-shelf.ds-wait .ds-book { visibility: hidden; }
     .ds-pages { perspective: 1600px; }
     .ds-page { padding: var(--space-6); border: var(--line) solid var(--ink); border-left-width: 6px; background: var(--paper); transform-origin: left center; }   /* an open page: the thick left edge is the spine side */
@@ -3040,6 +3038,19 @@
         return { left: mk('left'), right: mk('right'), pb };
       }
       const P = 'perspective(1600px)';
+      function dsGeom(bk, pb) {
+        const half = pb.width / 2;
+        let h = pb.height, w = h * bk.width / bk.height;
+        if (w > half) { w = half; h = w * bk.height / bk.width; }
+        const top = Math.max(0, (pb.height - h) / 2);   // centred on the spread's height
+        const bot = Math.max(0, pb.height - h - top);
+        const side = half - w;
+        return {
+          book: { left: pb.left + half, top: pb.top + top, width: w, height: h },
+          rightSmall: `inset(${top}px ${side}px ${bot}px 50%)`, rightFull: 'inset(0px 0px 0px 50%)',
+          leftSmall: `inset(${top}px 50% ${bot}px ${side}px)`, leftFull: 'inset(0px 50% 0px 0px)',
+        };
+      }
       // open: the book drops from the shelf onto the right-hand page, then its cover turns over to the left like a real cover
       async function openDsBook(book) {
         if (dsBusy) return;
@@ -3061,25 +3072,32 @@
         const host = page.parentElement;   // .ds-pages
         const from = dsBox(book, host);
         const { left, right, pb } = dsLeaves(page, host);
-        const spread = { left: pb.left + pb.width / 2, top: pb.top, width: pb.width / 2, height: pb.height };   // the right-hand page
-        // 1. the closed book drops from the shelf and lands on the right-hand page, at its size
+        const g = dsGeom(from, pb);
+        // 1. the closed book drops from the shelf onto the right-hand page, keeping its own proportions
         const fly = dsCopy(book, 'ds-fly');
         fly.setAttribute('aria-expanded', 'false');
         Object.assign(fly.style, px(from));
         host.append(fly);
         book.style.visibility = 'hidden';   // its slot on the shelf stays empty while it is out
-        await fly.animate([px(from), px(spread)], { duration: 640, easing: EASE_IO, fill: 'forwards' }).finished;
-        Object.assign(fly.style, px(spread));
-        // 2. the first page lies under the cover; the cover turns over to the left, hinged on the spine
+        await fly.animate([px(from), px(g.book)], { duration: 640, easing: EASE_IO, fill: 'forwards' }).finished;
+        Object.assign(fly.style, px(g.book));
+        // 2. the first page lies under the cover, at the book's size; the cover turns over to the left, hinged on the spine,
+        //    and while it turns the pages grow out to the full spread
         right.style.zIndex = 3;
+        right.style.clipPath = g.rightSmall;
         host.insertBefore(right, fly);
+        const grow = right.animate([{ clipPath: g.rightSmall }, { clipPath: g.rightFull }], { duration: 800, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
         await fly.animate([{ transform: `${P} rotateY(0deg)` }, { transform: `${P} rotateY(-90deg)` }],
           { duration: 360, easing: 'cubic-bezier(.5, 0, .9, .6)', fill: 'forwards' }).finished;
         host.removeChild(fly);
-        // ...and, past upright, it comes down as the left-hand page
+        // ...and, past upright, it comes down as the left-hand page, growing as it lands
+        left.style.clipPath = g.leftSmall;
         host.append(left);
-        await left.animate([{ transform: `${P} rotateY(90deg)` }, { transform: `${P} rotateY(0deg)` }],
-          { duration: 440, easing: 'cubic-bezier(.1, .4, .3, 1)', fill: 'forwards' }).finished;
+        await Promise.all([
+          left.animate([{ transform: `${P} rotateY(90deg)`, clipPath: g.leftSmall }, { transform: `${P} rotateY(0deg)`, clipPath: g.leftFull }],
+            { duration: 440, easing: 'cubic-bezier(.1, .4, .3, 1)', fill: 'forwards' }).finished,
+          grow.finished,
+        ]);
         page.classList.remove('is-behind');
         host.removeChild(left); host.removeChild(right);
         book.style.visibility = '';
@@ -3092,26 +3110,30 @@
         dsBusy = true;
         const host = page.parentElement;
         const { left, right, pb } = dsLeaves(page, host);
-        const spread = { left: pb.left + pb.width / 2, top: pb.top, width: pb.width / 2, height: pb.height };
+        const to = dsBox(book, host);
+        const g = dsGeom(to, pb);
         right.style.zIndex = 3;
         host.append(right, left);
         page.classList.add('is-behind');
         book.style.visibility = 'hidden';
-        await left.animate([{ transform: `${P} rotateY(0deg)` }, { transform: `${P} rotateY(90deg)` }],
+        const shrink = right.animate([{ clipPath: g.rightFull }, { clipPath: g.rightSmall }], { duration: 760, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
+        await left.animate([{ transform: `${P} rotateY(0deg)`, clipPath: g.leftFull }, { transform: `${P} rotateY(90deg)`, clipPath: g.leftSmall }],
           { duration: 360, easing: 'cubic-bezier(.5, 0, .9, .6)', fill: 'forwards' }).finished;
         host.removeChild(left);
         const fly = dsCopy(book, 'ds-fly');
         fly.setAttribute('aria-expanded', 'false');
         fly.style.visibility = 'visible';
-        Object.assign(fly.style, px(spread));
+        Object.assign(fly.style, px(g.book));
         host.append(fly);
-        await fly.animate([{ transform: `${P} rotateY(-90deg)` }, { transform: `${P} rotateY(0deg)` }],
-          { duration: 400, easing: 'cubic-bezier(.1, .4, .3, 1)', fill: 'forwards' }).finished;
+        await Promise.all([
+          fly.animate([{ transform: `${P} rotateY(-90deg)` }, { transform: `${P} rotateY(0deg)` }],
+            { duration: 400, easing: 'cubic-bezier(.1, .4, .3, 1)', fill: 'forwards' }).finished,
+          shrink.finished,
+        ]);
         host.removeChild(right);
         page.hidden = true;
         page.classList.remove('is-behind');
-        const to = dsBox(book, host);
-        await fly.animate([px(spread), px(to)], { duration: 560, easing: EASE_IO, fill: 'forwards' }).finished;
+        await fly.animate([px(g.book), px(dsBox(book, host))], { duration: 560, easing: EASE_IO, fill: 'forwards' }).finished;
         host.removeChild(fly);
         dsShut();
         dsBusy = false;
