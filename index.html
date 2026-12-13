@@ -1023,7 +1023,7 @@
             <span class="quote-art" id="quoteArt" aria-hidden="true"></span>
           </div>
           <hr class="rule">
-          <p class="title">Readers like you also read</p>
+          <p class="title" id="recTitle">Readers like you also read</p>
           <ul class="rec-list" id="recList"></ul>
           <p class="caption credit" id="recCredit" hidden>Book covers from Google Books and Open Library.</p>
         </section>
@@ -1365,11 +1365,11 @@
       const COVERS = ['var(--paper)', 'var(--ink-10)'];   // plain covers alternate paper / light gray
 
       const READER_TYPES = {
-        dawn: { name: 'a dawn thinker', when: 'before dawn', hours: '0–5 am', quote: 'Only that day dawns to which we are awake. There is more day to dawn.', source: 'Henry David Thoreau, Walden', books: [['Demian', 'Hermann Hesse'], ['The Stranger', 'Albert Camus'], ['The Old Man and the Sea', 'Ernest Hemingway'], ['Siddhartha', 'Hermann Hesse'], ['The Myth of Sisyphus', 'Albert Camus'], ['Letters to a Young Poet', 'Rainer Maria Rilke']] },
-        morning: { name: 'a morning-routine reader', when: 'in the morning', hours: '5–10 am', quote: 'Early to bed and early to rise, makes a man healthy, wealthy, and wise.', source: 'Benjamin Franklin, Poor Richard’s Almanack', books: [['Atomic Habits', 'James Clear'], ['The Miracle Morning', 'Hal Elrod'], ['Walden', 'Henry David Thoreau'], ['Deep Work', 'Cal Newport'], ['Daily Rituals', 'Mason Currey'], ['The Power of Habit', 'Charles Duhigg']] },
-        day: { name: 'a daytime explorer', when: 'in the daytime', hours: '10 am–5 pm', quote: 'Not all those who wander are lost.', source: 'J.R.R. Tolkien, The Fellowship of the Ring', books: [['Sapiens', 'Yuval Noah Harari'], ['Cosmos', 'Carl Sagan'], ['Guns, Germs, and Steel', 'Jared Diamond'], ['A Short History of Nearly Everything', 'Bill Bryson'], ['Into the Wild', 'Jon Krakauer'], ['The Selfish Gene', 'Richard Dawkins']] },
-        evening: { name: 'an evening unwinder', when: 'in the evening', hours: '5–9 pm', quote: 'One loves the sunset, when one is so sad.', source: 'Antoine de Saint-Exupéry, The Little Prince', books: [['The Miracles of the Namiya General Store', 'Keigo Higashino'], ['The Little Prince', 'Antoine de Saint-Exupéry'], ['The Second Chance Convenience Store', 'Kim Ho-yeon'], ['Kitchen', 'Banana Yoshimoto'], ['Before the Coffee Gets Cold', 'Toshikazu Kawaguchi'], ['Norwegian Wood', 'Haruki Murakami']] },
-        night: { name: 'a night-owl reader', when: 'at night', hours: '9 pm–midnight', quote: 'We are such stuff as dreams are made on, and our little life is rounded with a sleep.', source: 'William Shakespeare, The Tempest', books: [['Almond', 'Sohn Won-pyung'], ['The Dallergut Dream Department Store', 'Lee Mi-ye'], ['Pachinko', 'Min Jin Lee'], ['Kafka on the Shore', 'Haruki Murakami'], ['The Night Circus', 'Erin Morgenstern'], ['Human Acts', 'Han Kang']] }
+        dawn: { picks: 'Other dawn thinkers are reading', name: 'a dawn thinker', when: 'before dawn', hours: '0–5 am', quote: 'Only that day dawns to which we are awake. There is more day to dawn.', source: 'Henry David Thoreau, Walden', books: [['Demian', 'Hermann Hesse'], ['The Stranger', 'Albert Camus'], ['The Old Man and the Sea', 'Ernest Hemingway'], ['Siddhartha', 'Hermann Hesse'], ['The Myth of Sisyphus', 'Albert Camus'], ['Letters to a Young Poet', 'Rainer Maria Rilke']] },
+        morning: { picks: 'Other morning-routine readers are reading', name: 'a morning-routine reader', when: 'in the morning', hours: '5–10 am', quote: 'Early to bed and early to rise, makes a man healthy, wealthy, and wise.', source: 'Benjamin Franklin, Poor Richard’s Almanack', books: [['Atomic Habits', 'James Clear'], ['The Miracle Morning', 'Hal Elrod'], ['Walden', 'Henry David Thoreau'], ['Deep Work', 'Cal Newport'], ['Daily Rituals', 'Mason Currey'], ['The Power of Habit', 'Charles Duhigg']] },
+        day: { picks: 'Other daytime explorers are reading', name: 'a daytime explorer', when: 'in the daytime', hours: '10 am–5 pm', quote: 'Not all those who wander are lost.', source: 'J.R.R. Tolkien, The Fellowship of the Ring', books: [['Sapiens', 'Yuval Noah Harari'], ['Cosmos', 'Carl Sagan'], ['Guns, Germs, and Steel', 'Jared Diamond'], ['A Short History of Nearly Everything', 'Bill Bryson'], ['Into the Wild', 'Jon Krakauer'], ['The Selfish Gene', 'Richard Dawkins']] },
+        evening: { picks: 'Other evening unwinders are reading', name: 'an evening unwinder', when: 'in the evening', hours: '5–9 pm', quote: 'One loves the sunset, when one is so sad.', source: 'Antoine de Saint-Exupéry, The Little Prince', books: [['The Miracles of the Namiya General Store', 'Keigo Higashino'], ['The Little Prince', 'Antoine de Saint-Exupéry'], ['The Second Chance Convenience Store', 'Kim Ho-yeon'], ['Kitchen', 'Banana Yoshimoto'], ['Before the Coffee Gets Cold', 'Toshikazu Kawaguchi'], ['Norwegian Wood', 'Haruki Murakami']] },
+        night: { picks: 'Other night owls are reading', name: 'a night-owl reader', when: 'at night', hours: '9 pm–midnight', quote: 'We are such stuff as dreams are made on, and our little life is rounded with a sleep.', source: 'William Shakespeare, The Tempest', books: [['Almond', 'Sohn Won-pyung'], ['The Dallergut Dream Department Store', 'Lee Mi-ye'], ['Pachinko', 'Min Jin Lee'], ['Kafka on the Shore', 'Haruki Murakami'], ['The Night Circus', 'Erin Morgenstern'], ['Human Acts', 'Han Kang']] }
       };
 
       // Named lights. Each kind of book (genre) points to at most one preset, which the Reading card suggests.
@@ -2768,6 +2768,7 @@
         if ($('#quoteArt').dataset.key !== badgeKey) { $('#quoteArt').innerHTML = quoteArt(badgeKey); $('#quoteArt').dataset.key = badgeKey; }
         if ($('#readerBadge').dataset.key !== badgeKey) { $('#readerBadge').innerHTML = readerIcon(badgeKey); $('#readerBadge').dataset.key = badgeKey; }
         if (document.activeElement !== $('#nameInput')) $('#nameInput').value = state.name;
+        $('#recTitle').textContent = typeSeconds > 0 ? type.picks : 'New readers often start with';   // the picks are named after your reading type
         let anyCover = false;
         $('#recList').replaceChildren(...type.books.map(([t, author]) => {
           const li = el('li');
