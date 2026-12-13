@@ -495,6 +495,31 @@
     .about-card .steps strong { font-size: var(--t-h2); }
     .about-card .steps li div > span { margin-top: var(--space-1); font-size: var(--t-body); }
     .about-card .qr-row .hint { font-size: var(--t-body); }
+    /* Design system section (About, last) */
+    .ds { margin-top: var(--gap-section); }
+    .ds-grid { display: grid; gap: var(--gap-group); }
+    .ds-group { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
+    .ds-group ul { display: grid; margin: 0; padding: 0; list-style: none; }
+    .ds-swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); }
+    .ds-swatches li { display: grid; gap: var(--space-1); }
+    .ds-chip { display: block; height: 56px; border: var(--hair) solid var(--ink); }
+    .ds-name { font-size: var(--t-body); }
+    .ds-type { gap: var(--space-3); }
+    .ds-type li { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: baseline; gap: var(--space-3); }
+    .ds-type li > span:last-child { overflow: hidden; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+    .ds-space { gap: var(--space-2); }
+    .ds-space li { display: grid; grid-template-columns: 32px auto; align-items: center; gap: var(--space-3); }
+    .ds-bar { display: block; height: 16px; background: var(--ink); }
+    .ds-shapes { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-6); margin-top: var(--space-2); }
+    .ds-shapes > div { display: grid; gap: var(--space-2); }
+    .ds-box { display: block; width: 48px; height: 48px; border: var(--border); border-radius: var(--radius); }
+    .ds-line { display: block; width: 72px; border-top: var(--line) solid var(--ink); }
+    .ds-line.is-hair { border-top: var(--hair) dashed var(--ink-30); }
+    .ds-comp { display: grid; gap: var(--space-2); }
+    .ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+    .ds-presets .preset-tile { width: 160px; }
+    .ds-slider { flex-wrap: nowrap; gap: var(--space-4); }
+    .ds-slider .range { flex: 1; min-width: 0; }
     /* Open on your phone waits (hidden) until How to use is written, then its QR and form fade in as its title types */
     .about-card .qr-frame, .about-card .share-form { transition: opacity 500ms ease-out; }
     .about-card.card-wait .qr-frame, .about-card.card-wait .share-form { opacity: 0; }
@@ -557,7 +582,7 @@
       .about-hero, .about-keywords { margin-bottom: 0; }
       /* Three keywords fills a screen too (below the 56 px header), title and line centred together like the hero */
       .keywords-pin { min-height: calc(100vh - 56px); align-content: center; }
-      .about-grid { min-height: calc(100vh - 56px); margin-bottom: calc(var(--space-12) * -1); align-content: center; align-items: start; }   /* eats the page's bottom padding so it fills the last screen exactly: same gap above and below */   /* How to use + Open on your phone: one screen, centred */   /* truly centred: the same gap above and below */
+      .about-grid { min-height: calc(100vh - 56px); align-content: center; align-items: start; }   /* eats the page's bottom padding so it fills the last screen exactly: same gap above and below */   /* How to use + Open on your phone: one screen, centred */   /* truly centred: the same gap above and below */
       /* the first screen is only the headline and the cover: the hero fills the window below the page title (260 px from the top),
          so Three keywords starts just under the fold */
       .about-hero { min-height: calc(100vh - 260px); padding-bottom: 110px; align-content: center; }   /* the padding lifts the centre a little: the eye sits above the middle */
@@ -572,6 +597,12 @@
       .about-card .steps strong { font-size: 24px; }
       .about-card .steps li div > span, .about-card .qr-row .hint { font-size: var(--t-title); }
       .about-card .qr-row { gap: var(--space-6); margin-bottom: var(--space-6); }
+      .ds { margin-top: 110px; }
+      .ds-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px 80px; }
+      .ds-swatches { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .ds-grid > .ds-group:first-child { grid-column: 1 / -1; }
+      .ds-grid > .ds-group:last-child { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8) 80px; }   /* Components across the page, three per row */
+      .ds-grid > .ds-group:last-child > .group-title { grid-column: 1 / -1; }
       /* side by side: the rule stands between the two columns */
       .reader-card { padding-top: 0; padding-left: calc(var(--gap-section) / 2); border-top: 0; border-left: var(--border); }
       .grid > .reader-card { margin-left: calc(var(--gap-section) / -2); }
@@ -941,6 +972,91 @@
           </form>
         </section>
       </div>
+
+      <!-- Design system: the tokens and components the whole app is built from (values mirror :root) -->
+      <section class="section about-card ds" aria-labelledby="dsTitle">
+        <div class="section-head"><h2 class="section-title" id="dsTitle">Design system</h2></div>
+        <div class="ds-grid">
+          <div class="ds-group">
+            <h3 class="group-title">Color</h3>
+            <ul class="ds-swatches">
+              <li><span class="ds-chip" style="background: var(--paper)"></span><span class="ds-name">paper</span><span class="label">#EBEBEB</span></li>
+              <li><span class="ds-chip" style="background: var(--ink)"></span><span class="ds-name">ink</span><span class="label">#161616</span></li>
+              <li><span class="ds-chip" style="background: var(--ink-60)"></span><span class="ds-name">ink-60</span><span class="label">#5A5A5A</span></li>
+              <li><span class="ds-chip" style="background: var(--ink-50)"></span><span class="ds-name">ink-50</span><span class="label">#808080</span></li>
+              <li><span class="ds-chip" style="background: var(--ink-30)"></span><span class="ds-name">ink-30</span><span class="label">#A6A6A6</span></li>
+              <li><span class="ds-chip" style="background: var(--ink-10)"></span><span class="ds-name">ink-10</span><span class="label">#D3D3D3</span></li>
+            </ul>
+          </div>
+
+          <div class="ds-group">
+            <h3 class="group-title">Type</h3>
+            <p class="hint">DotGothic16, one weight, for every text in the app.</p>
+            <ul class="ds-type">
+              <li><span class="label">36 · display</span><span style="font-size: 36px">Fold light</span></li>
+              <li><span class="label">20 · heading</span><span style="font-size: 20px">LED power</span></li>
+              <li><span class="label">16 · title</span><span style="font-size: 16px">Switch to Reading</span></li>
+              <li><span class="label">14 · body</span><span style="font-size: 14px">Time counts while the light is on.</span></li>
+              <li><span class="label">12 · caption</span><span style="font-size: 12px">Lamp not connected.</span></li>
+            </ul>
+          </div>
+
+          <div class="ds-group">
+            <h3 class="group-title">Spacing and shape</h3>
+            <ul class="ds-space">
+              <li><span class="label">4</span><span class="ds-bar" style="width: 4px"></span></li>
+              <li><span class="label">8</span><span class="ds-bar" style="width: 8px"></span></li>
+              <li><span class="label">12</span><span class="ds-bar" style="width: 12px"></span></li>
+              <li><span class="label">16</span><span class="ds-bar" style="width: 16px"></span></li>
+              <li><span class="label">24</span><span class="ds-bar" style="width: 24px"></span></li>
+              <li><span class="label">32</span><span class="ds-bar" style="width: 32px"></span></li>
+              <li><span class="label">48</span><span class="ds-bar" style="width: 48px"></span></li>
+            </ul>
+            <div class="ds-shapes">
+              <div><span class="ds-box"></span><span class="label">radius 0</span></div>
+              <div><span class="ds-line"></span><span class="label">line 2px</span></div>
+              <div><span class="ds-line is-hair"></span><span class="label">hair 1px, dashed</span></div>
+            </div>
+          </div>
+
+          <div class="ds-group">
+            <h3 class="group-title">Components</h3>
+            <div class="ds-comp">
+              <span class="label">Button</span>
+              <div class="ds-row">
+                <button class="btn is-active" type="button">Primary</button>
+                <button class="btn" type="button">Default</button>
+                <button class="btn" type="button" disabled>Disabled</button>
+              </div>
+            </div>
+            <div class="ds-comp">
+              <span class="label">Preset chip</span>
+              <div class="ds-row ds-presets">
+                <button class="preset-tile" type="button" aria-pressed="true"><span class="preset-name">Focus</span><span class="slider-value">85%</span></button>
+                <button class="preset-tile" type="button" aria-pressed="false"><span class="preset-name">Calm</span><span class="slider-value">40%</span></button>
+              </div>
+            </div>
+            <div class="ds-comp">
+              <span class="label">Tag</span>
+              <div class="ds-row"><span class="tag">Off</span><span class="tag">Rec</span><span class="tag">My reading report</span></div>
+            </div>
+            <div class="ds-comp">
+              <span class="label">Toggle</span>
+              <div class="ds-row">
+                <button class="power-switch" type="button" role="switch" aria-checked="false" aria-label="Sample toggle, off"></button>
+                <button class="power-switch" type="button" role="switch" aria-checked="true" aria-label="Sample toggle, on"></button>
+              </div>
+            </div>
+            <div class="ds-comp">
+              <span class="label">Slider</span>
+              <div class="ds-row ds-slider">
+                <input class="range" type="range" min="0" max="100" step="1" value="62" aria-label="Sample slider" style="--fill: 62%">
+                <output class="slider-value">62%</output>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </section>
       </div>
     </section>
@@ -2830,6 +2946,19 @@
         }, { threshold: 0, rootMargin: '0px 0px -25% 0px' });   // starts once the part's title has come up to 75 % of the screen
         groups.forEach((g) => { const head = g.querySelector('.section-head') || g; head._typeGroup = g; typeObserver.observe(head); });
       }
+      // Design system samples: the toggle flips and the slider moves, nothing else happens
+      document.querySelectorAll('.ds .power-switch').forEach((b) => b.addEventListener('click', () => {
+        const on = b.getAttribute('aria-checked') !== 'true';
+        b.setAttribute('aria-checked', String(on));
+        b.setAttribute('aria-label', `Sample toggle, ${on ? 'on' : 'off'}`);
+      }));
+      document.querySelectorAll('.ds .preset-tile').forEach((b, _, all) => b.addEventListener('click', () => {
+        all.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      }));
+      document.querySelectorAll('.ds .range').forEach((r) => r.addEventListener('input', () => {
+        r.style.setProperty('--fill', `${r.value}%`);
+        r.nextElementSibling.textContent = `${r.value}%`;
+      }));
       // steps appear one by one when they scroll into view
       let stepObserver = null;
       function revealSteps() {
