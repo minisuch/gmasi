@@ -3165,6 +3165,47 @@
         if (dir && kwGesture(dir, true)) e.preventDefault();
       });
       window.addEventListener('resize', () => { if (kwLock) kwHoldPage(); });
+      /* How to use / Open on your phone: a soft hold. Scrolling down onto a part that is still being written stops the
+         page there (centred under the header, or its top under the header if it is taller than the screen) until its
+         lines are done, then a short beat, then the page scrolls on. Side by side (wide screens) they hold once, until
+         the phone card is done; stacked (phones) each holds on its own. Scrolling up never holds. */
+      const CARD_BEAT = 300;
+      let cardHold = null, cardLastY = window.scrollY;
+      function cardStops() {
+        const [howto, phone] = document.querySelectorAll('#view-about .about-grid > .about-card');
+        if (!howto || !phone || !howto._typeDone) return [];
+        const sideBySide = Math.abs(howto.offsetTop - phone.offsetTop) < 4;
+        return sideBySide ? [{ el: howto.parentElement, card: phone }] : [{ el: howto, card: howto }, { el: phone, card: phone }];
+      }
+      function cardTarget(node) {
+        const r = node.getBoundingClientRect();
+        const head = $('.topbar').offsetHeight;
+        return Math.round(window.scrollY + r.top - head - Math.max(0, (window.innerHeight - head - r.height) / 2));
+      }
+      function cardOnScroll() {
+        const y = window.scrollY, prev = cardLastY;
+        cardLastY = y;
+        if (state.view !== 'about') { cardHold = null; return; }
+        if (cardHold) { if (Math.abs(y - cardHold.t) > 1) window.scrollTo(0, cardHold.t); cardLastY = cardHold.t; return; }
+        if (y <= prev) return;
+        for (const stop of cardStops()) {
+          if (stop.card.dataset.typed === '1') continue;
+          const t = cardTarget(stop.el);
+          if (prev < t && y >= t) {
+            const hold = { t };
+            cardHold = hold;
+            window.scrollTo(0, t); cardLastY = t;
+            stop.card._typeDone.then(() => setTimeout(() => { if (cardHold === hold) cardHold = null; }, CARD_BEAT));
+            break;
+          }
+        }
+      }
+      window.addEventListener('scroll', cardOnScroll, { passive: true });
+      window.addEventListener('wheel', (e) => { if (cardHold && state.view === 'about') e.preventDefault(); }, { passive: false });
+      window.addEventListener('touchmove', (e) => { if (cardHold && state.view === 'about') e.preventDefault(); }, { passive: false });
+      window.addEventListener('keydown', (e) => {
+        if (cardHold && state.view === 'about' && !e.target.closest('input, textarea, select, button') && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'End', 'Home'].includes(e.key)) e.preventDefault();
+      });
       function startAbout() {
         heroSequence();
         kwLock = false; kwLastY = window.scrollY;
@@ -3173,6 +3214,7 @@
         showKeyword(0);
         revealSteps();
         typeLines();
+        cardHold = null; cardLastY = window.scrollY;
       }
       /* Typewriter lines: when a part of About scrolls into view, its lines are typed one after another
          with the square caret (one line finishes, then the next starts). */
