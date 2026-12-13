@@ -621,6 +621,10 @@
     .photo-slot img[src] + .photo-empty { display: none; }
     .photo-empty { display: grid; place-items: center; border: var(--line) dashed var(--ink-30); color: var(--ink-30); font-size: var(--t-caption); }
     .photo-slot figcaption { color: var(--ink-60); font-size: var(--t-caption); }
+    .py-head { display: block; margin-top: var(--space-6); }
+    .py-figure { display: grid; gap: var(--space-2); margin: var(--space-2) 0 0; }
+    .py-figure img { display: block; width: 100%; height: auto; }
+    .py-figure figcaption { color: var(--ink-60); font-size: var(--t-caption); }
     .tool-list { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--t-body); }
     .tool-list dt { color: var(--ink); }
     .tool-list dd { margin: 0; color: var(--ink-60); }
@@ -731,9 +735,10 @@
       .ds-book .book-title { font-size: var(--t-body); }
       .ds-page { padding: 40px 56px; border-left-width: var(--line); }
       .ds-page > .ds-group { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 112px; row-gap: var(--space-8); align-items: start; }
-      /* Track B, Hardware: two parts stack on the left, the aside (Design theme, Photos) fills the right, so no row leaves a gap */
+      /* App, Hardware: parts stack on the left, the aside (Design theme, Photos) fills the right, so no row leaves a gap */
       .ds-page > .ds-group > .map-item { grid-column: 1; }
       .ds-page > .ds-group > .map-item.is-aside { grid-column: 2; grid-row: 1 / span 2; }
+      #ds-hardware > .ds-group > .map-item.is-aside { grid-row: 1 / span 3; }   /* Hardware has three parts on the left */
       .ds-page > .ds-group > .ds-swatches { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)) 88px repeat(3, minmax(0, 1fr)); }
       .ds-page > .ds-group > .ds-swatches li:nth-child(4) { grid-column: 5; }
       .ds-aa { font-size: 120px; }
@@ -1133,7 +1138,7 @@
         <div class="section-head"><h2 class="section-title" id="dsTitle">Project notes</h2></div>
         <span class="label ds-shelf-label" id="shelfProjectLabel">Project</span>
         <div class="shelf-row ds-shelf" role="group" aria-labelledby="shelfProjectLabel">
-          <button class="book ds-book" type="button" style="--cover: var(--paper)" aria-expanded="false" aria-controls="ds-trackb"><span class="book-spine" aria-hidden="true">Track B</span><span class="book-title">Track B</span></button>
+          <button class="book ds-book" type="button" style="--cover: var(--paper)" aria-expanded="false" aria-controls="ds-app"><span class="book-spine" aria-hidden="true">App</span><span class="book-title">App</span></button>
           <button class="book ds-book" type="button" style="--cover: var(--ink-10)" aria-expanded="false" aria-controls="ds-hardware"><span class="book-spine" aria-hidden="true">Hardware</span><span class="book-title">Hardware</span></button>
         </div>
         <span class="label ds-shelf-label" id="shelfDsLabel">Design system</span>
@@ -1144,8 +1149,8 @@
           <button class="book ds-book" type="button" style="--cover: var(--ink-10)" aria-expanded="false" aria-controls="ds-parts"><span class="book-spine" aria-hidden="true">Components</span><span class="book-title">Components</span></button>
         </div>
         <div class="ds-pages">
-          <div class="ds-page" id="ds-trackb" role="region" aria-label="Track B" hidden>
-            <div class="ds-page-head"><h3 class="group-title">Track B</h3><button class="btn ds-close" type="button">Close</button></div>
+          <div class="ds-page" id="ds-app" role="region" aria-label="App" hidden>
+            <div class="ds-page-head"><h3 class="group-title">App</h3><button class="btn ds-close" type="button">Close</button></div>
             <div class="ds-group">
               <div class="map-item">
                 <span class="map-word is-small">Main UI</span>
@@ -1177,8 +1182,16 @@
               <div class="map-item">
                 <span class="map-word is-small">Since the midterm</span>
                 <ol class="feature-list">
-                  <li><strong>3D printed box</strong><span>The box, once built from plastic profiles, is now 3D printed, so the parts inside are better hidden.</span></li>
-                  <li><strong>Metal chain</strong><span>A metal chain replaces the thread that held it in place and gives it an industrial look.</span></li>
+                  <li><strong>3D printed box</strong><span>The box, once built from aluminum profiles, is now 3D printed, so the parts inside are better hidden.</span></li>
+                  <li><strong>Metal chain</strong><span>A metal chain replaces the thread and holds the folded cover in place.</span></li>
+                </ol>
+              </div>
+              <div class="map-item">
+                <span class="map-word is-small">Lamp and app</span>
+                <ol class="feature-list">
+                  <li><strong>Material</strong><span>The lamp's colors and materials feel industrial; the app's gray e-ink palette carries that look on screen.</span></li>
+                  <li><strong>Fold</strong><span>The cover's fold became the fold graphic on this page and the app's icons.</span></li>
+                  <li><strong>Name</strong><span>The lamp and the app share one name, Folio.</span></li>
                 </ol>
               </div>
               <div class="map-item">
@@ -1196,6 +1209,11 @@
                   <figure class="photo-slot"><img alt="The joint between the cover and the body"><span class="photo-empty" aria-hidden="true">Photo</span><figcaption>Joint</figcaption></figure>
                   <figure class="photo-slot"><img alt="The lamp's circuit diagram"><span class="photo-empty" aria-hidden="true">Photo</span><figcaption>Circuit</figcaption></figure>
                 </div>
+                <span class="map-word is-small py-head">Made with Python</span>
+                <figure class="py-figure">
+                  <img src="photos/reading-report.png" alt="Bar charts from the Supabase records: minutes read per book, and minutes read at each brightness" loading="lazy">
+                  <figcaption>tools/reading_report.py reads the reading records in Supabase and draws these charts. Run on Dec 14, 2026.</figcaption>
+                </figure>
               </div>
             </div>
           </div>
