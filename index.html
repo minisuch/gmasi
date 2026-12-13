@@ -750,7 +750,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="wordmark" href="#light" aria-label="Folio home">Folio</a>
+      <a class="wordmark" href="#about" aria-label="Folio home">Folio</a>
       <nav class="tabbar" aria-label="Main">
         <a class="tab" href="#about" data-tab="about">
           <svg class="pix" data-icon="about" viewBox="0 0 12 12" aria-hidden="true"></svg>
@@ -1415,7 +1415,7 @@
         pick: null,                                      // suggestion chosen in the search list, before Start
         samples: [],
         detailDate: null,
-        view: 'light',
+        view: 'about',
         bookTitle: null
       };
       if (state.name === '독자') state.name = 'Reader';
@@ -2684,7 +2684,7 @@
       /* ---------- routing ---------- */
       function route() {
         const hash = decodeURIComponent(location.hash.slice(1));
-        let view = 'light';
+        let view = 'about';   // the site opens on About
         let bookTitle = null;
         if (hash.startsWith('book/')) { view = 'book'; bookTitle = hash.slice(5); }
         else if (['light', 'shelf', 'report', 'about'].includes(hash)) view = hash;
