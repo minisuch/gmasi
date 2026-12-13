@@ -1675,12 +1675,29 @@
         return p && p.brightness === state.brightness ? p : null;
       }
       const genreOf = (title) => state.genres[title] || KNOWN_GENRES[title] || null;
-      // What the Reading card suggests for a book: its saved light, else the preset for its genre, else Daylight
+      // The light this book was last read at: the last value above 0 in its most recent real session (example data does not count)
+      function lastReadLight(title) {
+        const past = state.sessions
+          .filter((s) => s.title === title && !s.sample && s.light && Array.isArray(s.light.v))
+          .sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt));
+        for (const s of past) {
+          const v = s.light.v.filter((x) => x > 0);
+          if (v.length) return clampPct(v[v.length - 1]);
+        }
+        return null;
+      }
+      // What the Reading card suggests for a book, and what Start uses:
+      // its saved light, else the light it was last read at, else the preset for its genre, else Daylight
       function suggestionFor(title) {
         const fav = state.favs[title];
         if (fav) {
           const p = presetById(fav.preset);
           return { preset: p || { id: null, name: 'Book light', brightness: fav.brightness }, tag: 'Saved' };
+        }
+        const last = lastReadLight(title);
+        if (last !== null) {
+          const p = state.presets.find((x) => x.brightness === last);
+          return { preset: p || { id: null, name: 'Last light', brightness: last }, tag: 'Last time' };
         }
         const genre = genreOf(title);
         const p = genre && state.presets.find((x) => x.genres.includes(genre));
@@ -1885,13 +1902,25 @@
         state.pick = null;
         closeSuggest();
         state.active = { title, startedAt: new Date().toISOString(), seconds: 0, tick: 0, light: { step: LIGHT_STEP, v: [] } };
-        // a light saved for this book is used automatically, unless one was just applied for it
-        const usedFav = Boolean(state.favs[title]) && !(state.applied && state.applied.title === title);
-        if (usedFav) applyLight(title, suggestionFor(title).preset, { quiet: true });
+        // Start sets the light the Reading card suggests (saved, last time, genre or Daylight), unless one was just applied for this book
+        const chosen = state.applied && state.applied.title === title;
+        const { preset, tag } = suggestionFor(title);
+        if (!chosen) {
+          // not saved as the book's light: next time "Last time" follows wherever the slider ends up while reading
+          const from = state.on ? state.brightness : 0;
+          setLight(preset.brightness, preset.id, { send: false });
+          setPower(true);
+          state.applied = { title };
+          state.presetPicker = false;
+          animateBrightness(from, preset.brightness);
+        }
         setPower(true);
         state.active.light.v.push(currentBrightness());   // first value at the start
         persist();
-        toast(usedFav ? `Reading “${title}” at your saved ${state.brightness}%.` : `Reading “${title}”.`);
+        toast(chosen ? `Reading “${title}”.`
+          : tag === 'Saved' ? `Reading “${title}” at your saved ${state.brightness}%.`
+          : tag === 'Last time' ? `Reading “${title}” at ${state.brightness}%, like last time.`
+          : `Reading “${title}” with the suggested light, ${preset.name} ${state.brightness}%.`);
         render();
       }
       function endSession() {
