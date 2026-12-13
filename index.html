@@ -572,6 +572,18 @@
     .repo-link { font-size: var(--t-title); text-underline-offset: 4px; }
     .repo-link::after { content: " \2197"; }   /* opens in a new tab */
     .repo-link:hover, .repo-link:focus-visible { background: var(--ink); color: var(--paper); text-decoration: none; }
+    /* Hardware book: photo frames waiting for pictures, draft lines in light gray until they are written */
+    .photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin: var(--space-2) 0 0; }
+    .photo-slot { display: grid; gap: var(--space-2); margin: 0; }
+    .photo-slot img, .photo-empty { grid-row: 1; grid-column: 1; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .photo-slot img:not([src]) { display: none; }
+    .photo-slot img[src] + .photo-empty { display: none; }
+    .photo-empty { display: grid; place-items: center; border: var(--line) dashed var(--ink-30); color: var(--ink-30); font-size: var(--t-caption); }
+    .photo-slot figcaption { color: var(--ink-60); font-size: var(--t-caption); }
+    .tool-list { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--t-body); }
+    .tool-list dt { color: var(--ink); }
+    .tool-list dd { margin: 0; color: var(--ink-60); }
+    .ds-page .is-todo { color: var(--ink-30); }
     .ds-page-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-6); }
     .ds-group { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
     .ds-group ul { display: grid; margin: 0; padding: 0; list-style: none; }
@@ -679,9 +691,9 @@
       .ds-page { padding: 40px 56px; border-left-width: var(--line); }
       .ds-page::after { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; border-left: var(--hair) dashed var(--ink-30); content: ""; }   /* the gutter */
       .ds-page > .ds-group { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 112px; row-gap: var(--space-8); align-items: start; }
-      /* Track B: Main UI and Keywords stack on the left, Design theme fills the right, so no row leaves a gap */
+      /* Track B, Hardware: two parts stack on the left, the aside (Design theme, Photos) fills the right, so no row leaves a gap */
       .ds-page > .ds-group > .map-item { grid-column: 1; }
-      .ds-page > .ds-group > .map-item.is-theme { grid-column: 2; grid-row: 1 / span 2; }
+      .ds-page > .ds-group > .map-item.is-aside { grid-column: 2; grid-row: 1 / span 2; }
       .ds-page > .ds-group > .ds-swatches { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)) 88px repeat(3, minmax(0, 1fr)); }
       .ds-page > .ds-group > .ds-swatches li:nth-child(4) { grid-column: 5; }
       .ds-aa { font-size: 120px; }
@@ -1061,6 +1073,7 @@
         <span class="label ds-shelf-label" id="shelfProjectLabel">Project</span>
         <div class="shelf-row ds-shelf" role="group" aria-labelledby="shelfProjectLabel">
           <button class="book ds-book" type="button" style="--cover: var(--paper)" aria-expanded="false" aria-controls="ds-trackb"><span class="book-spine" aria-hidden="true">Track B</span><span class="book-title">Track B</span></button>
+          <button class="book ds-book" type="button" style="--cover: var(--ink-10)" aria-expanded="false" aria-controls="ds-hardware"><span class="book-spine" aria-hidden="true">Hardware</span><span class="book-title">Hardware</span></button>
         </div>
         <span class="label ds-shelf-label" id="shelfDsLabel">Design system</span>
         <div class="shelf-row ds-shelf" role="group" aria-labelledby="shelfDsLabel">
@@ -1078,7 +1091,7 @@
                 <p class="map-what">Lamp and Reading modes, brightness and presets on one page.</p>
                 <a class="map-go" href="#light">Light</a>
               </div>
-              <div class="map-item is-theme">
+              <div class="map-item is-aside">
                 <span class="map-word is-small">Design theme</span>
                 <ul class="theme-list">
                   <li><span class="theme-sample is-eink" aria-hidden="true"><i></i><i></i></span><span><strong>E-ink</strong>Gray paper and black ink, like an e-reader.</span></li>
@@ -1093,6 +1106,39 @@
                   <li><strong>Page</strong><span>Books you read stand on a shelf. <a class="map-go" href="#shelf">Shelf</a></span></li>
                   <li><strong>Record</strong><span>Light-on time is summed every week. <a class="map-go" href="#report">Report</a></span></li>
                 </ol>
+              </div>
+            </div>
+          </div>
+
+          <div class="ds-page" id="ds-hardware" role="region" aria-label="Hardware" hidden>
+            <div class="ds-page-head"><h3 class="group-title">Hardware</h3><button class="btn ds-close" type="button">Close</button></div>
+            <div class="ds-group">
+              <div class="map-item">
+                <span class="map-word is-small">Since the midterm</span>
+                <ol class="feature-list">
+                  <li><strong>Improvement 1</strong><span class="is-todo">One sentence: what changed and why.</span></li>
+                  <li><strong>Improvement 2</strong><span class="is-todo">One sentence: what changed and why.</span></li>
+                </ol>
+              </div>
+              <div class="map-item">
+                <span class="map-word is-small">Tools</span>
+                <dl class="tool-list">
+                  <dt>Arduino</dt><dd>Lamp board: LED and touch</dd>
+                  <dt class="is-todo">Modeling tool</dt><dd class="is-todo">Cover and body</dd>
+                  <dt class="is-todo">Making tool</dt><dd class="is-todo">3D print, laser cut…</dd>
+                  <dt>Figma</dt><dd>App screens and design system</dd>
+                  <dt>Web Serial</dt><dd>USB link between the page and the lamp</dd>
+                  <dt>Supabase</dt><dd>Reading records</dd>
+                  <dt>GitHub Pages</dt><dd>Hosting this site</dd>
+                </dl>
+              </div>
+              <!-- Photos: put the file next to index.html and add src, e.g. <img src="photos/joint.jpg" alt="…">. The empty frame hides itself. -->
+              <div class="map-item is-aside">
+                <span class="map-word is-small">Photos</span>
+                <div class="photo-grid">
+                  <figure class="photo-slot"><img alt="The joint between the cover and the body"><span class="photo-empty" aria-hidden="true">Photo</span><figcaption>Joint</figcaption></figure>
+                  <figure class="photo-slot"><img alt="The lamp's circuit diagram"><span class="photo-empty" aria-hidden="true">Photo</span><figcaption>Circuit</figcaption></figure>
+                </div>
               </div>
             </div>
           </div>
