@@ -713,9 +713,9 @@
       .ds-page > .ds-group > .ds-swatches { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)) 88px repeat(3, minmax(0, 1fr)); }
       .ds-page > .ds-group > .ds-swatches li:nth-child(4) { grid-column: 5; }
       .ds-aa { font-size: 120px; }
-      /* side by side: space stands between the two columns */
-      .reader-card { padding-top: 0; padding-left: calc(var(--gap-section) / 2); }
-      .grid > .reader-card { margin-left: calc(var(--gap-section) / -2); }
+      /* Report: the reader analysis and picks sit under the report, not beside it */
+      #view-report .grid > .report-card, #view-report .grid > .reader-card { grid-column: 1 / -1; }
+      #view-report .quote-row .reader-quote { flex: 0 1 auto; }   /* the book icon stays beside the quote, not at the far edge */
       .detail-cover { margin-inline: 0; }
       .rec-list { margin-right: 0; padding-right: 0; }   /* side by side with the report: stay inside the column */
       .rec-list li { width: 96px; }
