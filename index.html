@@ -431,20 +431,23 @@
     .clock-face text { fill: var(--ink-60); font-size: 11px; }
     .clock-wrap .reader-badge { position: absolute; inset: 0; margin: auto; }
     .reader-clock figcaption { text-align: center; }
-    /* Checkout card: the card kept in a library book; each reading is a date stamp */
-    .checkout-card { display: grid; width: 100%; max-width: 520px; gap: var(--space-3); padding: var(--space-6); border-radius: var(--r-control); background: var(--ink-10); }
-    .checkout-top { display: flex; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
-    .checkout-top .label { color: var(--ink); }
-    .card-since { display: flex; align-items: center; gap: var(--space-3); }
-    .checkout-card .stamp { padding: 2px 6px; border: var(--line) solid var(--ink); border-radius: 2px; font-size: var(--t-label); letter-spacing: 0.06em; white-space: nowrap; transform: rotate(-3deg); }
+    /* Borrower card: a library checkout card. Its printed rules are drawn like a chart grid: 1px, ink-30. */
+    .checkout-card { position: relative; display: grid; width: 100%; max-width: 520px; gap: var(--space-4); padding: var(--space-8) var(--space-6) var(--space-6); border-radius: var(--r-control); background: var(--ink-10); }
+    .checkout-card::before { position: absolute; top: var(--space-3); left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--paper); content: ""; }   /* the punched hole */
+    .checkout-top { display: flex; justify-content: space-between; gap: var(--space-3); }
+    .checkout-top .label { color: var(--ink); letter-spacing: 0.08em; text-transform: uppercase; }
+    .card-name { display: flex; align-items: baseline; gap: var(--space-3); padding-bottom: var(--space-2); border-bottom: 1px solid var(--ink-30); font-size: var(--t-title); }
+    .card-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .card-table th, .card-table td { height: 48px; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--ink-30); font-weight: normal; text-align: left; vertical-align: middle; }
+    .card-table tr > :first-child { width: 112px; padding-left: 0; border-right: 1px solid var(--ink-30); }
+    .card-table thead th { height: auto; color: var(--ink-60); }
+    .card-table tbody th { font-size: var(--t-body); }
+    .card-table .card-value { display: inline-block; font-size: var(--t-h2); font-variant-numeric: tabular-nums; transform: rotate(-2deg); }   /* stamped, a little crooked */
+    .card-table tr:nth-child(odd) .card-value { transform: rotate(1.5deg); }
+    .card-note { display: block; color: var(--ink-60); font-size: var(--t-caption); }
+    .card-note:empty { display: none; }
+    .checkout-card .stamp { display: inline-block; padding: 2px 6px; border: var(--line) solid var(--ink); border-radius: 2px; font-size: var(--t-label); letter-spacing: 0.06em; white-space: nowrap; transform: rotate(-3deg); }
     .checkout-card .stamp:empty { display: none; }
-    .card-since[hidden] { display: none; }
-    .card-facts { display: grid; gap: var(--space-4); margin: var(--space-4) 0 0; }   /* phone: one record per line */
-    @media (min-width: 600px) { .card-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    .card-facts > div { display: grid; align-content: start; gap: var(--space-1); }
-    .card-facts dd { margin: 0; }
-    .card-value { font-size: var(--t-h2); font-variant-numeric: tabular-nums; }
-    .card-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .reader-badge svg { width: 64px; height: 64px; }
     .reader-head-text { display: grid; gap: var(--space-1); min-width: 0; }
     .name-input { width: 7em; max-width: 100%; padding: 0; border: 0; border-bottom: var(--hair) solid var(--ink); background: transparent; color: var(--ink); }
@@ -737,7 +740,6 @@
       #view-report .reader-badge, #view-report .reader-badge svg { width: 88px; height: 88px; }
       #view-report .reader-viz { grid-template-columns: 320px minmax(0, 560px); justify-content: start; column-gap: var(--space-12); }
       #view-report .reader-clock { width: 320px; }
-      #view-report .card-value { font-size: var(--t-display); }
       #view-report .reader-head { gap: var(--space-6); }
       #view-report #readerType { font-size: var(--t-display); line-height: 1.15; }
       #view-report .reader-card > p.title { font-size: var(--t-h2); }
@@ -1039,16 +1041,22 @@
               </div>
               <figcaption class="caption" id="clockNote" hidden></figcaption>
             </figure>
-            <!-- Library card: all-time records found nowhere else (Report shows one period, Shelf shows each book) -->
+            <!-- Borrower card: a library checkout card printed with your reading traits (nothing Shelf or Report already shows) -->
             <section class="checkout-card" aria-labelledby="checkoutTitle">
-              <div class="checkout-top"><h3 class="label" id="checkoutTitle">Library card</h3><span class="label" id="checkoutName"></span></div>
-              <p class="card-since" id="cardSinceRow"><span class="label">Member since</span><span class="stamp" id="cardSince"></span></p>
+              <div class="checkout-top"><span class="label">Folio library</span><h3 class="label" id="checkoutTitle">Borrower card</h3></div>
+              <p class="card-name"><span class="label">Name</span><span id="checkoutName"></span></p>
+              <table class="card-table">
+                <thead><tr><th class="label" scope="col">Stamp</th><th class="label" scope="col">Record</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="stamp" id="cardSince"></span></td><th scope="row">Member since</th></tr>
+                  <tr><td><span class="card-value" id="cardStart">–</span></td><th scope="row">Usual start</th></tr>
+                  <tr><td><span class="card-value" id="cardLongest">–</span></td><th scope="row">Longest sitting<span class="card-note" id="cardLongestBook"></span></th></tr>
+                  <tr><td><span class="card-value" id="cardLight">–</span></td><th scope="row">Light at <span id="cardLightHours">your hours</span></th></tr>
+                  <tr class="card-blank" aria-hidden="true"><td></td><td></td></tr>
+                  <tr class="card-blank" aria-hidden="true"><td></td><td></td></tr>
+                </tbody>
+              </table>
               <p class="caption" id="cardEmpty" hidden>Your first reading stamps this card.</p>
-              <dl class="card-facts">
-                <div><dt class="label">Usual start</dt><dd class="card-value" id="cardStart">–</dd></div>
-                <div><dt class="label">Longest sitting</dt><dd class="card-value" id="cardLongest">–</dd><dd class="caption card-note" id="cardLongestBook"></dd></div>
-                <div><dt class="label">Light at your hour</dt><dd class="card-value" id="cardLight">–</dd><dd class="caption card-note" id="cardLightHours"></dd></div>
-              </dl>
             </section>
           </div>
           <hr class="rule">
@@ -2839,14 +2847,13 @@
         $('#checkoutName').textContent = state.name;
         const sessions = allSessions();
         if (!sessions.length) {
-          $('#cardSinceRow').hidden = true;
+          $('#cardSince').textContent = '';
           $('#cardEmpty').hidden = false;
           ['#cardStart', '#cardLongest', '#cardLight'].forEach((id) => { $(id).textContent = '–'; });
           $('#cardLongestBook').textContent = '';
-          $('#cardLightHours').textContent = '';
+          $('#cardLightHours').textContent = 'your hours';
           return;
         }
-        $('#cardSinceRow').hidden = false;
         $('#cardEmpty').hidden = true;
         const first = sessions.reduce((a, b) => (new Date(a.startedAt) < new Date(b.startedAt) ? a : b));
         $('#cardSince').textContent = stampFormat.format(new Date(first.startedAt)).toUpperCase();
