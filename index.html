@@ -360,8 +360,8 @@
     .detail-cover + .credit { text-align: center; }
     #view-book .grid { gap: var(--space-4) var(--gap-card); }
     /* Book page, three levels: the book (36px title) > sections (2px rule, 20px heading) > labels and notes (12px) */
-    .detail-name { font-size: var(--t-display); line-height: 1.15; overflow-wrap: anywhere; }
-    .detail-meta { margin-top: var(--space-2); }
+    .detail-name { font-size: var(--t-display); line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+    .detail-meta { margin-top: var(--space-2); text-align: center; }
     .date-chips { display: flex; gap: var(--space-2); margin-top: var(--space-6); padding-bottom: var(--space-1); overflow-x: auto; }
     .date-chips .btn { flex: none; }
     .detail-block { margin-top: var(--space-12); padding-top: var(--space-4); border-top: var(--line) solid var(--ink); }
@@ -706,6 +706,7 @@
       .detail-cover { margin-inline: 0; }
       .rec-list { margin-right: 0; padding-right: 0; }   /* side by side with the report: stay inside the column */
       .rec-list li { width: 96px; }
+      .detail-name, .detail-meta { text-align: left; }
       .detail-cover + .credit { width: 168px; text-align: left; }
       /* Light sections: title across; controls left, the big card right; presets across */
       .panel-card { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; align-items: start; }
