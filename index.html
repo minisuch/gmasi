@@ -1025,11 +1025,11 @@
             <div class="ds-group">
             <div class="ds-specimen"><span class="ds-aa" aria-hidden="true">Aa</span><span class="group-title">DotGothic16</span><p class="hint">One weight, for every text in the app.</p></div>
             <ul class="ds-type">
-              <li><span class="label">36 · display</span><span style="font-size: 36px">Fold light</span></li>
-              <li><span class="label">20 · heading</span><span style="font-size: 20px">LED power</span></li>
-              <li><span class="label">16 · title</span><span style="font-size: 16px">Switch to Reading</span></li>
-              <li><span class="label">14 · body</span><span style="font-size: 14px">Time counts while the light is on.</span></li>
-              <li><span class="label">12 · caption</span><span style="font-size: 12px">Lamp not connected.</span></li>
+              <li><span class="label">Display 36px</span><span style="font-size: 36px">Fold light</span></li>
+              <li><span class="label">Heading 20px</span><span style="font-size: 20px">LED power</span></li>
+              <li><span class="label">Title 16px</span><span style="font-size: 16px">Switch to Reading</span></li>
+              <li><span class="label">Body 14px</span><span style="font-size: 14px">Time counts while the light is on.</span></li>
+              <li><span class="label">Caption 12px</span><span style="font-size: 12px">Lamp not connected.</span></li>
             </ul>
             </div>
           </div>
@@ -1622,7 +1622,7 @@
         saveFav(title, preset.brightness, { preset: preset.id, quiet: true });
         state.applied = { title };
         state.presetPicker = false;
-        if (!quiet && !warnUnlinked(`${preset.name} applied · ${preset.brightness}%`)) toast(`${preset.name} applied · ${preset.brightness}%${was}`);
+        if (!quiet && !warnUnlinked(`${preset.name} applied, ${preset.brightness}%`)) toast(`${preset.name} applied, ${preset.brightness}%${was}`);
         render();
         animateBrightness(from, preset.brightness);
       }
@@ -1736,11 +1736,11 @@
         closeEditor(true);
         if (applyTo) {
           applyLight(applyTo, preset, { quiet: true });
-          toast(`Saved “${name}” · ${brightness}% and applied it to “${applyTo}”.`);
+          toast(`Saved “${name}”, ${brightness}% and applied it to “${applyTo}”.`);
         } else {
           const from = state.brightness;
           setLight(brightness, preset.id, { send: false });
-          toast(`Saved preset “${name}” · ${brightness}%.`);
+          toast(`Saved preset “${name}”, ${brightness}%.`);
           render();
           animateBrightness(from, brightness);
         }
@@ -1991,7 +1991,7 @@
           setPower(true);
           render();
           animateBrightness(from, p.brightness);
-          warnUnlinked(`${p.name} · ${p.brightness}%`);
+          warnUnlinked(`${p.name}, ${p.brightness}%`);
         }, state.presetEditing);
         $('#presetEdit').textContent = state.presetEditing ? 'Done' : 'Edit';
         $('#presetEdit').setAttribute('aria-pressed', String(state.presetEditing));
