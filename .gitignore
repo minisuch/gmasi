@@ -9,5 +9,8 @@
 # photos for the About page go here and are published
 !photos/
 !photos/**
+# the site icon
+!icons/
+!icons/**
 tools/logs/
 __pycache__/
