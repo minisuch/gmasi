@@ -240,6 +240,16 @@
     .preset-tile:active { background: var(--ink-10); }
     .preset-tile[aria-pressed="true"] { background: var(--ink); color: var(--paper); }   /* selected = inverted */
     .preset-tile.is-editing { border-style: dashed; }
+    /* Edit mode: each preset gets a × in its top-right corner that deletes it */
+    .preset-cell { position: relative; display: grid; min-width: 0; }
+    .preset-cell .preset-tile { padding-right: calc(var(--space-3) + 28px); }
+    .preset-x { position: absolute; top: 50%; right: var(--space-2); width: 28px; height: 28px; padding: 0; border: 0; background: transparent; color: var(--ink); transform: translateY(-50%); }
+    .preset-x::before { position: absolute; inset: -8px; content: ""; }   /* 44px hit area */
+    .preset-x::after { position: absolute; inset: 8px; background: currentColor; content: "";
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 1h2v1H1zM9 1h2v1H9zM2 2h2v1H2zM8 2h2v1H8zM3 3h2v1H3zM7 3h2v1H7zM4 4h4v1H4zM5 5h2v1H5zM4 6h4v1H4zM3 7h2v1H3zM7 7h2v1H7zM2 8h2v1H2zM8 8h2v1H8zM1 9h2v1H1zM9 9h2v1H9z'/%3E%3C/svg%3E") center / contain no-repeat;
+              mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 1h2v1H1zM9 1h2v1H9zM2 2h2v1H2zM8 2h2v1H8zM3 3h2v1H3zM7 3h2v1H7zM4 4h4v1H4zM5 5h2v1H5zM4 6h4v1H4zM3 7h2v1H3zM7 7h2v1H7zM2 8h2v1H2zM8 8h2v1H8zM1 9h2v1H1zM9 9h2v1H9z'/%3E%3C/svg%3E") center / contain no-repeat; }
+    .preset-cell:has(.preset-tile[aria-pressed="true"]) .preset-x { color: var(--paper); }
+    .preset-x:active { background: var(--ink-10); }
     .preset-name { min-width: 0; overflow: hidden; font-size: var(--t-title); text-overflow: ellipsis; white-space: nowrap; }
     .btn-new[hidden] { display: none; }
     .btn-new { justify-self: start; border: var(--line) dashed var(--ink-50); color: var(--ink-60); font-size: var(--t-label); }
@@ -1712,7 +1722,15 @@
           if (editing) b.setAttribute('aria-label', `Edit ${p.name}, ${p.brightness}%`);
           b.append(el('span', 'preset-name', p.name), el('span', 'slider-value', `${p.brightness}%`));
           b.addEventListener('click', () => onPick(p));
-          return b;
+          if (!editing || state.presets.length < 2) return b;
+          // Edit mode: a × in the corner deletes the preset in one tap (Undo in the toast)
+          const x = el('button', 'preset-x');
+          x.type = 'button';
+          x.setAttribute('aria-label', `Delete ${p.name}`);
+          x.addEventListener('click', () => deletePreset(p.id));
+          const cell = el('div', 'preset-cell');
+          cell.append(b, x);
+          return cell;
         }));
       }
 
@@ -1818,14 +1836,27 @@
         }
       }
       function deleteEditorPreset() {
-        const preset = presetById(editorId);
-        if (!preset || state.presets.length < 2) return;
-        state.presets = state.presets.filter((p) => p.id !== editorId);
-        if (state.presetId === editorId) state.presetId = null;
-        persist();
+        const id = editorId;
         closeEditor(false);
-        toast(`Deleted “${preset.name}”.`);
+        deletePreset(id);
+      }
+      // Remove a preset (at least one always stays). Undo puts it back in the same place.
+      function deletePreset(id) {
+        const preset = presetById(id);
+        if (!preset || state.presets.length < 2) return;
+        const at = state.presets.indexOf(preset);
+        const wasOn = state.presetId === id;
+        state.presets = state.presets.filter((p) => p.id !== id);
+        if (wasOn) state.presetId = null;
+        persist();
         render();
+        toast(`Deleted “${preset.name}”.`, { label: 'Undo', run: () => {
+          if (presetById(id)) return;
+          state.presets.splice(Math.min(at, state.presets.length), 0, preset);
+          if (wasOn && state.presetId === null) state.presetId = id;
+          persist();
+          render();
+        } });
       }
       // Average brightness while the light was on, across every session of a book
       function averageLight(title) {
