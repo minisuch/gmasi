@@ -512,8 +512,7 @@
     .ds-page { position: relative; }
     .ds-page.is-behind { visibility: hidden; }   /* while its two halves swing open on top of it */
     /* book-to-spread: the book drops from the shelf, turns to show its spine, then opens from the spine into two pages */
-    .ds-fly { position: absolute; z-index: 5; margin: 0; overflow: visible; pointer-events: none; transform-origin: center center; transform-style: preserve-3d; }
-    .ds-fly > .book-spine { display: block; }   /* turned side-on, the spine with its title faces you */
+    .ds-fly { position: absolute; z-index: 5; max-width: none; margin: 0; pointer-events: none; transform-origin: left center; }   /* the cover is hinged on its left edge, the spine */
     .ds-leaf { position: absolute; inset: 0; z-index: 4; margin: 0; pointer-events: none; transform-origin: 50% 50%; backface-visibility: hidden; }
     .ds-leaf.is-left { clip-path: inset(0 50% 0 0); }
     .ds-leaf.is-right { clip-path: inset(0 0 0 50%); }
@@ -3027,6 +3026,21 @@
         c.className = `${node.className} ${cls}`;
         return c;
       }
+      // where things sit inside .ds-pages (so a scroll during the motion does not matter)
+      const dsBox = (node, host) => { const r = node.getBoundingClientRect(), h = host.getBoundingClientRect(); return { left: r.left - h.left, top: r.top - h.top, width: r.width, height: r.height }; };
+      const px = (b) => ({ left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
+      function dsLeaves(page, host) {
+        const pb = dsBox(page, host);
+        const mk = (side) => {
+          const c = dsCopy(page, `ds-leaf is-${side}`);
+          c.classList.remove('is-behind');
+          Object.assign(c.style, { top: `${pb.top}px`, height: `${pb.height}px`, bottom: 'auto' });
+          return c;
+        };
+        return { left: mk('left'), right: mk('right'), pb };
+      }
+      const P = 'perspective(1600px)';
+      // open: the book drops from the shelf onto the right-hand page, then its cover turns over to the left like a real cover
       async function openDsBook(book) {
         if (dsBusy) return;
         const wasOpen = book && book.getAttribute('aria-expanded') === 'true';
@@ -3039,73 +3053,67 @@
         if (reduceMotion.matches) return;
         dsBusy = true;
         page.classList.add('is-behind');
-        // bring the whole spread into view first, then play the sequence in page coordinates
         const pr0 = page.getBoundingClientRect();
         const bar = document.querySelector('.tabbar');
         const barH = bar && getComputedStyle(bar).position === 'fixed' ? bar.getBoundingClientRect().height : 0;   // phones: the tab bar covers the bottom
         const room = innerHeight - barH;
         if (pr0.bottom > room - 16) window.scrollBy({ top: Math.min(pr0.top - 72, pr0.bottom - room + 24), behavior: 'smooth' });
         const host = page.parentElement;   // .ds-pages
-        const hr = host.getBoundingClientRect(), br = book.getBoundingClientRect(), pr = page.getBoundingClientRect();
-        // 1. the book leaves the shelf and drops to the middle of where the spread will be, growing to the page's height
+        const from = dsBox(book, host);
+        const { left, right, pb } = dsLeaves(page, host);
+        const spread = { left: pb.left + pb.width / 2, top: pb.top, width: pb.width / 2, height: pb.height };   // the right-hand page
+        // 1. the closed book drops from the shelf and lands on the right-hand page, at its size
         const fly = dsCopy(book, 'ds-fly');
         fly.setAttribute('aria-expanded', 'false');
-        fly.style.left = `${br.left - hr.left}px`;
-        fly.style.top = `${br.top - hr.top}px`;
-        fly.style.width = `${br.width}px`;
-        fly.style.height = `${br.height}px`;
+        Object.assign(fly.style, px(from));
         host.append(fly);
-        book.style.visibility = 'hidden';   // its slot on the shelf stays, empty, while it is out
-        const scale = Math.min(pr.height / br.height, (pr.width / 2) / br.width);
-        const dx = (pr.left + pr.width / 2) - (br.left + br.width / 2);
-        const dy = (pr.top + pr.height / 2) - (br.top + br.height / 2);
-        const at = (x, y, sc, ry) => `translate(${x}px, ${y}px) perspective(1400px) scale(${sc}) rotateY(${ry}deg)`;
-        await fly.animate([
-          { transform: at(0, 0, 1, 0) },
-          { transform: at(dx, dy, scale, 0), offset: 0.58, easing: EASE_IO },
-          { transform: at(dx, dy, scale, 90) },   // 2. it turns: only the spine faces you
-        ], { duration: 900, easing: EASE_IO, fill: 'forwards' }).finished;
-        // 3. it opens from the spine: two halves swing out to a flat spread
-        const left = dsCopy(page, 'ds-leaf is-left');
-        const right = dsCopy(page, 'ds-leaf is-right');
-        left.classList.remove('is-behind'); right.classList.remove('is-behind');
-        left.style.top = right.style.top = `${pr.top - hr.top}px`;
-        left.style.height = right.style.height = `${pr.height}px`;
-        left.style.bottom = right.style.bottom = 'auto';
-        host.append(left, right);
-        fly.parentNode && fly.parentNode.removeChild(fly);
-        const open = { duration: 700, easing: 'cubic-bezier(.2, .7, .3, 1)', fill: 'forwards' };
-        await Promise.all([
-          left.animate([{ transform: 'perspective(1400px) rotateY(88deg)' }, { transform: 'perspective(1400px) rotateY(0deg)' }], open).finished,
-          right.animate([{ transform: 'perspective(1400px) rotateY(-88deg)' }, { transform: 'perspective(1400px) rotateY(0deg)' }], open).finished,
-        ]);
+        book.style.visibility = 'hidden';   // its slot on the shelf stays empty while it is out
+        await fly.animate([px(from), px(spread)], { duration: 640, easing: EASE_IO, fill: 'forwards' }).finished;
+        Object.assign(fly.style, px(spread));
+        // 2. the first page lies under the cover; the cover turns over to the left, hinged on the spine
+        right.style.zIndex = 3;
+        host.insertBefore(right, fly);
+        await fly.animate([{ transform: `${P} rotateY(0deg)` }, { transform: `${P} rotateY(-90deg)` }],
+          { duration: 360, easing: 'cubic-bezier(.5, 0, .9, .6)', fill: 'forwards' }).finished;
+        host.removeChild(fly);
+        // ...and, past upright, it comes down as the left-hand page
+        host.append(left);
+        await left.animate([{ transform: `${P} rotateY(90deg)` }, { transform: `${P} rotateY(0deg)` }],
+          { duration: 440, easing: 'cubic-bezier(.1, .4, .3, 1)', fill: 'forwards' }).finished;
         page.classList.remove('is-behind');
         host.removeChild(left); host.removeChild(right);
         book.style.visibility = '';
         dsBusy = false;
       }
-      // closing runs the opening backwards: the pages fold shut into the spine, and the book is back on the shelf
+      // close: the same film backwards; the left page turns back over as the cover, and the book goes back up to its shelf
       async function closeDsBook(book) {
         const page = dsPageOf(book);
         if (reduceMotion.matches || page.hidden) { dsShut(); return; }
         dsBusy = true;
         const host = page.parentElement;
-        const hr = host.getBoundingClientRect(), pr = page.getBoundingClientRect();
-        const left = dsCopy(page, 'ds-leaf is-left'), right = dsCopy(page, 'ds-leaf is-right');
-        left.style.top = right.style.top = `${pr.top - hr.top}px`;
-        left.style.height = right.style.height = `${pr.height}px`;
-        left.style.bottom = right.style.bottom = 'auto';
-        host.append(left, right);
+        const { left, right, pb } = dsLeaves(page, host);
+        const spread = { left: pb.left + pb.width / 2, top: pb.top, width: pb.width / 2, height: pb.height };
+        right.style.zIndex = 3;
+        host.append(right, left);
         page.classList.add('is-behind');
-        const shut = { duration: 420, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'forwards' };
-        await Promise.all([
-          left.animate([{ transform: 'perspective(1400px) rotateY(0deg)' }, { transform: 'perspective(1400px) rotateY(90deg)' }], shut).finished,
-          right.animate([{ transform: 'perspective(1400px) rotateY(0deg)' }, { transform: 'perspective(1400px) rotateY(-90deg)' }], shut).finished,
-        ]);
-        host.removeChild(left); host.removeChild(right);
+        book.style.visibility = 'hidden';
+        await left.animate([{ transform: `${P} rotateY(0deg)` }, { transform: `${P} rotateY(90deg)` }],
+          { duration: 360, easing: 'cubic-bezier(.5, 0, .9, .6)', fill: 'forwards' }).finished;
+        host.removeChild(left);
+        const fly = dsCopy(book, 'ds-fly');
+        fly.setAttribute('aria-expanded', 'false');
+        fly.style.visibility = 'visible';
+        Object.assign(fly.style, px(spread));
+        host.append(fly);
+        await fly.animate([{ transform: `${P} rotateY(-90deg)` }, { transform: `${P} rotateY(0deg)` }],
+          { duration: 400, easing: 'cubic-bezier(.1, .4, .3, 1)', fill: 'forwards' }).finished;
+        host.removeChild(right);
+        page.hidden = true;
         page.classList.remove('is-behind');
+        const to = dsBox(book, host);
+        await fly.animate([px(spread), px(to)], { duration: 560, easing: EASE_IO, fill: 'forwards' }).finished;
+        host.removeChild(fly);
         dsShut();
-        replay(book, 'flash');
         dsBusy = false;
       }
       document.querySelectorAll('.ds-book').forEach((b) => b.addEventListener('click', () => openDsBook(b)));
