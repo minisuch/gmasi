@@ -717,8 +717,16 @@
       #view-report .grid > .report-card, #view-report .grid > .reader-card { grid-column: 1 / -1; }
       #view-report .quote-row .reader-quote { flex: 0 1 auto; }   /* the book icon stays beside the quote, not at the far edge */
       .detail-cover { margin-inline: 0; }
-      .rec-list { margin-right: 0; padding-right: 0; }   /* side by side with the report: stay inside the column */
-      .rec-list li { width: 96px; }
+      /* Report, full width: the analysis reads at headline size; picks fill the row as a grid of six */
+      #view-report .reader-card { gap: var(--space-8); }
+      #view-report .reader-badge, #view-report .reader-badge svg { width: 96px; height: 96px; }
+      #view-report .reader-head { gap: var(--space-6); }
+      #view-report #readerType { font-size: var(--t-display); line-height: 1.15; }
+      #view-report .reader-quote p { font-size: var(--t-h2); line-height: 1.5; }
+      #view-report .quote-art { width: 64px; height: 64px; }
+      #view-report .reader-card > p.title { font-size: var(--t-h2); }
+      .rec-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4); margin-right: 0; padding-right: 0; overflow: visible; }
+      .rec-list li { width: auto; }
       .detail-name { text-align: left; }
       .detail-cover + .credit { width: 168px; text-align: left; }
       /* Light sections: title across; controls left, the big card right; presets across */
