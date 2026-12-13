@@ -481,11 +481,8 @@
       .lc-sign-label { font-size: 7px; }
     }
     .lc-stamp-sub:empty { display: none; }    .reader-badge svg { width: 64px; height: 64px; }
-    .rec-list {   /* one row of books, swiped sideways; it runs to the screen edge so the next cover peeks in */
-      display: flex; gap: var(--space-2); margin: 0 calc(var(--page-x) * -1) 0 0; padding: 0 var(--page-x) var(--space-2) 0; list-style: none;
-      overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; overscroll-behavior-x: contain;
-    }
-    .rec-list li { display: grid; width: 80px; flex: none; gap: 6px; align-content: start; scroll-snap-align: start; }
+    .rec-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6) var(--space-4); margin: 0; padding: 0; list-style: none; }   /* phones: two rows of three */
+    .rec-list li { display: grid; min-width: 0; gap: 6px; align-content: start; }
     .rec-list .book { width: 100%; height: auto; aspect-ratio: 2 / 3; border-bottom-width: var(--line); border-radius: 2px var(--r-control) var(--r-control) 2px; }
 
     /* ---------- About ---------- */
@@ -497,12 +494,11 @@
     /* How to use: the cover (Figma "visual" open / close) folds between its two states */
     /* About as an exhibition panel */
     /* About: every part fills one screen (under the header, above the phone tab bar) with its content in the middle */
-    #view-about, #view-report { --screen: calc(100svh - 56px - var(--size-tabbar) - env(safe-area-inset-bottom)); }
-    /* Report turns like About: the report, the reader (clock and card) and the picks each fill one screen */
-    #view-report .report-card { min-height: calc(var(--screen) - var(--report-top, 0px)); align-content: center; }
-    #view-report .reader-card { padding-top: 0; gap: var(--gap-section); }
-    #view-report .reader-viz, #view-report .rec-part { min-height: var(--screen); align-content: center; }
-    .rec-part { display: grid; gap: var(--gap-card); min-width: 0; }
+    #view-about { --screen: calc(100svh - 56px - var(--size-tabbar) - env(safe-area-inset-bottom)); }
+    /* Report: three parts (the report, the reader type, the picks), each under the same kind of title */
+    #view-report .reader-card { padding-top: 0; gap: var(--gap-card); }
+    #view-report .reader-card > .rec-part { margin-top: calc(var(--gap-section) - var(--gap-card)); }
+    .rec-part { display: grid; min-width: 0; }
     .about-hero { gap: var(--gap-card); min-height: calc(var(--screen) - 96px); margin-bottom: 0; align-content: center; }   /* 96: the About title above it */
     .keywords-pin { display: grid; min-height: var(--screen); align-content: center; }
     .about-grid > .about-card, .ds { min-height: var(--screen); align-content: center; }
@@ -728,7 +724,8 @@
     /* ---------- Tablet 640–1023: the mobile layout, centred; tabs move to the top bar ---------- */
     @media (min-width: 640px) {
       :root { --page-x: 40px; }
-      #view-about, #view-report { --screen: calc(100svh - 56px); }   /* the tabs sit in the header from here up */
+      #view-about { --screen: calc(100svh - 56px); }   /* the tabs sit in the header from here up */
+      .rec-list { grid-template-columns: repeat(6, minmax(0, 1fr)); }   /* tablets and up: one row of six */
       .reader-viz { grid-template-columns: 180px minmax(0, 1fr); align-items: center; column-gap: var(--space-6); }   /* clock and card side by side */
       /* the cover stands beside "Fold light, page by page." */
       .about-hero { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
@@ -803,9 +800,6 @@
       #view-report .reader-card { gap: var(--space-8); }
       #view-report .reader-viz { grid-template-columns: 320px minmax(0, 640px); justify-content: start; align-items: center; column-gap: var(--space-12); }
       #view-report .reader-clock { width: 320px; }
-      #view-report .rec-part > p.title { font-size: var(--t-h2); }
-      .rec-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4); margin-right: 0; padding-right: 0; overflow: visible; }
-      .rec-list li { width: auto; }
       .detail-name { text-align: left; }
       .detail-cover + .credit { width: 168px; text-align: left; }
       /* Light sections: title across; controls left, the big card right; presets across */
@@ -1070,7 +1064,7 @@
       </div>
       <div class="grid">
         <section class="section report-card span-7" aria-label="Reading this week">
-          <div class="section-head"><span class="tag">My reading report</span><span class="label" id="reportRange"></span></div>
+          <div class="section-head"><h2 class="section-title">My reading report</h2><span class="label" id="reportRange"></span></div>
           <div class="big-numbers">
             <div><strong id="reportDays">0</strong><span class="label">Reading days</span></div>
             <div><strong id="statTotal">0m</strong><span class="label" id="statTotalLabel">This week</span></div>
@@ -1087,6 +1081,7 @@
 
         <section class="section reader-card span-5" aria-label="Reader type">
           <!-- When you read (a 24-hour clock) and who you are as a reader (a library card, like an ID: icon in the photo box) -->
+          <div class="section-head"><h2 class="section-title">Reader type</h2></div>
           <div class="reader-viz">
             <figure class="reader-clock">
               <div class="clock-face" id="readerClock" role="img" aria-label="Reading time by hour of the day"></div>
@@ -1115,7 +1110,7 @@
             </section>
           </div>
           <div class="rec-part">
-            <p class="title" id="recTitle">Readers like you also read</p>
+            <div class="section-head"><h2 class="section-title" id="recTitle">Readers like you also read</h2></div>
             <ul class="rec-list" id="recList"></ul>
             <p class="caption credit" id="recCredit" hidden>Book covers from Google Books and Open Library.</p>
           </div>
@@ -2761,7 +2756,6 @@
       function renderPeriod() {
         document.querySelectorAll('#periodChips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.period === state.period.kind)));
         $('#periodCustom').hidden = state.period.kind !== 'custom';
-        if (state.view === 'report') sizeReport();   // the custom dates row changes what sits above the report
         const { start, end } = periodRange();
         if (document.activeElement !== $('#periodFrom')) $('#periodFrom').value = dateKey(start);
         if (document.activeElement !== $('#periodTo')) $('#periodTo').value = dateKey(addDays(end, -1));
@@ -2985,7 +2979,6 @@
         if (entering) replay($(`#view-${view}`), 'is-entering');
         if (entering && view === 'about') { state.enterView = null; startAbout(); }
         render();
-        if (view === 'report') { sizeReport(); cancelAnimationFrame(pageAnim); pageBusyUntil = 0; }
       }
 
       function render() {
@@ -3401,23 +3394,6 @@
         const max = document.documentElement.scrollHeight - window.innerHeight;
         return list.map((x) => ({ ...x, at: Math.max(0, Math.min(max, x.at)) })).filter((x, i, a) => i === 0 || x.at > a[i - 1].at + 4);
       }
-      // Report: the report, the reader and the picks, each one screen; the last part scrolls freely below
-      function reportStops() {
-        const head = $('.topbar').offsetHeight;
-        const top = (sel) => Math.round(window.scrollY + $(sel).getBoundingClientRect().top - head);
-        const list = [{ at: 0, kind: 'top' }, { at: top('#view-report .reader-viz'), kind: 'reader' }, { at: top('#view-report .rec-part'), kind: 'end' }];
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        return list.map((x) => ({ ...x, at: Math.max(0, Math.min(max, x.at)) })).filter((x, i, a) => i === 0 || x.at > a[i - 1].at + 4);
-      }
-      // the report card reaches to the bottom of the first screen, whatever sits above it
-      function sizeReport() {
-        const card = $('#view-report .report-card');
-        card.style.removeProperty('--report-top');
-        const head = $('.topbar').offsetHeight;
-        card.style.setProperty('--report-top', `${Math.round(card.getBoundingClientRect().top + window.scrollY - head)}px`);
-      }
-      const PAGED = ['about', 'report'];
-      const pagerStops = () => (state.view === 'report' ? reportStops() : aboutStops());
       function pageTo(stop, dir) {
         const from = window.scrollY, to = stop.at, start = performance.now();
         const ms = reduceMotion.matches ? 0 : PAGE_MS;
@@ -3435,10 +3411,10 @@
       }
       // true: the gesture was used here and the page must not scroll by itself
       function aboutGesture(dir, fresh) {
-        if (!PAGED.includes(state.view)) return false;
+        if (state.view !== 'about') return false;
         const now = performance.now();
         if (now < pageBusyUntil) return true;                 // a page is still turning
-        const stops = pagerStops(), y = window.scrollY, last = stops[stops.length - 1].at;
+        const stops = aboutStops(), y = window.scrollY, last = stops[stops.length - 1].at;
         if (y > last + 2 || (y >= last - 2 && dir > 0)) return false;   // Project notes and below: free scrolling
         if (!fresh) return true;                              // the rest of the same swipe
         const here = stops.find((x) => Math.abs(x.at - y) <= 2);
@@ -3465,10 +3441,10 @@
       let touchY = null, touchUsed = false;
       window.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; touchUsed = false; }, { passive: true });
       window.addEventListener('touchmove', (e) => {
-        if (touchY === null || !PAGED.includes(state.view)) return;
+        if (touchY === null || state.view !== 'about') return;
         if (touchUsed) { e.preventDefault(); return; }       // one swipe, one page
         const dy = touchY - e.touches[0].clientY;
-        const stops = pagerStops(), y = window.scrollY, last = stops[stops.length - 1].at;
+        const stops = aboutStops(), y = window.scrollY, last = stops[stops.length - 1].at;
         if (y > last + 2) return;                              // free scrolling below
         if (Math.abs(dy) < 12) { if (y < last - 2) e.preventDefault(); return; }   // wait until the swipe has a direction
         if (y >= last - 2 && dy > 0) return;
@@ -3477,7 +3453,7 @@
         else touchUsed = false;
       }, { passive: false });
       window.addEventListener('keydown', (e) => {
-        if (!PAGED.includes(state.view) || e.target.closest('input, textarea, select, button, a')) return;
+        if (state.view !== 'about' || e.target.closest('input, textarea, select, button, a')) return;
         const dir = ['ArrowDown', 'PageDown', ' '].includes(e.key) ? (e.shiftKey && e.key === ' ' ? -1 : 1) : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0;
         if (dir && aboutGesture(dir, true)) e.preventDefault();
       });
@@ -3844,7 +3820,7 @@
       let resizeTimer;
       window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => { if (state.view === 'shelf') renderShelf(); if (state.view === 'report') sizeReport(); }, 150);
+        resizeTimer = setTimeout(() => { if (state.view === 'shelf') renderShelf(); }, 150);
       });
 
       /* ---------- timers ---------- */
