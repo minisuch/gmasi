@@ -426,20 +426,25 @@
     .reader-badge { display: grid; width: 64px; height: 64px; place-items: center; color: var(--ink); }
     .reader-badge svg { width: 64px; height: 64px; }
     .reader-line { font-size: var(--t-display); line-height: 1.2; overflow-wrap: anywhere; }
-    .name-input { width: auto; max-width: 100%; padding: 0; border: 0; border-bottom: var(--hair) solid var(--ink); background: transparent; color: var(--ink); font: inherit; }
-    .reader-why { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: start; gap: var(--space-4); }
-    .reader-why-text { display: grid; gap: var(--space-3); }
-    .reader-why-text p { font-size: var(--t-body); line-height: 1.5; }
-    .reader-share:empty { display: none; }
-    .reader-share { margin-right: var(--space-1); font-size: var(--t-display); font-weight: normal; line-height: 1; font-variant-numeric: tabular-nums; }
-    .reader-bands { display: flex; height: 12px; gap: 2px; }   /* time of day, dawn to night: your type in ink */
+    /* the name is part of the sentence; it shows it can be changed only on hover and while typing */
+    .name-input { width: auto; max-width: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); font: inherit; cursor: text; }
+    .name-input:hover, .name-input:focus { outline: 0; text-decoration: underline dashed var(--ink-50); text-underline-offset: 0.15em; text-decoration-thickness: 2px; }
+    .reader-why { display: grid; gap: var(--space-2); }
+    .reader-share-row { display: flex; align-items: center; gap: var(--space-3); }
+    .reader-share-row:has(.reader-share:empty) { display: none; }
+    .reader-share { font-size: var(--t-display); font-weight: normal; line-height: 1; font-variant-numeric: tabular-nums; }
+    .reader-why-text { font-size: var(--t-title); line-height: 1.5; }
+    .reader-bands { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
     .reader-bands[hidden] { display: none; }
-    .reader-bands span { flex: var(--w) 1 0; min-width: 2px; background: var(--ink-30); }
-    .reader-bands span.is-top { background: var(--ink); }
-    .quote-art { display: block; width: 48px; height: 48px; color: var(--ink); }   /* 16 px map at 3× */
+    .reader-bar { display: flex; height: 12px; gap: 2px; }   /* your part of the day in ink, every other time in gray */
+    .reader-bar span { flex: 1 1 0; background: var(--ink-30); }
+    .reader-bar span.is-top { flex: var(--w) 1 0; background: var(--ink); }
+    .reader-bar span:last-child { flex-grow: calc(1 - var(--w)); }
+    .reader-bar-labels { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--t-label); }
+    .quote-art { display: block; width: 32px; height: 32px; flex: none; color: var(--ink); }   /* a small helper beside the share: 16 px map at 2× */
     .quote-art svg { display: block; width: 100%; height: 100%; }
-    .reader-quote { display: grid; gap: var(--space-1); margin: 0; }
-    .reader-quote p { font-size: var(--t-body); line-height: 1.6; }
+    .reader-quote { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; }
+    .reader-quote p { font-size: var(--t-h2); line-height: 1.5; }
     .reader-quote cite { color: var(--ink); font-style: normal; }
     .rec-list {   /* one row of books, swiped sideways; it runs to the screen edge so the next cover peeks in */
       display: flex; gap: var(--space-2); margin: 0 calc(var(--page-x) * -1) 0 0; padding: 0 var(--page-x) var(--space-2) 0; list-style: none;
@@ -729,9 +734,8 @@
       #view-report .reader-card { gap: var(--space-8); }
       #view-report .reader-badge, #view-report .reader-badge svg { width: 96px; height: 96px; }
       #view-report .reader-line { font-size: var(--t-metric); line-height: 1.1; }
-      #view-report .reader-why { grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-6); }
-      #view-report .quote-art { width: 64px; height: 64px; justify-self: center; }
-      #view-report .reader-quote { padding-left: calc(96px + var(--space-6)); }   /* the quote lines up with the reason text */
+      #view-report .reader-share { font-size: var(--t-metric); }   /* the reason number: as big as the sentence, on its own line */
+      #view-report .quote-art { width: 48px; height: 48px; }
       #view-report .reader-card > p.title { font-size: var(--t-h2); }
       .rec-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4); margin-right: 0; padding-right: 0; overflow: visible; }
       .rec-list li { width: auto; }
@@ -1020,10 +1024,11 @@
             <span class="reader-badge" id="readerBadge" aria-hidden="true"></span>
             <p class="reader-line"><label class="sr-only" for="nameInput">Your name</label><input class="name-input" id="nameInput" maxlength="12" value="Reader"> is <span id="readerType"></span></p>
             <div class="reader-why">
-              <span class="quote-art" id="quoteArt" aria-hidden="true"></span>
-              <div class="reader-why-text">
-                <p><strong class="reader-share" id="readerShare"></strong> <span id="readerWhy">Read with the lamp and your reading time shows here.</span></p>
-                <div class="reader-bands" id="readerBands" role="img" hidden></div>
+              <p class="reader-share-row"><strong class="reader-share" id="readerShare"></strong><span class="quote-art" id="quoteArt" aria-hidden="true"></span></p>
+              <p class="reader-why-text" id="readerWhy">Read with the lamp and your reading time shows here.</p>
+              <div class="reader-bands" id="readerBands" hidden>
+                <div class="reader-bar" aria-hidden="true"><span class="is-top" id="readerBarTop"></span><span></span></div>
+                <p class="reader-bar-labels"><span id="readerBarTopLabel"></span><span id="readerBarRestLabel"></span></p>
               </div>
             </div>
             <blockquote class="reader-quote">
@@ -2772,16 +2777,10 @@
         const share = typeSeconds > 0 ? Math.round((typeSeconds / allSeconds) * 100) : 0;
         $('#readerShare').textContent = typeSeconds > 0 ? `${share}%` : '';   // no big dash before the first reading
         $('#readerWhy').textContent = typeSeconds > 0 ? `of your reading time is ${type.when}, ${type.hours}.` : 'Read with the lamp and your reading time shows here.';
-        const bands = $('#readerBands');
-        bands.hidden = !(typeSeconds > 0);
-        if (typeSeconds > 0) {
-          bands.replaceChildren(...Object.entries(hours).filter(([, sec]) => sec > 0).map(([k, sec]) => {   // empty parts of the day leave no sliver
-            const part = el('span', k === typeKey ? 'is-top' : '');
-            part.style.setProperty('--w', String(sec / allSeconds));
-            return part;
-          }));
-          bands.setAttribute('aria-label', Object.entries(hours).map(([k, sec]) => `${READER_TYPES[k].when} ${Math.round((sec / allSeconds) * 100)}%`).join(', '));
-        }
+        $('#readerBands').hidden = !(typeSeconds > 0) || share >= 100;   // all of it in one part of the day: the number says it
+        $('#readerBands').style.setProperty('--w', String(share / 100));
+        $('#readerBarTopLabel').textContent = `${type.when[0].toUpperCase()}${type.when.slice(1)} ${share}%`;
+        $('#readerBarRestLabel').textContent = `Other times ${100 - share}%`;
         const quote = typeSeconds > 0 ? type : START_QUOTE;
         $('#readerQuote').textContent = `“${quote.quote}”`;
         $('#readerSource').textContent = `— ${quote.source}`;
@@ -3042,7 +3041,7 @@
         fitName();
       });
       // the name field is as wide as the name, so "Reader is a dawn thinker." reads as one sentence
-      function fitName() { const input = $('#nameInput'); input.style.width = `${Math.max(3, input.value.length) + 0.2}ch`; }   // DotGothic16 is monospaced: 1ch = one letter
+      function fitName() { const input = $('#nameInput'); input.style.width = `${Math.max(3, input.value.length)}ch`; }   // DotGothic16 is monospaced: 1ch = one letter
       $('#shareForm').addEventListener('submit', (event) => { event.preventDefault(); makeQr($('#shareUrl').value.trim()); });
       // no Make QR button: the code appears by itself once a usable address has been typed (Enter still works)
       let qrTimer = 0;
