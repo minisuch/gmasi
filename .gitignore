@@ -1,0 +1,13 @@
+# local only: design files, recordings, notes and tool logs stay on this computer
+.DS_Store
+.playwright-mcp/
+*.pdf
+*.mov
+*.txt
+*.png
+*.jpg
+# photos for the About page go here and are published
+!photos/
+!photos/**
+tools/logs/
+__pycache__/
