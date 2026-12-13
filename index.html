@@ -1415,7 +1415,7 @@
         pick: null,                                      // suggestion chosen in the search list, before Start
         samples: [],
         detailDate: null,
-        view: 'about',
+        view: null,          // set by route() on load, so the first page counts as entered (About plays its intro)
         bookTitle: null
       };
       if (state.name === '독자') state.name = 'Reader';
@@ -3017,6 +3017,18 @@
         else if (mid > foldBase - 0.002 && foldOpen >= 0.5) setFold(false);
       }
       window.addEventListener('scroll', foldFromScroll, { passive: true });
+      /* Hero hold: at the top of About, the first scroll down does not move the page; it opens the cover.
+         The page stays put while it opens and a beat after (HERO_HOLD), then the next scroll moves on.
+         Scrolling back to the top closes it again (foldFromScroll), so the hold works again on the way down. */
+      const HERO_HOLD = 900;
+      let heroOpenedAt = -Infinity, heroTouch = false;
+      function heroGesture(dir, fresh) {   // true: the gesture was used here, the page must not move
+        if (state.view !== 'about' || !foldReady || window.scrollY > 2) return false;
+        const now = performance.now();
+        if (now - heroOpenedAt < HERO_HOLD || (!fresh && now - heroOpenedAt < 2000)) return true;   // still opening, or the same swipe's momentum
+        if (dir > 0 && foldOpen < 0.5) { setFold(true); heroOpenedAt = now; return true; }
+        return false;
+      }
 
       /* ---------- About: typed headline, rolling keyword, flow of steps ---------- */
       const HERO_TEXT = 'Fold light,\npage by page.';
@@ -3121,11 +3133,18 @@
         // a new swipe: a pause, or the delta jumps up again while the last swipe's momentum is fading
         const fresh = now - kwWheelAt > KW_GAP || abs > kwWheelAbs * 1.2 + 1;
         kwWheelAt = now; kwWheelAbs = abs;
+        if (e.deltaY && heroGesture(e.deltaY > 0 ? 1 : -1, fresh)) { e.preventDefault(); return; }
         if (!kwLock || state.view !== 'about' || !e.deltaY) return;
         if (kwGesture(e.deltaY > 0 ? 1 : -1, fresh)) e.preventDefault();
       }, { passive: false });
       let kwTouchY = null, kwTouchUsed = false;
-      window.addEventListener('touchstart', (e) => { kwTouchY = e.touches[0].clientY; kwTouchUsed = false; }, { passive: true });
+      window.addEventListener('touchstart', (e) => { kwTouchY = e.touches[0].clientY; kwTouchUsed = false; heroTouch = false; }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (kwTouchY === null) return;
+        if (heroTouch) { e.preventDefault(); return; }   // this swipe opened the cover: the page stays for the rest of it
+        const dy = kwTouchY - e.touches[0].clientY;
+        if (dy > 0 && heroGesture(1, true)) { heroTouch = true; e.preventDefault(); }
+      }, { passive: false });
       window.addEventListener('touchmove', (e) => {
         if (!kwLock || state.view !== 'about' || kwTouchY === null) return;
         const dy = kwTouchY - e.touches[0].clientY;
@@ -3136,6 +3155,7 @@
         else kwTouchUsed = false;
       }, { passive: false });
       window.addEventListener('keydown', (e) => {
+        if (!e.target.closest('input, textarea, select, button') && ['ArrowDown', 'PageDown', ' '].includes(e.key) && !e.shiftKey && heroGesture(1, true)) { e.preventDefault(); return; }
         if (!kwLock || state.view !== 'about' || e.target.closest('input, textarea, select, button')) return;
         const dir = ['ArrowDown', 'PageDown', ' '].includes(e.key) ? (e.shiftKey && e.key === ' ' ? -1 : 1) : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0;
         if (dir && kwGesture(dir, true)) e.preventDefault();
