@@ -594,7 +594,7 @@
     .ds-turn { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
     .ds-turn[hidden] { display: none; }
     .ds-turn .label { min-width: 40px; text-align: center; }
-    .ds-turning { position: absolute; z-index: 4; margin: 0; pointer-events: none; transform-origin: left center; backface-visibility: hidden; }
+    .ds-turning { position: absolute; z-index: 4; margin: 0; pointer-events: none; transform-origin: left center; backface-visibility: hidden; will-change: transform, opacity; }
     .ds-specimen { display: grid; gap: var(--space-2); align-content: start; }
     .ds-aa { font-size: var(--t-metric); line-height: 1; }
     .ds-shelf-label { display: block; margin-bottom: calc(var(--space-2) - var(--gap-card)); }
@@ -3727,11 +3727,18 @@
         const box = px(dsBox(page, host));
         if (dir < 0) dsShow(page, to);
         const leaf = dsCopy(page, 'ds-turning');
+        leaf.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; });   // a lazy copy would flash blank while it turns
         Object.assign(leaf.style, box);
         if (dir < 0) dsShow(page, cur); else dsShow(page, to);
         host.append(leaf);
-        const up = { transform: `${P} rotateY(0deg)` }, over = { transform: `${P} rotateY(-90deg)` };
-        await leaf.animate(dir > 0 ? [up, over] : [over, up], { duration: 520, easing: dir > 0 ? 'cubic-bezier(.5, 0, .9, .6)' : 'cubic-bezier(.1, .4, .3, 1)', fill: 'forwards' }).finished;
+        // slow to lift, quicker through the middle, and it fades as it goes edge-on, so nothing snaps at the end
+        const turn = [
+          { transform: `${P} rotateY(0deg)`, opacity: 1, offset: 0 },
+          { transform: `${P} rotateY(-72deg)`, opacity: 1, offset: 0.8 },
+          { transform: `${P} rotateY(-90deg)`, opacity: 0, offset: 1 },
+        ];
+        await leaf.animate(dir > 0 ? turn : turn.map((k) => ({ ...k, offset: 1 - k.offset })).reverse(),
+          { duration: 1000, easing: 'cubic-bezier(.45, 0, .25, 1)', fill: 'forwards' }).finished;
         if (dir < 0) dsShow(page, to);
         leaf.remove();
         dsBusy = false;
