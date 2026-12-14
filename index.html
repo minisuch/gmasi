@@ -78,6 +78,8 @@
     button { cursor: pointer; }
     a { color: inherit; }
     h1, h2, h3, p, figure, blockquote { margin: 0; }
+    body { text-wrap: pretty; word-break: keep-all; overflow-wrap: break-word; }   /* Korean titles break between words too */
+    h1, h2, h3 { text-wrap: balance; }
     h1, h2, h3, strong, b, th { font-weight: 400; }
     :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
     .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -333,6 +335,18 @@
     .meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
     .meta-sep { width: 1px; height: 10px; background: var(--ink-60); }
     .shelf { display: grid; gap: 28px; }
+    .view-head-end { display: flex; align-items: baseline; gap: var(--space-4); }
+    .shelf-hint { margin: calc(var(--space-6) * -1 + var(--space-2)) 0 var(--space-6); }
+    .shelf-hint[hidden], #shelfEdit[hidden] { display: none; }
+    /* Shelf Edit: books get a dashed edge and a × in the top-right corner that deletes the book */
+    .book-cell { position: relative; display: flex; flex: none; }
+    .book-cell .book { outline: 1px dashed var(--ink); outline-offset: 2px; }
+    .book-x { position: absolute; top: -10px; right: -10px; z-index: 2; width: 28px; height: 28px; padding: 0; border: var(--border); border-radius: 50%; background: var(--paper); color: var(--ink); }
+    .book-x::before { position: absolute; inset: -8px; content: ""; }   /* 44px hit area */
+    .book-x::after { position: absolute; inset: 7px; background: currentColor; content: "";
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 1h2v1H1zM9 1h2v1H9zM2 2h2v1H2zM8 2h2v1H8zM3 3h2v1H3zM7 3h2v1H7zM4 4h4v1H4zM5 5h2v1H5zM4 6h4v1H4zM3 7h2v1H3zM7 7h2v1H7zM2 8h2v1H2zM8 8h2v1H8zM1 9h2v1H1zM9 9h2v1H9z'/%3E%3C/svg%3E") center / contain no-repeat;
+              mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 1h2v1H1zM9 1h2v1H9zM2 2h2v1H2zM8 2h2v1H8zM3 3h2v1H3zM7 3h2v1H7zM4 4h4v1H4zM5 5h2v1H5zM4 6h4v1H4zM3 7h2v1H3zM7 7h2v1H7zM2 8h2v1H2zM8 8h2v1H8zM1 9h2v1H1zM9 9h2v1H9z'/%3E%3C/svg%3E") center / contain no-repeat; }
+    .book-x:active { background: var(--ink-10); }
     .shelf-row { display: flex; min-height: 136px; align-items: flex-end; gap: var(--space-3); padding: 0 var(--space-3); border-bottom: 4px solid var(--ink); }   /* 4px ink plank */
     .book {
       position: relative; display: flex; width: 84px; height: 124px; flex: none; flex-direction: column; justify-content: space-between;
@@ -342,7 +356,7 @@
     }
     a.book:hover, a.book:focus-visible { transform: translateY(calc(var(--space-1) * -1)); }
     .book.is-reading { --cover: var(--ink); color: var(--paper); }
-    .book-title { display: -webkit-box; overflow: hidden; font-size: var(--t-caption); -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+    .book-title { display: -webkit-box; overflow: hidden; font-size: var(--t-caption); -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
     .book-time { color: var(--ink-60); font-size: var(--t-label); }
     .book.is-reading .book-time { color: var(--paper); }
     /* real covers are shown in grayscale */
@@ -364,11 +378,11 @@
     }
     .detail-cover.is-reading { --cover: var(--ink); color: var(--paper); }
     .detail-cover.is-reading .label { color: var(--paper); }
-    .detail-cover strong { font-size: var(--t-title); overflow-wrap: anywhere; }
+    .detail-cover strong { font-size: var(--t-title); overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
     .detail-cover + .credit { text-align: center; }
     #view-book .grid { gap: var(--space-8) var(--gap-card); }
     /* Book page, three levels: the book (36px title) > sections (space above, 20px heading) > labels and notes (12px) */
-    .detail-name { font-size: var(--t-display); line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+    .detail-name { font-size: var(--t-display); line-height: 1.15; text-align: center; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
     /* Days read: index tabs on a file folder. The picked day is the ink tab; the folder holds that day's time. */
     .date-tabs { position: relative; z-index: 1; display: flex; align-items: flex-end; margin-top: var(--space-8); padding-top: var(--space-1); overflow-x: auto; scrollbar-width: none; }
     .file-tab {
@@ -456,15 +470,15 @@
     .lc-sign { grid-column: 1 / -1; align-self: end; display: grid; justify-items: end; gap: 2px; }
     .lc-sign .name-input { width: 12ch; max-width: 100%; padding: 0 1cqw; border: 0; border-bottom: 1px dotted var(--ink-50); border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: 4.2cqw; text-align: center; transform: skewX(-12deg); }   /* signed by hand */
     .lc-sign-label { font-size: max(7px, 2cqw); letter-spacing: 0.04em; }
-    .lc-stamp {   /* the reader type, inked on with a rubber stamp, over the ends of the printed lines above the signature */
-      position: absolute; right: 4cqw; bottom: 13cqw; display: grid; justify-items: center; gap: 0.3cqw; padding: 1.6cqw 3.6cqw;
-      border: var(--line) solid var(--ink-60); border-radius: 50%; color: var(--ink-60); text-transform: uppercase; transform: rotate(-10deg); pointer-events: none;
+    .lc-stamp {   /* the reader type, inked on with a rubber stamp in the free corner under the photo, clear of every line of writing */
+      position: absolute; left: 3.6cqw; bottom: 2.4cqw; display: grid; justify-items: center; gap: 0.3cqw; padding: 1.6cqw 3.6cqw;
+      border: var(--line) solid var(--ink-60); border-radius: 50%; color: var(--ink-60); text-transform: uppercase; transform: rotate(-8deg); pointer-events: none;
     }
     .lc-stamp #readerType { font-size: 3cqw; letter-spacing: 0.06em; white-space: nowrap; }
     .lc-stamp-sub { font-size: max(7px, 2.1cqw); white-space: nowrap; }
     .lc-stamp-sub:empty { display: none; }    .reader-badge svg { width: 64px; height: 64px; }
     .rec-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6) var(--space-4); margin: 0; padding: 0; list-style: none; }   /* phones: two rows of three */
-    .rec-list li { display: grid; min-width: 0; gap: 6px; align-content: start; }
+    .rec-list li { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 6px; align-content: start; }
     .rec-list .book { width: 100%; height: auto; aspect-ratio: 2 / 3; border-bottom-width: var(--line); border-radius: 2px var(--r-control) var(--r-control) 2px; }
 
     /* ---------- About ---------- */
@@ -972,8 +986,12 @@
     <section class="view" id="view-shelf" aria-labelledby="shelfTitle" hidden>
       <div class="view-head">
         <h1 class="view-title" id="shelfTitle">Shelf</h1>
-        <p class="label meta-line" id="shelfMeta"></p>
+        <div class="view-head-end">
+          <p class="label meta-line" id="shelfMeta"></p>
+          <button class="btn btn-edit" id="shelfEdit" type="button" aria-pressed="false" hidden>Edit</button>
+        </div>
       </div>
+      <p class="caption shelf-hint" id="shelfHint" hidden>Tap a book to rename it, × to delete.</p>
       <div class="shelf" id="shelf"></div>
       <p class="caption credit" id="shelfCredit" hidden>Book covers from Google Books and Open Library.</p>
     </section>
@@ -1550,6 +1568,7 @@
         applied: null,                                   // { title } after Apply: the Reading card shows the light with Change
         presetPicker: false,                             // the preset list open inside the Reading card
         presetEditing: false,                            // Lamp card: tapping a preset opens the editor
+        shelfEditing: false,                             // Shelf: tapping a book renames it, × deletes it
         coverCache: store.get('folio-cover-cache', {}),  // automatic lookups for example and recommended books
         pick: null,                                      // suggestion chosen in the search list, before Start
         samples: [],
@@ -2487,6 +2506,91 @@
         applyCover(node, cover);
         return node;
       }
+      /* ---------- Shelf Edit: rename or delete a book ---------- */
+      // Everything kept under a book's title: its sessions, notes, cover, light and genre.
+      function moveBookData(from, to) {
+        state.sessions.forEach((s) => { if (s.title === from) s.title = to; });
+        Object.keys(state.notes).forEach((k) => {
+          const [t, date] = [k.slice(0, k.lastIndexOf('|')), k.slice(k.lastIndexOf('|') + 1)];
+          if (t !== from) return;
+          const target = `${to}|${date}`;
+          if (!state.notes[target]) state.notes[target] = state.notes[k];
+          delete state.notes[k];
+        });
+        ['covers', 'favs', 'genres'].forEach((field) => {
+          if (!(from in state[field])) return;
+          if (!(to in state[field])) state[field][to] = state[field][from];
+          delete state[field][from];
+        });
+      }
+      async function renameBookRemote(from, to, hadSessions) {
+        if (!remoteEnabled) return;
+        const q = `title=eq.${encodeURIComponent(from)}`;
+        const patch = (table) => sb(`${table}?${q}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ title: to }) });
+        try {
+          const rows = await patch('reading_sessions');
+          if (hadSessions && Array.isArray(rows) && !rows.length) throw new Error('no rows changed');
+          // notes, covers and lights: move them, and if the new title already has one, keep that and drop the old
+          for (const table of ['book_notes', 'book_covers', 'book_lights']) {
+            await patch(table).catch(() => sb(`${table}?${q}`, { method: 'DELETE' }).catch(() => null));
+          }
+        } catch (error) {
+          console.error(error);
+          toast('Supabase did not allow the change. Renamed on this device only.');
+        }
+      }
+      function deleteBookRemote(title) {
+        if (!remoteEnabled) return;
+        const q = `title=eq.${encodeURIComponent(title)}`;
+        sb(`reading_sessions?${q}`, { method: 'DELETE', headers: { Prefer: 'return=representation' } })
+          .then((rows) => {
+            if (Array.isArray(rows) && !rows.length) throw new Error('no rows deleted');
+            ['book_notes', 'book_covers', 'book_lights'].forEach((table) => sb(`${table}?${q}`, { method: 'DELETE' }).catch(() => null));
+          })
+          .catch((error) => { console.error(error); toast('Supabase did not allow deleting. It may come back on reload.'); });
+      }
+      function renameBook(title) {
+        if (isReading(title)) { toast('Stop reading this book first, then rename it.'); return; }
+        const answer = window.prompt('New title', title);
+        const to = (answer || '').trim().slice(0, 120);
+        if (!to || to === title) return;
+        const merging = state.sessions.some((s) => s.title === to);
+        const hadSessions = state.sessions.some((s) => s.title === title && !s.sample);
+        moveBookData(title, to);
+        persist();
+        render();
+        renameBookRemote(title, to, hadSessions);
+        toast(merging ? `Added “${title}” to “${to}”.` : `Renamed to “${to}”.`);
+      }
+      let pendingDelete = null;   // the book waiting out its Undo time before it is deleted from Supabase
+      function deleteBook(title) {
+        if (isReading(title)) return;
+        if (pendingDelete) { clearTimeout(pendingDelete.timer); deleteBookRemote(pendingDelete.title); }
+        const saved = {
+          sessions: state.sessions.filter((s) => s.title === title),
+          notes: Object.fromEntries(Object.entries(state.notes).filter(([k]) => k.slice(0, k.lastIndexOf('|')) === title)),
+          covers: state.covers[title], favs: state.favs[title], genres: state.genres[title]
+        };
+        state.sessions = state.sessions.filter((s) => s.title !== title);
+        Object.keys(saved.notes).forEach((k) => delete state.notes[k]);
+        ['covers', 'favs', 'genres'].forEach((field) => delete state[field][title]);
+        if (!booksFromSessions().length) state.shelfEditing = false;
+        persist();
+        render();
+        const timer = setTimeout(() => { if (pendingDelete && pendingDelete.title === title) { pendingDelete = null; deleteBookRemote(title); } }, 5200);
+        pendingDelete = { title, timer };
+        toast(`Deleted “${title}”.`, { label: 'Undo', run: () => {
+          if (!pendingDelete || pendingDelete.title !== title) return;
+          clearTimeout(timer);
+          pendingDelete = null;
+          state.sessions.push(...saved.sessions);
+          state.sessions.sort((a, b) => new Date(a.startedAt) - new Date(b.startedAt));
+          Object.assign(state.notes, saved.notes);
+          ['covers', 'favs', 'genres'].forEach((field) => { if (saved[field] !== undefined) state[field][title] = saved[field]; });
+          persist();
+          render();
+        } });
+      }
       function renderShelf() {
         const books = booksFromSessions();
         const meta = $('#shelfMeta');
@@ -2503,7 +2607,12 @@
         const perRow = Math.max(3, Math.floor((shelf.clientWidth - 16) / 100));
         // Rebuild only when the books or the row width change. A cover arriving later is put on the book in place,
         // so a book that is turning open keeps turning and its picture is not loaded twice.
-        const key = `${perRow}|${books.map((b) => `${b.title}:${formatDuration(b.seconds)}:${isReading(b.title)}`).join('|')}`;
+        const editing = state.shelfEditing && books.length > 0;
+        $('#shelfEdit').hidden = !books.length;
+        $('#shelfEdit').textContent = editing ? 'Done' : 'Edit';
+        $('#shelfEdit').setAttribute('aria-pressed', String(editing));
+        $('#shelfHint').hidden = !editing;
+        const key = `${editing}|${perRow}|${books.map((b) => `${b.title}:${formatDuration(b.seconds)}:${isReading(b.title)}`).join('|')}`;
         if (shelf.dataset.key === key) {
           const nodes = shelf.querySelectorAll('.book');
           books.forEach((b, i) => { if (nodes[i]) applyCover(nodes[i], coverOf(b.title)); });
@@ -2518,12 +2627,27 @@
           const rows = Math.max(3, Math.ceil(books.length / perRow));
           for (let r = 0; r < rows; r += 1) {
             const row = el('div', 'shelf-row');
-            books.slice(r * perRow, r * perRow + perRow).forEach((b) => row.append(bookNode('a', b.title, formatDuration(b.seconds), coverOf(b.title))));
+            books.slice(r * perRow, r * perRow + perRow).forEach((b) => {
+              const node = bookNode('a', b.title, formatDuration(b.seconds), coverOf(b.title));
+              if (!editing) { row.append(node); return; }
+              node.setAttribute('aria-label', `Rename ${b.title}`);
+              node.addEventListener('click', (event) => { event.preventDefault(); renameBook(b.title); });
+              const cell = el('div', 'book-cell');
+              cell.append(node);
+              if (!isReading(b.title)) {
+                const x = el('button', 'book-x');
+                x.type = 'button';
+                x.setAttribute('aria-label', `Delete ${b.title}`);
+                x.addEventListener('click', () => deleteBook(b.title));
+                cell.append(x);
+              }
+              row.append(cell);
+            });
             shelf.append(row);
           }
         }
         $('#shelfCredit').hidden = !books.some((b) => coverOf(b.title));
-        if (takeEnter('shelf')) openBooks(shelf.querySelectorAll('.book'));   // spines on the plank turn to their covers, one by one
+        if (takeEnter('shelf') && !editing) openBooks(shelf.querySelectorAll('.book'));   // spines on the plank turn to their covers, one by one
       }
 
       /* ---------- render: book detail ---------- */
@@ -2953,6 +3077,7 @@
         if (state.view !== view) window.scrollTo(0, 0);
         const entering = state.view !== view || state.bookTitle !== bookTitle;
         if (entering) state.enterView = view;
+        if (view !== state.view) state.shelfEditing = false;   // leaving the shelf ends Edit
         state.view = view;
         state.bookTitle = bookTitle;
         document.querySelectorAll('.view').forEach((v) => { v.hidden = v.id !== `view-${view}`; });
@@ -2978,6 +3103,8 @@
         else if (state.view === 'shelf') renderShelf();
         else if (state.view === 'book') renderBook(state.bookTitle);
         else if (state.view === 'report') renderReport();
+        const shown = document.getElementById('view-' + state.view);
+        if (shown) tieWords(shown);
       }
 
       /* ---------- QR ---------- */
@@ -3156,6 +3283,7 @@
       $('#suggestApply').addEventListener('click', () => { const t = readingTitle(); if (t) applyLight(t, suggestionFor(t).preset); });
       ['#suggestOther', '#appliedChange'].forEach((id) => $(id).addEventListener('click', () => { state.presetPicker = !state.presetPicker; render(); }));
       $('#presetEdit').addEventListener('click', () => { state.presetEditing = !state.presetEditing; render(); });
+      $('#shelfEdit').addEventListener('click', () => { state.shelfEditing = !state.shelfEditing; render(); });
       sortablePresets($('#lampPresets'));
       $('#presetNew').addEventListener('click', () => openEditor(null));
       $('#readingNew').addEventListener('click', () => { const t = readingTitle(); if (t) openEditor(null, t); });
@@ -3466,6 +3594,45 @@
         });
       }
       document.querySelectorAll(PHRASE_LINES).forEach(breakPhrases);
+      /* No stray line ends at any width: a short word (a, the, for, of ...) stays with the word after it,
+         and the last two words of a line or paragraph stay together, so no word is left alone on a line. */
+      function tieWords(root) {
+        if (!fontsReady) return;   // widths change when the pixel font arrives: tie after it has
+        const SHORT_WORD = /(^|\s)(a|an|the|and|or|of|to|in|on|at|by|for|with|from|is|as|it|its|your|my|one|each|every|no|not)(?=[ \t\n]+\S)/gi;
+        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (t) =>
+          t.parentElement.closest('script, style, textarea, .book-spine, .book-time, .ticker-list, [contenteditable]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+        const list = [];
+        while (w.nextNode()) list.push(w.currentNode);
+        list.forEach((t) => {
+          if (tiedText.get(t) === t.data) return;   // already done, nothing new in it
+          if (!t.parentElement.getClientRects().length) return;   // not on screen yet (hidden page): done when it is shown
+          // the spaces to tie: after each short word, and the last space of a line or paragraph
+          const spots = [];
+          let m;
+          SHORT_WORD.lastIndex = 0;
+          while ((m = SHORT_WORD.exec(t.data))) spots.push(m.index + m[0].length);
+          const next = t.nextSibling;
+          const tail = /(\S+)[ \t\n]+(\S+)\s*$/.exec(t.data);
+          if ((!next || next.nodeName === 'BR') && tail && tail[1].length + tail[2].length <= 16) spots.push(tail.index + tail[1].length);
+          const box = t.parentElement;
+          const tight = Boolean(box.closest('.book'));   // a book cover has room for only a few lines
+          [...new Set(spots)].sort((a, b) => b - a).forEach((at) => {
+            // one tie at a time: on a book cover it is kept only if the title needs no extra line
+            const before = t.data;
+            const h0 = tight ? box.offsetHeight : 0;   // layout size, not the turning (3D) size
+            t.data = before.slice(0, at) + '\u00a0' + before.slice(at).replace(/^[ \t\n]+/, '');
+            if (tight && (box.offsetHeight > h0 || box.scrollWidth > box.clientWidth + 1)) t.data = before;
+          });
+          tiedText.set(t, t.data);
+        });
+      }
+      var tiedText = new WeakMap();   // var: render() may call tieWords before this line runs
+      var fontsReady = !document.fonts;
+      if (document.fonts) document.fonts.ready.then(() => {
+        fontsReady = true;
+        const shown = document.getElementById('view-' + state.view);
+        if (shown) tieWords(shown);
+      });
       /* Typewriter lines: when a part of About scrolls into view, its lines are typed one after another
          with the square caret (one line finishes, then the next starts). */
       const TYPE_LINES = '.section-title, .ticker-lead, .steps strong, .steps li div > span, .qr-row .hint';
