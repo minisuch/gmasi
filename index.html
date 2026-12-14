@@ -370,6 +370,9 @@
 
     /* ---------- Book detail ---------- */
     .back-link { display: inline-flex; min-height: var(--size-hit); align-items: center; gap: var(--space-2); font-size: var(--t-label); text-decoration: none; }
+    .back-bar { position: sticky; top: calc(56px + var(--space-2)); z-index: 5; background: var(--paper); box-shadow: 0 calc(var(--space-2) * -1) 0 var(--paper); }   /* the way back stays at hand on a book's page: a full-width paper row, only the link is a link */
+    @media (min-width: 1024px) { .back-bar { width: max-content; } }   /* wide screens: the title sits beside it, so the row is only as wide as the link */
+    @media (max-width: 1023px) { #view-book .detail-name { top: calc(56px + var(--space-2) + var(--size-hit)); } }   /* phones, tablets: the title sticks just under the back link */
     .detail-cover {
       position: relative; display: flex; width: 168px; height: 232px; margin-inline: auto; flex-direction: column; justify-content: space-between;
       padding: 20px var(--space-4) var(--space-4) 20px; border: var(--line) solid var(--ink); border-left-width: 8px; border-radius: 2px var(--r-control) var(--r-control) 2px;
@@ -997,7 +1000,7 @@
 
     <!-- Book detail -->
     <section class="view" id="view-book" aria-labelledby="bookTitle" hidden>
-      <a class="back-link" href="#shelf"><span aria-hidden="true">←</span> Shelf</a>
+      <div class="back-bar"><a class="back-link" href="#shelf"><span aria-hidden="true">←</span> Shelf</a></div>
       <div class="grid">
         <div class="span-4">
           <div class="detail-cover" id="detailCover" aria-hidden="true"><strong id="detailCoverTitle"></strong><span class="label" id="detailCoverTime"></span></div>
