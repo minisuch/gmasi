@@ -3541,10 +3541,14 @@
       const KW_HOLD = 250;      // ms after a keyword step before the next one
       const KW_GAP = 160;       // ms of quiet that marks the start of a new wheel / trackpad gesture (a trackpad's coasting sends events closer than this)
       let kwStepAt = 0;
+      function footH() {          // phones: the tab bar is fixed over the bottom of the screen, so it is not part of the room
+        const bar = document.querySelector('.tabbar');
+        return bar && getComputedStyle(bar).position === 'fixed' ? bar.getBoundingClientRect().height : 0;
+      }
       function kwTarget() {       // scroll position that puts the section in the middle of the screen
         const r = $('#tickerPin').getBoundingClientRect();
-        const head = $('.topbar').offsetHeight;   // centre it in the part of the screen under the sticky header
-        return Math.round(window.scrollY + r.top - head - Math.max(0, (window.innerHeight - head - r.height) / 2));
+        const head = $('.topbar').offsetHeight;   // centre it between the sticky header and the tab bar
+        return Math.round(window.scrollY + r.top - head - Math.max(0, (window.innerHeight - head - footH() - r.height) / 2));
       }
       function kwReveal(force) {
         const sec = $('#tickerTrack');
@@ -3560,10 +3564,10 @@
         const sideBySide = Math.abs(howto.offsetTop - phone.offsetTop) < 4;
         return sideBySide ? [{ el: howto.parentElement, card: phone }] : [{ el: howto, card: howto }, { el: phone, card: phone }];
       }
-      function cardTarget(node) {   // centred under the header, or its top under the header if taller than the screen
+      function cardTarget(node) {   // centred between the header and the tab bar, or its top under the header if taller than the screen
         const r = node.getBoundingClientRect();
         const head = $('.topbar').offsetHeight;
-        return Math.round(window.scrollY + r.top - head - Math.max(0, (window.innerHeight - head - r.height) / 2));
+        return Math.round(window.scrollY + r.top - head - Math.max(0, (window.innerHeight - head - footH() - r.height) / 2));
       }
 
       /* About pager: the first parts turn like pages. One scroll gesture (a wheel or trackpad swipe, one touch swipe,
