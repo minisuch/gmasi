@@ -762,7 +762,7 @@
       .grid > .span-8 { grid-column: span 8; }
       .about-hero { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }   /* text takes the room, the cover keeps its own width */
       .lead-line { white-space: nowrap; }   /* each sentence on one line, as in the Figma desktop frame */
-      .fold-stage { padding: var(--space-8) 0; }
+      .fold-stage { padding: var(--space-8) 0; margin-right: 96px; }   /* a little in from the edge, so the opened cover and its words sit inside the page */
       .fold-scene { --u: 1px; }
       /* About on wide screens (Figma "About — desktop 1280"): more air between the parts, bigger keyword line */
       #view-about .view-head { margin-bottom: 110px; }
