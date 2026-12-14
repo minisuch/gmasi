@@ -111,8 +111,8 @@
     .status { display: inline-flex; min-height: var(--size-hit); align-items: center; gap: var(--space-2); }
     .status .label { color: var(--ink); }
     /* pixel dot, 4 × 4 cells of 2px: outlined = light off, solid = light on */
-    .status-dot { width: 8px; height: 8px; flex: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2 0h4v2H2zM0 2h2v4H0zM6 2h2v4H6zM2 6h4v2H2z' fill='%23161616'/%3E%3C/svg%3E"); }
-    .status.is-on .status-dot { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2 0h4v2h2v4H6v2H2V6H0V2h2z' fill='%23161616'/%3E%3C/svg%3E"); }
+    .status-dot { width: 8px; height: 8px; flex: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 0h8v2H0zM0 2h2v4H0zM6 2h2v4H6zM0 6h8v2H0z' fill='%23161616'/%3E%3C/svg%3E"); }
+    .status.is-on .status-dot { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 0h8v8H0z' fill='%23161616'/%3E%3C/svg%3E"); }
     /* pixel icons: drawn on a 12 × 12 grid, shown at 12px or 24px so every pixel stays sharp */
     .pix { display: block; flex: none; fill: currentColor; shape-rendering: crispEdges; }
     .link-icon { width: 12px; height: 12px; color: var(--ink); }
@@ -179,7 +179,7 @@
     .mode-toggle[data-mode="reading"]::before { transform: translateX(calc(100% + var(--space-1))); }
     .mode-tab { position: relative; z-index: 1; min-height: 40px; border: 0; border-radius: var(--r-control); background: transparent; font-size: var(--t-label); transition: color var(--motion-toggle) ease-out; }
     .mode-tab[aria-selected="true"] { color: var(--paper); }
-    .tab-dot { display: inline-block; width: 6px; height: 6px; margin-left: var(--space-2); border-radius: 50%; background: currentColor; vertical-align: middle; }
+    .tab-dot { display: inline-block; width: 6px; height: 6px; margin-left: var(--space-2); border-radius: var(--radius); background: currentColor; vertical-align: middle; }
     .tab-dot[hidden] { display: none; }
     .tab-dot.is-paused { box-sizing: border-box; border: 1.5px solid currentColor; background: transparent; }
     .mode-panel { display: grid; gap: var(--gap-card); }
@@ -189,7 +189,7 @@
 
     .mode-strip { display: flex; min-height: 68px; align-items: center; justify-content: space-between; gap: var(--space-3); }
     .strip-status { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
-    .strip-status .status-dot.is-on { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2 0h4v2h2v4H6v2H2V6H0V2h2z' fill='%23161616'/%3E%3C/svg%3E"); }
+    .strip-status .status-dot.is-on { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 0h8v8H0z' fill='%23161616'/%3E%3C/svg%3E"); }
     .led-inline { display: flex; align-items: center; gap: var(--space-3); }
     .led-inline .label { color: var(--ink); }
     .strip-brightness { display: flex; align-items: baseline; gap: var(--space-2); }
@@ -349,7 +349,7 @@
     .book-cell.is-dragging { z-index: 3; }
     .book-cell.is-dragging .book { outline-style: solid; }
     .book-cell .book { outline: 1px dashed var(--ink); outline-offset: 2px; }
-    .book-x { position: absolute; top: -10px; right: -10px; z-index: 2; width: 28px; height: 28px; padding: 0; border: var(--border); border-radius: 50%; background: var(--paper); color: var(--ink); }
+    .book-x { position: absolute; top: -10px; right: -10px; z-index: 2; width: 28px; height: 28px; padding: 0; border: var(--border); border-radius: var(--radius); background: var(--paper); color: var(--ink); }
     .book-x::before { position: absolute; inset: -8px; content: ""; }   /* 44px hit area */
     .book-x::after { position: absolute; inset: 7px; background: currentColor; content: "";
       -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 1h2v1H1zM9 1h2v1H9zM2 2h2v1H2zM8 2h2v1H8zM3 3h2v1H3zM7 3h2v1H7zM4 4h4v1H4zM5 5h2v1H5zM4 6h4v1H4zM3 7h2v1H3zM7 7h2v1H7zM2 8h2v1H2zM8 8h2v1H8zM1 9h2v1H1zM9 9h2v1H9z'/%3E%3C/svg%3E") center / contain no-repeat;
