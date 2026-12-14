@@ -4084,7 +4084,7 @@
          and the page loads the records again. If Realtime is off for these tables (Supabase dashboard:
          Database, Publications, supabase_realtime), the page looks again every 15 seconds instead.
          Coming back to the tab always loads them again. */
-      const SYNC_TABLES = ['reading_sessions', 'book_notes', 'book_covers', 'book_lights'];
+      const SYNC_TABLES = ['reading_sessions', 'book_notes', 'book_covers'];   // book_lights is not in this project: one missing table makes the whole request fail
       let syncTimer = null, liveOn = false;
       function refreshRemote(wait = 400) {
         clearTimeout(syncTimer);
