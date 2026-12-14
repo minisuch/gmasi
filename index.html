@@ -1588,6 +1588,8 @@
       if (state.name === '독자') state.name = 'Reader';
       let toastTimer;
       let noteTimer;
+      let notePending = false;
+      let syncHold = 0;   // saves on their way to Supabase: a sync refresh waits for them
 
       /* ---------- helpers ---------- */
       // action: { label, run } adds one button and keeps the message up a little longer
@@ -1780,7 +1782,7 @@
         if (!response.ok) throw new Error(`${response.status} ${await response.text()}`);
         return response.status === 204 ? null : response.json().catch(() => null);
       }
-      async function loadRemote() {
+      async function loadRemote({ quiet = false } = {}) {   // quiet: a sync refresh, no message if it fails
         if (!remoteEnabled) return;
         try {
           const since = new Date(Date.now() - 400 * 86400000).toISOString();   // covers the longest report period
@@ -1801,7 +1803,7 @@
         } catch (error) {
           state.remoteLoaded = true;
           render();
-          toast('Could not load from Supabase. Showing records on this device.');
+          if (!quiet) toast('Could not load from Supabase. Showing records on this device.');
           console.error(error);
         }
       }
@@ -1809,9 +1811,11 @@
         if (!remoteEnabled) return;
         const row = { title: session.title, started_at: session.startedAt, ended_at: session.endedAt, seconds: session.seconds };
         const post = (body) => sb('reading_sessions', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(body) });
+        syncHold += 1;   // a refresh now would not have this session yet: wait for the save
         post({ ...row, light: session.light || null })
           .catch(() => post(row))   // older tables without the "light" column
-          .catch((error) => { toast('Supabase save failed. Saved on this device.'); console.error(error); });
+          .catch((error) => { toast('Supabase save failed. Saved on this device.'); console.error(error); })
+          .finally(() => { syncHold -= 1; });
       }
       function saveCoverRemote(title, cover) {
         if (!remoteEnabled) return;
@@ -2606,12 +2610,14 @@
       function deleteBookRemote(title) {
         if (!remoteEnabled) return;
         const q = `title=eq.${encodeURIComponent(title)}`;
+        syncHold += 1;
         sb(`reading_sessions?${q}`, { method: 'DELETE', headers: { Prefer: 'return=representation' } })
           .then((rows) => {
             if (Array.isArray(rows) && !rows.length) throw new Error('no rows deleted');
             ['book_notes', 'book_covers', 'book_lights'].forEach((table) => sb(`${table}?${q}`, { method: 'DELETE' }).catch(() => null));
           })
-          .catch((error) => { console.error(error); toast('Supabase did not allow deleting. It may come back on reload.'); });
+          .catch((error) => { console.error(error); toast('Supabase did not allow deleting. It may come back on reload.'); })
+          .finally(() => { syncHold -= 1; });
       }
       let pendingDelete = null;   // the book waiting out its Undo time before it is deleted from Supabase
       function deleteBook(title) {
@@ -3331,11 +3337,13 @@
         state.notes[key] = event.target.value;
         persist();
         $('#saveState').textContent = 'Saving…';
+        if (!notePending) { notePending = true; syncHold += 1; }   // a refresh now would bring back the old line
         clearTimeout(noteTimer);
         noteTimer = setTimeout(() => {
           saveNoteRemote(title, date, event.target.value)
             .then(() => { $('#saveState').textContent = remoteEnabled ? 'Saved to Supabase' : 'Saved on this device'; })
-            .catch((error) => { $('#saveState').textContent = 'Saved on this device only (Supabase failed)'; console.error(error); });
+            .catch((error) => { $('#saveState').textContent = 'Saved on this device only (Supabase failed)'; console.error(error); })
+            .finally(() => { notePending = false; syncHold -= 1; });
         }, 600);
       });
       const readingTitle = () => (state.active ? state.active.title : $('#bookInput').value.trim());
@@ -4071,8 +4079,57 @@
         $('#shareUrl').value = location.origin + location.pathname;
         makeQr($('#shareUrl').value);
       }
+      /* ---------- live sync between devices ----------
+         Supabase Realtime tells this page when another device saves a session, a line, a cover or a light,
+         and the page loads the records again. If Realtime is off for these tables (Supabase dashboard:
+         Database, Publications, supabase_realtime), the page looks again every 15 seconds instead.
+         Coming back to the tab always loads them again. */
+      const SYNC_TABLES = ['reading_sessions', 'book_notes', 'book_covers', 'book_lights'];
+      let syncTimer = null, liveOn = false;
+      function refreshRemote(wait = 400) {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+          // not while a save or an Undo is on its way, or while you are typing: try again a little later
+          const typing = document.activeElement && document.activeElement.matches('input, textarea');
+          if (syncHold > 0 || pendingDelete || typing || document.hidden) { refreshRemote(2000); return; }
+          loadRemote({ quiet: true });
+        }, wait);
+      }
+      function startLive() {
+        if (!remoteEnabled || !('WebSocket' in window)) return;
+        const url = `${SUPABASE_URL.replace(/^http/, 'ws').replace(/\/$/, '')}/realtime/v1/websocket?apikey=${encodeURIComponent(SUPABASE_ANON_KEY)}&vsn=1.0.0`;
+        let ws, ref = 0, beat = null, wait = 1000, off = false;
+        const send = (topic, event, payload) => { if (ws.readyState === 1) ws.send(JSON.stringify({ topic, event, payload, ref: String(++ref) })); };
+        const open = () => {
+          ws = new WebSocket(url);
+          ws.onopen = () => {
+            wait = 1000;
+            send('realtime:folio', 'phx_join', { config: { postgres_changes: SYNC_TABLES.map((table) => ({ event: '*', schema: 'public', table })) } });
+            beat = setInterval(() => send('phoenix', 'heartbeat', {}), 25000);
+          };
+          ws.onmessage = (message) => {
+            let d;
+            try { d = JSON.parse(message.data); } catch (_) { return; }
+            if (d.event === 'postgres_changes') refreshRemote();
+            else if (d.event === 'system' && d.payload && d.payload.extension === 'postgres_changes') {
+              if (d.payload.status === 'ok') { liveOn = true; refreshRemote(); }   // anything missed while connecting
+              else { off = true; liveOn = false; ws.close(); }                     // Realtime is off for these tables: look every 15 s
+            }
+          };
+          ws.onclose = () => {
+            clearInterval(beat);
+            liveOn = false;
+            if (!off) { setTimeout(open, wait); wait = Math.min(wait * 2, 30000); }   // the connection dropped: try again, slower each time
+          };
+        };
+        open();
+      }
+      setInterval(() => { if (!liveOn) refreshRemote(); }, 15000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshRemote(); });
+
       route();
       loadRemote();
+      startLive();
     })();
   </script>
 </body>
