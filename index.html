@@ -673,7 +673,7 @@
     .tool-list dd { margin: 0; color: var(--ink-60); }
     .ds-page .is-todo { color: var(--ink-30); }
     .ds-page-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-6); }
-    .ds-group { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
+    .ds-group { display: grid; gap: var(--space-8); align-content: start; min-width: 0; }   /* parts on one sheet: twice the space they have inside, so each reads as its own group */
     .ds-group ul { display: grid; margin: 0; padding: 0; list-style: none; }
     .ds-swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); }
     .ds-swatches li { display: grid; gap: var(--space-1); }
@@ -3948,13 +3948,22 @@
         // hold the page's height while parts are hidden to measure, so the document does not shrink and the scroll does not jump
         page.style.minHeight = `${page.getBoundingClientRect().height}px`;
         const budget = Math.max(240, room - chrome);
-        // fill a sheet one part at a time and measure it as laid out, so this works for one column or two
-        let sheet = 0, start = 0;
-        items.forEach((n, k) => {
-          items.forEach((m, x) => m.classList.toggle('is-off', x < start || x > k));
-          if (k > start && groupH() > budget) { sheet += 1; start = k; }
-          n.dataset.sheet = sheet;
-        });
+        // fill a sheet one part at a time and measure it as laid out, so this works for one column or two.
+        // A part that does not fit waits for the next sheet, but a later, smaller part that still fits joins this one,
+        // so no sheet is left half empty (each part stays whole, and parts keep their order on the sheet).
+        const sheetOf = new Map();
+        let sheet = -1;
+        while (sheetOf.size < items.length) {
+          sheet += 1;
+          const on = new Set();
+          items.forEach((n) => {
+            if (sheetOf.has(n)) return;
+            on.add(n);
+            items.forEach((m) => m.classList.toggle('is-off', !on.has(m)));
+            if (on.size > 1 && groupH() > budget) on.delete(n);
+          });
+          on.forEach((n) => { sheetOf.set(n, sheet); n.dataset.sheet = sheet; });
+        }
         if (sheet === 0) { page.style.minHeight = ''; page.classList.remove('is-paged'); nav.hidden = true; items.forEach((n) => n.classList.remove('is-off')); return; }
         page.dataset.sheets = sheet + 1;
         let tall = 0;   // every sheet gets the height of the tallest, so the page does not jump as it turns
