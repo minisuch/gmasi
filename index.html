@@ -161,7 +161,7 @@
 
     /* ---------- Light: Lamp | Reading ---------- */
     .light-stack { display: grid; gap: var(--gap-card); }
-    .mode-toggle { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); padding: var(--space-1); border: var(--border); border-radius: var(--r-box); background: var(--paper); }
+    .mode-toggle { position: sticky; top: calc(56px + var(--space-2)); z-index: 4; box-shadow: 0 calc(var(--space-2) * -1) 0 var(--paper), 0 var(--space-2) 0 var(--paper); display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); padding: var(--space-1); border: var(--border); border-radius: var(--r-box); background: var(--paper); }   /* sticks 8px under the header while the page scrolls; 8px of paper above and below it (a solid fill, not a shadow) hide what passes under */
     .mode-toggle::before {   /* the inverted segment slides between the two tabs */
       position: absolute; top: var(--space-1); bottom: var(--space-1); left: var(--space-1);
       width: calc(50% - var(--space-1) * 1.5); border-radius: var(--r-control); background: var(--ink);
