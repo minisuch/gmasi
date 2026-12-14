@@ -303,6 +303,8 @@
     @keyframes sheet-in { from { transform: translateY(var(--space-6)); opacity: 0; } to { transform: none; opacity: 1; } }
     .sheet-handle { width: 40px; height: 4px; margin: 0 auto; border-radius: var(--radius); background: var(--ink-30); }
     .sheet-field { display: grid; gap: var(--space-2); }
+    .sheet:focus { outline: none; }   /* the sheet itself takes focus when it opens: its 2px outline is already there */
+    .sheet .text-btn:focus-visible { outline-offset: -2px; }   /* inside the sheet's edge, so the scrolling sheet never cuts the ring */
     .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
     .chip { position: relative; min-height: 36px; padding: 0 var(--space-3); border: var(--border); border-radius: var(--r-control); background: var(--paper); font-size: var(--t-label); }
     .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
@@ -1385,7 +1387,7 @@
     </section>
   </main>
   <!-- preset editor -->
-  <dialog class="sheet" id="presetSheet" aria-labelledby="sheetTitle">
+  <dialog class="sheet" id="presetSheet" aria-labelledby="sheetTitle" tabindex="-1">
     <div class="sheet-handle" aria-hidden="true"></div>
     <div class="card-head"><h2 class="card-title" id="sheetTitle">New preset</h2><button class="text-btn label" id="sheetClose" type="button">Close</button></div>
     <div class="sheet-field">
@@ -2013,6 +2015,7 @@
         showEditorValue(preset ? preset.brightness : state.brightness);
         $('#presetDelete').hidden = !preset || state.presets.length < 2;
         $('#presetSheet').showModal();
+        $('#presetSheet').focus();   // Safari would otherwise focus Close and ring it; Tab still goes to Close, then Name
       }
       // close the sheet; unless saved, a previewed brightness goes back to what it was
       function closeEditor(saved) {
