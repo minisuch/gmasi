@@ -679,8 +679,7 @@
     .ds-chip { display: block; height: 56px; border: var(--hair) solid var(--ink); }
     .ds-name { font-size: var(--t-body); }
     .ds-type { gap: var(--space-3); }
-    .ds-type li { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: baseline; gap: var(--space-3); }
-    .ds-type li > span:last-child { line-height: 1.2; }
+    .ds-type li { line-height: 1.2; }   /* each size is written in its own size */
     .ds-space { gap: var(--space-2); }
     .ds-space li { display: grid; grid-template-columns: 32px auto; align-items: center; gap: var(--space-3); }
     .ds-bar { display: block; height: 16px; background: var(--ink); }
@@ -1288,11 +1287,11 @@
             <div class="ds-group">
             <div class="ds-specimen"><span class="ds-aa" aria-hidden="true">Aa</span><span class="group-title">DotGothic16</span></div>
             <ul class="ds-type">
-              <li><span class="label">Display 36px</span><span style="font-size: 36px">Fold light</span></li>
-              <li><span class="label">Heading 20px</span><span style="font-size: 20px">LED power</span></li>
-              <li><span class="label">Title 16px</span><span style="font-size: 16px">Switch to Reading</span></li>
-              <li><span class="label">Body 14px</span><span style="font-size: 14px">Time counts while the light is on.</span></li>
-              <li><span class="label">Caption 12px</span><span style="font-size: 12px">Lamp not connected.</span></li>
+              <li style="font-size: 36px">Display 36px</li>
+              <li style="font-size: 20px">Heading 20px</li>
+              <li style="font-size: 16px">Title 16px</li>
+              <li style="font-size: 14px">Body 14px</li>
+              <li style="font-size: 12px">Caption 12px</li>
             </ul>
             </div>
           </div>
