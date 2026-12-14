@@ -430,6 +430,8 @@
     /* period picker: chips across, the custom dates below when Custom is on */
     .period { display: grid; gap: var(--space-3); margin-bottom: var(--gap-card); }
     .period-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    /* Report period chips and a book's title stay 8px under the header while the page scrolls, like the Lamp/Reading toggle */
+    .period, .detail-name { position: sticky; top: calc(56px + var(--space-2)); z-index: 4; background: var(--paper); box-shadow: 0 calc(var(--space-2) * -1) 0 var(--paper), 0 var(--space-2) 0 var(--paper); }
     .period-custom { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: var(--space-2); }
     .period-custom[hidden] { display: none; }
     .period-field { display: grid; gap: var(--space-1); min-width: 0; }
@@ -561,8 +563,12 @@
     .note-window { --note-h: 4.8em; display: block; height: var(--note-h); flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--ink-60); font-size: var(--t-caption); }   /* takes all the room beside the word: one line whenever it fits */
     .note-list { display: grid; transition: transform var(--motion-word) var(--ease-word); }
     .note-list > span { display: flex; height: var(--note-h); align-items: center; line-height: 1.2; }
-    @media (max-width: 639px) { .ticker { gap: var(--space-3); } .ticker-lead { font-size: var(--t-title); } }   /* the note stays beside the word, in two lines if it must */
-    @media (max-width: 429px) { .ticker { flex-wrap: wrap; } .note-window { flex-basis: 100%; } .note-list > span { justify-content: center; } }   /* too little room beside the word: the note gets its own line under it */
+    @media (max-width: 639px) {   /* phones: smaller words, and the note always stays beside the keyword, wrapping to more lines if it must */
+      .ticker { gap: var(--space-3); }
+      .ticker .ticker-lead { font-size: var(--t-body); }   /* 14 < keyword 26 */
+      .ticker .ticker-window { --line: 36px; --peek: 22px; --word: 26px; --word-side: var(--t-title); }
+    }
+    @media (max-width: 374px) { .ticker { flex-wrap: wrap; row-gap: var(--space-2); } .ticker .ticker-lead { flex-basis: 100%; } .ticker .note-window { flex-basis: 0; } }   /* narrowest phones: "Folio is about" on its own line, so the keyword and its note still sit side by side */
     .ticker-lead { flex: none; color: var(--ink-60); font-size: var(--t-h2); }
     .ticker-window { flex: none; }
     /* the word in the middle is big and dark; the words before and after peek in smaller and light (Figma: 64 / 36) */
