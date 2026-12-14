@@ -3172,7 +3172,7 @@
         image.onload = () => { $('#qrFrame').classList.add('is-ready'); replay(image, 'wipe-in'); };
         image.onerror = () => toast('QR service unavailable. Copy the link instead.');
         image.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=4&data=${encodeURIComponent(parsed.href)}`;
-        $('#qrHelp').textContent = 'Scan with your phone camera. Your phone must be on the same network.';
+        $('#qrHelp').replaceChildren('Scan with your phone camera.', el('br'), 'Your phone must be on the same network.');
       }
 
       /* ---------- events ---------- */
