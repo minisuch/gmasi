@@ -1122,7 +1122,7 @@
                   <h3 class="lc-title" id="checkoutTitle">Folio library card</h3>
                 </div>
                 <dl class="lc-fields">
-                  <div><dt>Member since</dt><dd id="cardSince">–</dd></div>
+                  <div><dt>First read</dt><dd id="cardSince">–</dd></div>
                   <div><dt>Usual start</dt><dd id="cardStart">–</dd></div>
                   <div><dt>Longest sitting</dt><dd><span id="cardLongest">–</span> <span class="lc-sub" id="cardLongestBook"></span></dd></div>
                   <div><dt>Usual brightness</dt><dd><span id="cardLight">–</span></dd></div>
@@ -3025,7 +3025,7 @@
         if (lit.length) countTo($('#statLight'), lit.reduce((a, b) => a + b, 0) / lit.length, (n) => `${Math.round(n)}%`, animateIn);
         else $('#statLight').textContent = '–';
 
-        // reader type, clock and card: the reading of the chosen period (Member since: the first reading in it)
+        // reader type, clock and card: the reading of the chosen period (First read: the first reading in it)
         const periodSessions = allSessions().filter(inRange);
         const hasHistory = allSessions().length > 0;
         const hours = { dawn: 0, morning: 0, day: 0, evening: 0, night: 0 };
@@ -3105,7 +3105,7 @@
         $('#clockNote').hidden = Boolean(max) || allSessions().length > 0;   // speaks only before the first reading; an empty period is already told under the bars
         $('#clockNote').textContent = 'Your reading hours appear here after your first session.';
       }
-      /* Library card: member since (your first reading), usual start, longest sitting, the light you keep in your hours */
+      /* Library card: first read (the first reading in the period), usual start, longest sitting, the light you keep in your hours */
       const sinceFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
       function renderCheckoutCard(typeKey, type, periodSessions) {
         const all = allSessions();
@@ -3123,7 +3123,7 @@
           $('#cardLongestBook').textContent = '';
           return;
         }
-        // member since: the first reading inside the period
+        // first read: the first reading inside the period
         const first = sessions.reduce((a, b) => (new Date(a.startedAt) < new Date(b.startedAt) ? a : b));
         $('#cardSince').textContent = sinceFormat.format(new Date(first.startedAt));
         // usual start: the average clock time, taken around the clock so 23:50 and 00:10 average to midnight
