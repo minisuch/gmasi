@@ -370,9 +370,15 @@
 
     /* ---------- Book detail ---------- */
     .back-link { display: inline-flex; min-height: var(--size-hit); align-items: center; gap: var(--space-2); font-size: var(--t-label); text-decoration: none; }
-    .back-bar { position: sticky; top: calc(56px + var(--space-2)); z-index: 5; background: var(--paper); box-shadow: 0 calc(var(--space-2) * -1) 0 var(--paper); }   /* the way back stays at hand on a book's page: a full-width paper row, only the link is a link */
-    @media (min-width: 1024px) { .back-bar { width: max-content; } }   /* wide screens: the title sits beside it, so the row is only as wide as the link */
-    @media (max-width: 1023px) { #view-book .detail-name { top: calc(56px + var(--space-2) + var(--size-hit)); } }   /* phones, tablets: the title sticks just under the back link */
+    .back-bar { position: sticky; top: calc(56px + var(--space-2)); z-index: 5; background: var(--paper); box-shadow: 0 calc(var(--space-2) * -1) 0 var(--paper), 0 var(--space-2) 0 var(--paper); }   /* the way back stays at hand on a book's page: a full-width paper row, only the link is a link */
+    @media (min-width: 1024px) { .back-bar { width: max-content; } .bar-title { display: none; } }   /* wide screens: the big title sits beside it, so the row is only as wide as the link */
+    /* phones, tablets: once the big title has scrolled away, a one-line copy shows in the middle of the back-link row */
+    @media (max-width: 1023px) {
+      .back-bar { display: grid; grid-template-columns: 72px minmax(0, 1fr) 72px; align-items: center; }
+      .bar-title { grid-column: 2; overflow: hidden; font-size: var(--t-h2); text-align: center; text-overflow: ellipsis; white-space: nowrap; opacity: 0; transition: opacity var(--motion-panel) ease-out; }
+      .back-bar.has-title .bar-title { opacity: 1; }
+      #view-book .detail-name { position: static; box-shadow: none; }   /* the big title scrolls away; its copy takes over in the row */
+    }
     .detail-cover {
       position: relative; display: flex; width: 168px; height: 232px; margin-inline: auto; flex-direction: column; justify-content: space-between;
       padding: 20px var(--space-4) var(--space-4) 20px; border: var(--line) solid var(--ink); border-left-width: 8px; border-radius: 2px var(--r-control) var(--r-control) 2px;
@@ -994,7 +1000,7 @@
 
     <!-- Book detail -->
     <section class="view" id="view-book" aria-labelledby="bookTitle" hidden>
-      <div class="back-bar"><a class="back-link" href="#shelf"><span aria-hidden="true">←</span> Shelf</a></div>
+      <div class="back-bar" id="backBar"><a class="back-link" href="#shelf"><span aria-hidden="true">←</span> Shelf</a><span class="bar-title" id="barTitle" aria-hidden="true"></span></div>
       <div class="grid">
         <div class="span-4">
           <div class="detail-cover" id="detailCover" aria-hidden="true"><strong id="detailCoverTitle"></strong><span class="label" id="detailCoverTime"></span></div>
@@ -2703,6 +2709,8 @@
         cover.querySelector('.book-spine').textContent = title;
         $('#detailCoverTime').textContent = formatDuration(book.seconds);
         $('#bookTitle').textContent = title;
+        $('#barTitle').textContent = title;
+        syncBarTitle();
         const dates = [...book.dates.keys()].sort().reverse();
         if (!dates.includes(state.detailDate)) state.detailDate = dates[0];
         $('#dateChips').replaceChildren(...dates.map((d) => {
@@ -3469,6 +3477,13 @@
       }
       let foldLastY = window.scrollY;
       window.addEventListener('scroll', foldFromScroll, { passive: true });
+      // book page: show the small title in the back-link row once the big one has gone under it
+      function syncBarTitle() {
+        if (state.view !== 'book') return;
+        const gone = $('#bookTitle').getBoundingClientRect().bottom <= $('#backBar').getBoundingClientRect().bottom;
+        $('#backBar').classList.toggle('has-title', gone);
+      }
+      window.addEventListener('scroll', syncBarTitle, { passive: true });
 
       /* ---------- About: typed headline, rolling keyword, flow of steps ---------- */
       const HERO_TEXT = 'Fold light,\npage by page.';
