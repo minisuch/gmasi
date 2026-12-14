@@ -596,7 +596,7 @@
     .ticker-lead { flex: none; color: var(--ink-60); font-size: var(--t-h2); }
     .ticker-window { flex: none; }
     /* the word in the middle is big and dark; the words before and after peek in smaller and light (Figma: 64 / 36) */
-    .ticker-window { --line: 52px; --peek: 30px; --word: 40px; --word-side: 24px; display: block; height: calc(var(--line) + var(--peek) * 2); overflow: hidden; }
+    .ticker-window { --line: 52px; --peek: 30px; --word: var(--t-display); --word-side: var(--t-h2); display: block; height: calc(var(--line) + var(--peek) * 2); overflow: hidden; }
     .ticker-list { display: grid; transition: transform var(--motion-word) var(--ease-word); }
     .ticker-list > span { display: flex; height: var(--line); align-items: center; color: var(--ink-30); font-size: var(--word-side); line-height: 1; transition: font-size var(--motion-word) var(--ease-word), color var(--motion-word) var(--ease-word); }
     .ticker-list > span.is-prev { align-items: flex-end; }
