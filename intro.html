@@ -721,10 +721,8 @@
     .qr-row { display: flex; align-items: center; gap: var(--space-4); }
     .qr-frame { display: grid; width: 112px; height: 112px; flex: none; place-items: center; overflow: hidden; border: var(--line) dashed var(--ink); border-radius: var(--r-control); }
     .qr-frame.is-ready { border-style: solid; }
-    .qr-frame img { display: none; width: 100%; height: 100%; }
+    .qr-frame img { display: none; width: 100%; height: 100%; image-rendering: pixelated; }   /* icons/qr-folio.png: a fixed code for the published app, kept in the repo */
     .qr-frame.is-ready img { display: block; }
-    .qr-frame.is-ready .qr-placeholder { display: none; }
-    .qr-placeholder { text-align: center; }
     .share-form { display: grid; gap: var(--space-2); }
     .share-actions { display: flex; gap: var(--space-2); }
 
@@ -1176,12 +1174,12 @@
         <section class="section about-card span-4">
           <div class="section-head"><h2 class="section-title">Open on your phone</h2></div>
           <div class="qr-row">
-            <div class="qr-frame" id="qrFrame"><img id="qrImage" alt="QR code for the Folio web address"><span class="label qr-placeholder">QR<br>not set</span></div>
-            <p class="hint" id="qrHelp">Enter an address your phone can reach. A localhost address only opens on this computer.</p>
+            <div class="qr-frame is-ready" id="qrFrame"><img id="qrImage" src="icons/qr-folio.png" width="396" height="396" alt="QR code for the Folio app"></div>
+            <p class="hint" id="qrHelp">Scan with your phone camera.<br>It opens the Folio app.</p>
           </div>
           <form class="share-form" id="shareForm">
             <label class="sr-only" for="shareUrl">Web address</label>
-            <input class="field mono" id="shareUrl" type="url" inputmode="url" placeholder="http://192.168.0.12:4173" autocomplete="url">
+            <input class="field mono" id="shareUrl" type="url" value="https://minisuch.github.io/gmasi/" readonly>
             <div class="share-actions">
               <button class="btn is-active" type="button" id="copyUrlButton">Copy link</button>
             </div>
@@ -3153,18 +3151,6 @@
         if (shown) tieWords(shown);
       }
 
-      /* ---------- QR ---------- */
-      function makeQr(url) {
-        let parsed;
-        try { parsed = new URL(url); } catch (_) { toast('Enter a valid web address.'); return; }
-        if (!['http:', 'https:'].includes(parsed.protocol)) { toast('Use an HTTP or HTTPS address.'); return; }
-        if (['localhost', '127.0.0.1', '::1'].includes(parsed.hostname)) { toast('Use a network address your phone can reach.'); return; }
-        const image = $('#qrImage');
-        image.onload = () => { $('#qrFrame').classList.add('is-ready'); replay(image, 'wipe-in'); };
-        image.onerror = () => toast('QR service unavailable. Copy the link instead.');
-        image.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=4&data=${encodeURIComponent(parsed.href)}`;
-        $('#qrHelp').replaceChildren('Scan with your phone camera.', el('br'), 'It opens the Folio app.');
-      }
 
       /* ---------- events ---------- */
       ['#powerSwitch', '#powerSwitchStrip'].forEach((id) => $(id).addEventListener('click', () => { setPower(!state.on); warnUnlinked(); }));
@@ -3369,16 +3355,7 @@
         state.name = event.target.value.trim() || 'Reader';
         store.set('folio-name', state.name);
       });
-      $('#shareForm').addEventListener('submit', (event) => { event.preventDefault(); makeQr($('#shareUrl').value.trim()); });
-      // no Make QR button: the code appears by itself once a usable address has been typed (Enter still works)
-      let qrTimer = 0;
-      $('#shareUrl').addEventListener('input', (event) => {
-        clearTimeout(qrTimer);
-        const v = event.target.value.trim();
-        qrTimer = setTimeout(() => {
-          try { const u = new URL(v); if (/^https?:$/.test(u.protocol) && !['localhost', '127.0.0.1', '::1'].includes(u.hostname) && u.hostname.includes('.')) makeQr(v); } catch (_) { /* still typing */ }
-        }, 600);
-      });
+      $('#shareForm').addEventListener('submit', (event) => event.preventDefault());
       $('#copyUrlButton').addEventListener('click', async () => {
         const url = $('#shareUrl').value.trim();
         if (!url) { toast('Enter a link first.'); return; }
@@ -4103,10 +4080,6 @@
         if (state.view === 'light') renderChart();
       }, SAMPLE_MS);
 
-      // the QR opens the app: index.html next to this page when it is on the web, the published app when this file is opened on a computer
-      const hosted = location.hostname && !['localhost', '127.0.0.1', '::1'].includes(location.hostname);
-      $('#shareUrl').value = hosted ? new URL('./', location.href).href : 'https://minisuch.github.io/gmasi/';
-      makeQr($('#shareUrl').value);
       route();
       loadRemote();
     })();
