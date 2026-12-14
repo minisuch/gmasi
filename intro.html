@@ -526,6 +526,8 @@
     .fold-front i { width: calc(118 * var(--u)); height: calc(186 * var(--u)); background: var(--ink); }
     .fold-front i:nth-child(2) { width: calc(20 * var(--u)); }
     .fold-scene .fold-visual { width: calc(168 * var(--u)); height: calc(168 * var(--u)); }
+    /* opened, the cover reads like a first page: the words sit in the corner the two leaves make */
+    .fold-scene .fold-welcome { place-self: start; width: calc(118 * var(--u)); margin: calc(37 * var(--u)) 0 0 calc(141 * var(--u)); font-size: var(--t-title); line-height: 1.3; white-space: pre-line; }
     /* intro (2 s), Figma "Section 1": the front view falls toward you around its middle until only the top edge is left
        (it cross-fades into the flat cover line), the line holds a beat, then folds at the spine: Λ ("middle") → Π ("visual").
        The folding line is drawn by JS (introFold), the falling face by CSS. */
@@ -1136,6 +1138,7 @@
           <div class="fold-scene" id="foldScene" role="img" aria-label="The lamp cover, folded for indirect light">
             <span class="fold-box" aria-hidden="true"><span class="fold-front"><i></i><i></i><i></i></span><span class="fold-lid"></span></span>
             <svg class="fold-visual" viewBox="-36.75 -6 84 84" aria-hidden="true"><polyline id="foldLine" points="0,72 0,0 10.5,0 10.5,72"/></svg>
+            <p class="fold-welcome" id="foldWelcome" aria-live="polite"></p>
           </div>
         </div>
       </section>
@@ -3406,8 +3409,21 @@
         const pts = [[cx - SPINE / 2 - len * c, y0 + len * sn], [cx - SPINE / 2, y0], [cx + SPINE / 2, y0], [cx + SPINE / 2 + len * c, y0 + len * sn]];
         $('#foldLine').setAttribute('points', pts.map((p) => p.map((v) => v.toFixed(2)).join(',')).join(' '));
       }
+      // the cover opens onto Folio: the words are typed in as it opens and taken away as it folds
+      let welcomeTimer = 0;
+      function showWelcome(on) {
+        const host = $('#foldWelcome');
+        const text = 'Welcome\nto Folio.';   // the same two lines at every width
+        clearInterval(welcomeTimer);
+        if (!on) { host.textContent = ''; return; }
+        if (reduceMotion.matches) { host.textContent = text; return; }
+        let n = 0;
+        host.textContent = '';
+        welcomeTimer = setInterval(() => { n += 1; host.textContent = text.slice(0, n); if (n >= text.length) clearInterval(welcomeTimer); }, 45);
+      }
       function setFold(open) {
         const target = open ? 1 : 0;
+        if ((foldOpen >= 0.5) !== open) showWelcome(open);
         $('#foldScene').setAttribute('aria-label', open ? 'The lamp cover, opened for direct light' : 'The lamp cover, folded for indirect light');
         cancelAnimationFrame(foldTimer);
         const from = foldOpen;
@@ -3429,7 +3445,7 @@
       function introFold() {
         const scene = $('#foldScene');
         clearTimeout(foldIntroTimer);
-        cancelAnimationFrame(foldTimer); foldOpen = 0; drawFold(0);
+        cancelAnimationFrame(foldTimer); foldOpen = 0; drawFold(0); showWelcome(false);
         if (reduceMotion.matches) { foldReady = true; foldFromScroll(); return; }
         foldReady = false; foldBase = null;
         scene.classList.remove('is-intro'); void scene.offsetWidth; scene.classList.add('is-intro');
