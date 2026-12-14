@@ -777,9 +777,9 @@
       .ticker-window { --line: 80px; --peek: 45px; --word: var(--t-metric); --word-side: var(--t-display); }
       .note-window { margin-left: 48px; font-size: clamp(16px, 0.0254 * 100vw - 10px, 20px); }   /* 16px at 1024, 20px from about 1180: one line beside the word */
       .about-card .steps { gap: var(--space-8); }
-      .about-card .steps li { grid-template-columns: 64px 1fr; }
-      .about-card .steps li::before { font-size: var(--t-display); }
-      .about-card .steps strong { font-size: 24px; }
+      .about-card .steps li { grid-template-columns: 48px 1fr; }
+      .about-card .steps li::before { font-size: var(--t-h2); }   /* the number sits level with its title, as on phones */
+      .about-card .steps strong { font-size: var(--t-h2); }   /* under the 26px part title, over the 16px line */
       .about-card .steps li div > span, .about-card .qr-row .hint { font-size: var(--t-title); }
       .about-card .qr-row { gap: var(--space-6); margin-bottom: var(--space-6); }
       .ds { margin-top: 110px; }
@@ -1155,7 +1155,7 @@
         <section class="section about-card span-8">
           <div class="section-head"><h2 class="section-title">How to use</h2></div>
           <ol class="steps">
-            <li><div><strong>Use the lamp</strong><span>Lamp mode turns the light on and sets the brightness. Connect the USB lamp there.</span></div></li>
+            <li><div><strong>Use the lamp</strong><span>Turn the light on and set its brightness. Plug in the USB lamp and press Connect.</span></div></li>
             <li><div><strong>Switch to Reading</strong><span>Search a book and press Start. Time counts while the light is on.</span></div></li>
             <li><div><strong>Fold the cover</strong><span>Shape the light by hand while you read. No button needed.</span></div></li>
             <li><div><strong>See shelf and report</strong><span>Books land on your shelf, and each week becomes a report.</span></div></li>
