@@ -4059,7 +4059,7 @@
       }, SAMPLE_MS);
 
       if (location.hostname && !['localhost', '127.0.0.1', '::1'].includes(location.hostname)) {
-        $('#shareUrl').value = location.origin + location.pathname;
+        $('#shareUrl').value = new URL('./', location.href).href;   // the app (index.html in this folder), not this intro page
         makeQr($('#shareUrl').value);
       }
       route();
