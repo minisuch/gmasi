@@ -695,6 +695,12 @@
     .repo-link:hover, .repo-link:focus-visible { background: var(--ink); color: var(--paper); text-decoration: none; }
     .py-head { display: block; }
     .py-figure { display: grid; gap: var(--space-2); margin: var(--space-2) 0 0; }
+    /* Plan: the moodboard and two renderings in one row, each as wide as its shape needs so all three are the same height */
+    .plan-shots { display: flex; gap: var(--space-4); margin: var(--space-2) 0 0; }
+    .plan-shots figure { display: grid; flex: var(--r) 1 0; gap: var(--space-2); align-content: start; min-width: 0; margin: 0; }
+    .plan-shots img { display: block; width: 100%; height: auto; }
+    .plan-shots figcaption { color: var(--ink-60); font-size: var(--t-caption); }
+    @media (max-width: 639px) { .plan-shots { flex-direction: column; } }   /* phones: one picture under the other */
     .py-figure img { display: block; width: 100%; height: auto; }
     .py-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
     @media (max-width: 639px) { .py-scroll img { width: 600px; max-width: none; } }   /* phones: the wide chart keeps readable labels and scrolls sideways */
@@ -705,7 +711,7 @@
     .ds-page .is-todo { color: var(--ink-30); }
     @media (min-width: 720px) and (max-width: 1023px) {   /* tablets wide enough, cut into sheets: two parts side by side, the chart across the page */
       .ds-page.is-paged > .ds-group { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); align-items: start; }
-      .ds-page.is-paged > .ds-group > .map-item.is-aside { grid-column: 1 / -1; }
+      .ds-page.is-paged > .ds-group > .map-item.is-aside, .ds-page.is-paged > .ds-group > .map-item.is-wide { grid-column: 1 / -1; }
     }
     .ds-page-head .group-title { font-size: var(--t-section); }   /* the note's name, like a part title: over its 20px parts */
     .ds-page-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-6); }
@@ -822,9 +828,10 @@
       /* App, Hardware: parts stack on the left, the aside (Design theme, Made with Python) fills the right, so no row leaves a gap */
       .ds-page > .ds-group > .map-item { grid-column: 1; }
       .ds-page > .ds-group > .map-item.is-aside { grid-column: 2; grid-row: 1 / span 2; }
-      #ds-hardware > .ds-group > .map-item.is-aside { grid-row: 1 / span 3; }   /* Hardware has three parts on the left */
+      #ds-hardware > .ds-group > .map-item.is-wide { grid-column: 1 / -1; grid-row: 1; }   /* Plan: across the page, above the rest */
+      #ds-hardware > .ds-group > .map-item.is-aside { grid-row: 2 / span 3; }   /* Hardware has three parts on the left, under Plan */
       .ds-page.is-paged > .ds-group > .map-item, #ds-hardware.is-paged > .ds-group > .map-item.is-aside { grid-column: auto; grid-row: auto; }   /* cut into sheets: parts flow two to a row */
-      #ds-hardware.is-paged > .ds-group > .map-item.is-aside { grid-column: 1 / -1; }   /* the Python chart across the sheet */
+      #ds-hardware.is-paged > .ds-group > .map-item.is-aside, #ds-hardware.is-paged > .ds-group > .map-item.is-wide { grid-column: 1 / -1; grid-row: auto; }   /* the Python chart and Plan across the sheet */
       .ds-page > .ds-group > .ds-swatches { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)) 88px repeat(3, minmax(0, 1fr)); }
       .ds-page > .ds-group > .ds-swatches li:nth-child(4) { grid-column: 5; }
       .ds-aa { font-size: 120px; }
@@ -1252,6 +1259,17 @@
           <div class="ds-page" id="ds-hardware" role="region" aria-label="Hardware" hidden>
             <div class="ds-page-head"><h3 class="group-title">Hardware</h3><button class="btn ds-close" type="button">Close</button></div>
             <div class="ds-group">
+              <div class="map-item is-wide">
+                <span class="map-word is-small">Plan</span>
+                <div class="plan-shots">
+                  <figure style="--r: 0.996"><img src="photos/plan-moodboard.jpg" width="1394" height="1400" alt="Moodboard: small e-ink screens and devices by other makers" loading="lazy"><figcaption>Moodboard</figcaption></figure>
+                  <figure style="--r: 1.340"><img src="photos/plan-bedside.jpg" width="1400" height="1045" alt="Rendering: the lamp on a bedside table next to a reader in bed" loading="lazy"><figcaption>Rendering, at the bedside</figcaption></figure>
+                  <figure style="--r: 1.258"><img src="photos/plan-fold.jpg" width="1400" height="1113" alt="Rendering: a hand folding the lamp's cover down" loading="lazy"><figcaption>Rendering, folding the cover</figcaption></figure>
+                </div>
+                <ol class="feature-list">
+                  <li><strong>Mark</strong><span>The chain that holds the cover takes its shape from a book's ribbon bookmark.</span></li>
+                </ol>
+              </div>
               <div class="map-item">
                 <span class="map-word is-small">Since the midterm</span>
                 <ol class="feature-list">
