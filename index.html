@@ -3458,7 +3458,7 @@
         const walk = (n) => n.childNodes.forEach((c) => (c.nodeType === 3 ? texts.push(c) : c.tagName !== 'A' && c.tagName !== 'STRONG' && walk(c)));
         walk(node);
         texts.forEach((t) => {
-          const parts = t.textContent.split(/(?<=[.,])\s+(?=\S)/);
+          const parts = t.textContent.replace(/([.,])\s+(?=\S)/g, '$1\u0000').split('\u0000');
           if (parts.length < 2) return;
           const frag = document.createDocumentFragment();
           parts.forEach((part, i) => { if (i) frag.append(el('br')); frag.append(part); });
