@@ -371,14 +371,19 @@
     /* ---------- Book detail ---------- */
     .back-link { display: inline-flex; min-height: var(--size-hit); align-items: center; gap: var(--space-2); font-size: var(--t-label); text-decoration: none; }
     .back-bar { position: sticky; top: calc(56px + var(--space-2)); z-index: 5; background: var(--paper); box-shadow: 0 calc(var(--space-2) * -1) 0 var(--paper), 0 var(--space-2) 0 var(--paper); }   /* the way back stays at hand on a book's page: a full-width paper row, only the link is a link */
-    @media (min-width: 1024px) { .back-bar { width: max-content; } .bar-title { display: none; } }   /* wide screens: the big title sits beside it, so the row is only as wide as the link */
+    @media (min-width: 1024px) {   /* wide screens: the small title lines up with the right column */
+      .back-bar { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-card); align-items: center; }
+      .back-bar .back-link { grid-column: 1 / 5; justify-self: start; }
+      .bar-title { grid-column: 5 / -1; text-align: left; }
+    }
     /* phones, tablets: once the big title has scrolled away, a one-line copy shows in the middle of the back-link row */
     @media (max-width: 1023px) {
-      .back-bar { display: grid; grid-template-columns: 72px minmax(0, 1fr) 72px; align-items: center; }
-      .bar-title { grid-column: 2; overflow: hidden; font-size: var(--t-h2); text-align: center; text-overflow: ellipsis; white-space: nowrap; opacity: 0; transition: opacity var(--motion-panel) ease-out; }
-      .back-bar.has-title .bar-title { opacity: 1; }
-      #view-book .detail-name { position: static; box-shadow: none; }   /* the big title scrolls away; its copy takes over in the row */
+      .back-bar { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; column-gap: var(--space-2); align-items: center; }   /* 56: just the back link's width, kept on both sides so the title stays centred */
+      .bar-title { grid-column: 2; text-align: center; }
     }
+    .bar-title { min-width: 0; overflow: hidden; font-size: var(--t-h2); text-overflow: ellipsis; white-space: nowrap; opacity: 0; transition: opacity var(--motion-panel) ease-out; }   /* a long title steps down to 16 or 14px to stay on one line (fitBarTitle) */
+    .back-bar.has-title .bar-title { opacity: 1; }
+    #view-book .detail-name { position: static; box-shadow: none; }   /* the big title scrolls away; its one-line copy takes over in the row */
     .detail-cover {
       position: relative; display: flex; width: 168px; height: 232px; margin-inline: auto; flex-direction: column; justify-content: space-between;
       padding: 20px var(--space-4) var(--space-4) 20px; border: var(--line) solid var(--ink); border-left-width: 8px; border-radius: 2px var(--r-control) var(--r-control) 2px;
@@ -571,12 +576,13 @@
     .note-list { display: grid; transition: transform var(--motion-word) var(--ease-word); }
     .note-list > span { display: flex; height: var(--note-h); align-items: center; line-height: 1.2; }
     @media (max-width: 639px) {   /* phones: smaller words, and the note always stays beside the keyword, wrapping to more lines if it must */
-      .ticker { gap: var(--space-3); }
+      .ticker { gap: var(--space-2); }
       .ticker .ticker-lead { font-size: var(--t-title); }   /* 16 < keyword 20 < part title 26 */
       .ticker .ticker-window { --line: 28px; --peek: 18px; --word: var(--t-h2); --word-side: var(--t-body); }
-      .ticker .note-window { font-size: var(--t-body); }
+      .ticker .note-window { --note-h: 5em; font-size: var(--t-body); }   /* up to four lines beside the keyword on the narrowest phones */
+      .note-window .keep { white-space: normal; }
+      .note-window .unit { white-space: nowrap; }   /* too narrow for a whole phrase: it breaks only between "Open for" and "direct light," */
     }
-    @media (max-width: 429px) { .ticker { flex-wrap: wrap; row-gap: var(--space-2); } .ticker .ticker-lead { flex-basis: 100%; } .ticker .note-window { flex-basis: 0; } }   /* narrowest phones: "Folio is about" on its own line, so the keyword and its note still sit side by side */
     .ticker-lead { flex: none; color: var(--ink-60); font-size: var(--t-h2); }
     .ticker-window { flex: none; }
     /* the word in the middle is big and dark; the words before and after peek in smaller and light (Figma: 64 / 36) */
@@ -1155,7 +1161,7 @@
           <div class="ticker" id="ticker">
             <span class="ticker-lead">Folio is about</span>
             <span class="ticker-window" aria-hidden="true"><span class="ticker-list" id="tickerList"><span></span><span>Fold</span><span>Page</span><span>Record</span><span></span></span></span>
-            <span class="note-window" aria-hidden="true"><span class="note-list" id="noteList"><span><span><span class="keep">Open for direct light,</span> <span class="keep">fold for indirect light.</span></span></span><span><span>Each book gets a page for its time and notes.</span></span><span><span>Time with the light on becomes reading time.</span></span></span></span>
+            <span class="note-window" aria-hidden="true"><span class="note-list" id="noteList"><span><span><span class="keep"><span class="unit">Open for</span> <span class="unit">direct light,</span></span> <span class="keep"><span class="unit">fold for</span> <span class="unit">indirect light.</span></span></span></span><span><span>Each book gets a page for its time and notes.</span></span><span><span>Time with the light on becomes reading time.</span></span></span></span>
             <p class="sr-only">Fold: open the cover for direct light, fold it for indirect light. Page: each book gets a page for its time and notes. Record: time with the light on becomes reading time.</p>
           </div>
         </div>
@@ -2723,6 +2729,7 @@
         $('#detailCoverTime').textContent = formatDuration(book.seconds);
         $('#bookTitle').textContent = title;
         $('#barTitle').textContent = title;
+        fitBarTitle();
         syncBarTitle();
         const dates = [...book.dates.keys()].sort().reverse();
         if (!dates.includes(state.detailDate)) state.detailDate = dates[0];
@@ -3486,6 +3493,15 @@
         $('#backBar').classList.toggle('has-title', gone);
       }
       window.addEventListener('scroll', syncBarTitle, { passive: true });
+      // the copy stays one line: 20px, else 16, else 14, and only then an ellipsis, so the row never grows
+      function fitBarTitle() {
+        const t = $('#barTitle');
+        for (const size of ['var(--t-h2)', 'var(--t-title)', 'var(--t-body)']) {
+          t.style.fontSize = size;
+          if (t.scrollWidth <= t.clientWidth + 1) break;
+        }
+      }
+      window.addEventListener('resize', () => { if (state.view === 'book') fitBarTitle(); }, { passive: true });
 
       /* ---------- About: typed headline, rolling keyword, flow of steps ---------- */
       const HERO_TEXT = 'Fold light,\npage by page.';
