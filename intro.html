@@ -3012,7 +3012,7 @@
         if (lit.length) countTo($('#statLight'), lit.reduce((a, b) => a + b, 0) / lit.length, (n) => `${Math.round(n)}%`, animateIn);
         else $('#statLight').textContent = '–';
 
-        // reader type, clock and card: the reading of the chosen period (Member since stays your very first reading)
+        // reader type, clock and card: the reading of the chosen period (Member since: the first reading in it)
         const periodSessions = allSessions().filter(inRange);
         const hasHistory = allSessions().length > 0;
         const hours = { dawn: 0, morning: 0, day: 0, evening: 0, night: 0 };
@@ -3104,15 +3104,15 @@
           return;
         }
         $('#cardEmpty').hidden = true;
-        const first = all.reduce((a, b) => (new Date(a.startedAt) < new Date(b.startedAt) ? a : b));
-        const since = new Date(first.startedAt);
-        $('#cardSince').textContent = sinceFormat.format(since);
-        const sessions = periodSessions;   // the rest describes the chosen period
+        const sessions = periodSessions;   // the whole card describes the chosen period
         if (!sessions.length) {
-          ['#cardStart', '#cardLongest', '#cardLight'].forEach((id) => { $(id).textContent = '–'; });
+          ['#cardSince', '#cardStart', '#cardLongest', '#cardLight'].forEach((id) => { $(id).textContent = '–'; });
           $('#cardLongestBook').textContent = '';
           return;
         }
+        // member since: the first reading inside the period
+        const first = sessions.reduce((a, b) => (new Date(a.startedAt) < new Date(b.startedAt) ? a : b));
+        $('#cardSince').textContent = sinceFormat.format(new Date(first.startedAt));
         // usual start: the average clock time, taken around the clock so 23:50 and 00:10 average to midnight
         let x = 0, y = 0;
         sessions.forEach((s) => {
