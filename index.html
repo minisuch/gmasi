@@ -1202,9 +1202,9 @@
               <div class="map-item is-aside">
                 <span class="map-word is-small">Design theme</span>
                 <ul class="theme-list">
-                  <li><span class="theme-sample is-eink" aria-hidden="true"><i></i><i></i></span><span><strong>E-ink</strong>Gray paper and black ink</span></li>
-                  <li><span class="theme-sample is-dither" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Dither pattern</strong>2px dots for charts and the card</span></li>
-                  <li><span class="theme-sample is-line" aria-hidden="true"><i></i></span><span><strong>2px line</strong>Outline for buttons and book covers</span></li>
+                  <li><span class="theme-sample is-eink" aria-hidden="true"><i></i><i></i></span><span><strong>E-ink</strong>Gray paper, black ink</span></li>
+                  <li><span class="theme-sample is-dither" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Dither pattern</strong>2px dots for charts, the card</span></li>
+                  <li><span class="theme-sample is-line" aria-hidden="true"><i></i></span><span><strong>2px line</strong>Outline for buttons, book covers</span></li>
                 </ul>
               </div>
               <div class="map-item">
@@ -3622,7 +3622,7 @@
       }
       /* Line breaks by phrase: About's sentences break after each sentence and each comma or semicolon,
          so a line never ends in the middle of a thought. (The rolling keyword notes keep one line each.) */
-      const PHRASE_LINES = '#view-about .lead-line, #view-about .steps li div > span, #view-about .qr-row .hint, #view-about .map-what, #view-about .feature-list li > span, #view-about .theme-list li > span, #view-about .tool-list dd';
+      const PHRASE_LINES = '#view-about .lead-line, #view-about .steps li div > span, #view-about .qr-row .hint, #view-about .map-what, #view-about .feature-list li > span, #view-about .tool-list dd';   // not .theme-list: its short labels keep their commas on one line
       function breakPhrases(node) {
         const texts = [];
         const walk = (n) => n.childNodes.forEach((c) => (c.nodeType === 3 ? texts.push(c) : c.tagName !== 'A' && c.tagName !== 'STRONG' && walk(c)));
