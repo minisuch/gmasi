@@ -195,11 +195,11 @@
     .slider-card { display: grid; gap: var(--space-2); }
     .slider-head { display: flex; align-items: baseline; gap: var(--space-3); }
     .slider-source { margin-left: auto; }
-    .range { --fill: 62%; --track-fill: var(--fill-ink); --thumb: var(--ink); width: 100%; height: var(--size-hit); margin: 0; background: transparent; appearance: none; -webkit-appearance: none; }
-    .range::-webkit-slider-runnable-track { height: 6px; background: var(--track-fill) left center / var(--fill) 100% no-repeat, var(--fill-ink-30) left center / 100% 2px no-repeat; }
-    .range::-moz-range-track { height: 6px; background: var(--track-fill) left center / var(--fill) 100% no-repeat, var(--fill-ink-30) left center / 100% 2px no-repeat; }
-    .range::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -6px; border: 0; border-radius: var(--r-control); background: var(--thumb); -webkit-appearance: none; }
-    .range::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: var(--r-control); background: var(--thumb); }
+    .range { --fill: 62%; --track-fill: var(--fill-ink); --thumb: var(--ink); width: 100%; height: var(--size-hit); margin: 0; border: 0; background: transparent; box-shadow: none; appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; }   /* no shadow: iPhone Safari adds one by default */
+    .range::-webkit-slider-runnable-track { height: 6px; border: 0; box-shadow: none; background: var(--track-fill) left center / var(--fill) 100% no-repeat, var(--fill-ink-30) left center / 100% 2px no-repeat; }
+    .range::-moz-range-track { height: 6px; border: 0; box-shadow: none; background: var(--track-fill) left center / var(--fill) 100% no-repeat, var(--fill-ink-30) left center / 100% 2px no-repeat; }
+    .range::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -6px; border: 0; border-radius: var(--r-control); background: var(--thumb); box-shadow: none; -webkit-appearance: none; }
+    .range::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: var(--r-control); background: var(--thumb); box-shadow: none; }
     /* lamp off (still usable: moving it turns the lamp on) or not connected (disabled) */
     .slider-card.is-off .range, .range:disabled { --track-fill: var(--fill-ink-30); --thumb: var(--ink-30); }
     .range:disabled { cursor: not-allowed; }
