@@ -523,7 +523,7 @@
     .about-grid > .about-card, .ds { min-height: var(--screen); align-content: center; }
     .about-keywords { margin-bottom: 0; }
     .hero-text { display: grid; gap: var(--space-6); align-content: start; }
-    .hero-title { font-size: clamp(36px, 10vw, 64px); line-height: 1.1; }
+    .hero-title { font-size: clamp(var(--t-display), 10vw, var(--t-metric)); line-height: 1.1; }
     .hero-lead { font-size: var(--t-h2); line-height: 1.4; }   /* the name and the concept: one group, one size, one step under the headline */
     .lead-line { display: block; }
     .lead-line + .lead-line { margin-top: var(--space-1); }   /* two lines of one group: closer than the headline above them */
@@ -788,7 +788,7 @@
       /* the first screen is only the headline and the cover: the hero fills the window below the page title (260 px from the top),
          so Three keywords starts just under the fold */
       .about-hero { min-height: calc(var(--screen) - 204px); padding-bottom: 110px; align-content: center; }
-      .hero-title { font-size: 64px; }   /* the padding lifts the centre a little: the eye sits above the middle */
+      .hero-title { font-size: var(--t-metric); }   /* the padding lifts the centre a little: the eye sits above the middle */
       .hero-text { gap: var(--space-8); }   /* the 64px headline gets more room above the lines under it */
       .ticker { gap: 40px; }
       .ticker-lead { font-size: var(--t-display); }
@@ -1300,6 +1300,7 @@
             <div class="ds-group">
             <div class="ds-specimen"><span class="ds-aa" aria-hidden="true">Aa</span><span class="group-title">DotGothic16</span></div>
             <ul class="ds-type">
+              <li style="font-size: var(--t-metric)">Metric 64px</li>
               <li style="font-size: var(--t-hero)">Hero 48px</li>
               <li style="font-size: var(--t-display)">Display 36px</li>
               <li style="font-size: var(--t-section)">Section 26px</li>
