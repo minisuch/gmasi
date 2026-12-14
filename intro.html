@@ -575,13 +575,14 @@
     .ticker { margin-bottom: 0; }
     /* the note rolls with the word: same distance per step, same timing */
     .note-window { --note-h: 4.8em; display: block; height: var(--note-h); flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--ink-60); font-size: var(--t-caption); }   /* takes all the room beside the word: one line whenever it fits */
+    .ticker .note-window { margin-left: var(--space-4); }   /* the lead and the word read as one phrase, so they sit close; the note is a separate thought, so it sits further off (gap + this) */
     .note-list { display: grid; transition: transform var(--motion-word) var(--ease-word); }
     .note-list > span { display: flex; height: var(--note-h); align-items: center; line-height: 1.2; }
     @media (max-width: 639px) {   /* phones: smaller words, and the note always stays beside the keyword, wrapping to more lines if it must */
       .ticker { gap: var(--space-2); }
       .ticker .ticker-lead { font-size: var(--t-title); }   /* 16 < keyword 20 < part title 26 */
       .ticker .ticker-window { --line: 28px; --peek: 18px; --word: var(--t-h2); --word-side: var(--t-body); }
-      .ticker .note-window { --note-h: 5em; font-size: var(--t-body); }   /* up to four lines beside the keyword on the narrowest phones */
+      .ticker .note-window { --note-h: 5em; margin-left: var(--space-1); font-size: var(--t-body); }   /* up to four lines beside the keyword on the narrowest phones */
       .note-window .keep { white-space: normal; }
       .note-window .unit { white-space: nowrap; }   /* too narrow for a whole phrase: it breaks only between "Open for" and "direct light," */
     }
@@ -787,7 +788,7 @@
       .ticker { gap: 40px; }
       .ticker-lead { font-size: var(--t-display); }
       .ticker-window { --line: 80px; --peek: 45px; --word: var(--t-metric); --word-side: var(--t-display); }
-      .note-window { margin-left: 48px; font-size: clamp(16px, 0.0254 * 100vw - 10px, 20px); }   /* 16px at 1024, 20px from about 1180: one line beside the word */
+      .ticker .note-window { margin-left: 48px; font-size: clamp(16px, 0.0254 * 100vw - 10px, 20px); }   /* 16px at 1024, 20px from about 1180: one line beside the word */
       .about-card .steps { gap: var(--space-8); }
       .about-card .steps li { grid-template-columns: 48px 1fr; }
       .about-card .steps li::before { font-size: var(--t-h2); }   /* the number sits level with its title, as on phones */
