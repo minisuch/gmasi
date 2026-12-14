@@ -111,7 +111,7 @@
 
     .tabbar {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-1);
+      display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-1);   /* as many equal columns as there are tabs */
       padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom));
       background: var(--paper);
     }
@@ -865,11 +865,11 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="wordmark" href="#about" aria-label="Folio home">Folio</a>
+      <a class="wordmark" href="#light" aria-label="Folio home">Folio</a>
       <nav class="tabbar" aria-label="Main">
-        <a class="tab" href="#about" data-tab="about">
+        <a class="tab" href="intro.html">
           <svg class="pix" data-icon="about" viewBox="0 0 12 12" aria-hidden="true"></svg>
-          <span>About</span>
+          <span>About Folio</span>
         </a>
         <a class="tab" href="#light" data-tab="light">
           <svg class="pix" data-icon="light" viewBox="0 0 12 12" aria-hidden="true"></svg>
@@ -3129,10 +3129,10 @@
       /* ---------- routing ---------- */
       function route() {
         const hash = decodeURIComponent(location.hash.slice(1));
-        let view = 'about';   // the site opens on About
+        let view = 'light';   // the app opens on Light (no hash, or #about: About is its own page, intro.html)
         let bookTitle = null;
         if (hash.startsWith('book/')) { view = 'book'; bookTitle = hash.slice(5); }
-        else if (['light', 'shelf', 'report', 'about'].includes(hash)) view = hash;
+        else if (['light', 'shelf', 'report'].includes(hash)) view = hash;
         if (state.view !== view) window.scrollTo(0, 0);
         const entering = state.view !== view || state.bookTitle !== bookTitle;
         if (entering) state.enterView = view;
