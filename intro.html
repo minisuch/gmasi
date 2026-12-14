@@ -476,34 +476,40 @@
     .reader-clock figcaption { text-align: center; }
     /* Library card, laid out like an ID: a dither frame, the reader icon in the photo box, form lines, a rubber stamp for the type.
        It keeps the shape of a real card (ID-1, 85.6 x 54 mm) at every width: everything inside is sized from the card's width (cqw). */
-    .library-card { container-type: inline-size; display: grid; width: 100%; max-width: 640px; aspect-ratio: 85.6 / 53.98; padding: 1.6cqw; border-radius: var(--radius); background: var(--dither-25); }
+    .library-card { container-type: inline-size; display: grid; width: 100%; max-width: 640px; padding: 1.6cqw; border-radius: var(--radius); background: var(--dither-25); }
     .lc-inner {
       position: relative; display: grid; grid-template-columns: 22cqw minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-content: start; gap: 1.8cqw 3.6cqw;
-      min-height: 0; padding: 3.6cqw; border-radius: var(--radius); background: var(--ink-10); overflow: hidden;
+      min-height: calc(100cqw * 53.98 / 85.6 - 3.2cqw); padding: 3.6cqw; border-radius: var(--radius);   /* the ID-card shape as the least height: it grows only if its text needs more */ background: var(--ink-10); overflow: hidden;
     }
     .lc-photo { grid-row: 1 / 3; display: grid; aspect-ratio: 3 / 4; place-items: center; outline: 1px solid var(--ink); outline-offset: -1px; background: var(--paper); }
     .lc-photo .reader-badge, .lc-photo .reader-badge svg { width: 14cqw; height: 14cqw; }
     .lc-head { display: grid; gap: 0.6cqw; }
-    .lc-title { font-size: 3.4cqw; }
+    .lc-title { font-size: max(10px, 3.4cqw); }   /* card text: scales with the card, never under 10px on a phone */
     .lc-head, .lc-fields, .lc-empty { grid-column: 2; }
     /* the form: labels in one column, short dotted lines that end where the stamp begins */
     .lc-fields { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: 1.6cqw 2cqw; max-width: 48cqw; margin: 0; }
     .lc-fields > div { display: contents; }
-    .lc-fields dt { font-size: 2.8cqw; }
-    .lc-fields dd { min-width: 0; margin: 0; padding: 0 1cqw 2px; border-bottom: 1px dotted var(--ink-50); font-size: 3.6cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* the printed dotted line you write on */
-    .lc-sub { color: var(--ink-60); font-size: 2.4cqw; }
+    .lc-fields dt { font-size: max(10px, 2.8cqw); }
+    .lc-fields dd { min-width: 0; margin: 0; padding: 0 1cqw 2px; border-bottom: 1px dotted var(--ink-50); font-size: max(10px, 3.6cqw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* the printed dotted line you write on */
+    .lc-sub { color: var(--ink-60); font-size: max(10px, 2.4cqw); }
     .lc-fields dd.lc-wrap { white-space: normal; }   /* Longest sitting: the time, then the book on its own line(s) under it, never cut */
     .lc-wrap .lc-sub { display: block; padding-top: 0.4cqw; line-height: 1.25; }
     .lc-sign { grid-column: 1 / -1; align-self: end; display: grid; justify-items: end; gap: 2px; }
-    .lc-sign .name-input { width: 12ch; max-width: 100%; padding: 0 1cqw; border: 0; border-bottom: 1px dotted var(--ink-50); border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: 4.2cqw; text-align: center; transform: skewX(-12deg); }   /* signed by hand */
-    .lc-sign-label { font-size: max(7px, 2cqw); }
+    .lc-sign .name-input { width: 12ch; max-width: 100%; padding: 0 1cqw; border: 0; border-bottom: 1px dotted var(--ink-50); border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: max(10px, 4.2cqw); text-align: center; transform: skewX(-12deg); }   /* signed by hand */
+    .lc-sign-label { font-size: max(10px, 2cqw); }
     .lc-stamp {   /* the reader type, inked on with a rubber stamp in the free corner under the photo, clear of every line of writing */
       position: absolute; left: 3.6cqw; bottom: 2.4cqw; display: grid; justify-items: center; gap: 0.3cqw; padding: 1.2cqw 2.4cqw;
       border: var(--line) solid var(--ink-60); border-radius: var(--radius);   /* a square stamp, like every other corner */ color: var(--ink-60); transform: rotate(-8deg); pointer-events: none;
     }
     .lc-stamp[hidden] { display: none; }
-    .lc-stamp #readerType { font-size: 3cqw; white-space: nowrap; }
-    .lc-stamp-sub { font-size: max(7px, 2.1cqw); white-space: nowrap; }
+    @container (max-width: 540px) {   /* a narrow card (phones, small tablets): its text stops at 10px, so the stamp and signature go under the form */
+      .lc-fields { max-width: none; }
+      .lc-stamp { position: static; grid-row: 4; grid-column: 1 / -1; justify-self: start; align-self: end; margin: 2cqw 0 1cqw 1cqw; }
+      .lc-sign { grid-row: 4; grid-column: 1 / -1; margin-top: 2cqw; }
+    }
+    @container (max-width: 341px) { .lc-sign { grid-row: 5; } }   /* too narrow for the stamp and the signature side by side */
+    .lc-stamp #readerType { font-size: max(10px, 3cqw); white-space: nowrap; }
+    .lc-stamp-sub { font-size: max(10px, 2.1cqw); white-space: nowrap; }
     .lc-stamp-sub:empty { display: none; }    .reader-badge svg { width: 64px; height: 64px; }
     .rec-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6) var(--space-4); margin: 0; padding: 0; list-style: none; }   /* phones: two rows of three */
     .rec-list li { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 6px; align-content: start; }
@@ -1189,7 +1195,7 @@
           <div class="section-head"><h2 class="section-title">Open on your phone</h2></div>
           <div class="qr-row">
             <div class="qr-frame is-ready" id="qrFrame"><img id="qrImage" src="icons/qr-folio.png" width="396" height="396" alt="QR code for the Folio app"></div>
-            <p class="hint" id="qrHelp">Scan with your phone camera.<br>It opens the Folio app.</p>
+            <p class="hint" id="qrHelp"><span class="keep">Scan with</span> <span class="keep">your phone camera.</span><br>It opens the Folio app.</p>
           </div>
           <form class="share-form" id="shareForm">
             <label class="sr-only" for="shareUrl">Web address</label>
@@ -3079,9 +3085,11 @@
           const ink = h >= from && h < to;
           return `<path d="M${pt(r0, a0)}L${pt(r1, a0)}A${r1} ${r1} 0 0 1 ${pt(r1, a1)}L${pt(r0, a1)}A${r0} ${r0} 0 0 0 ${pt(r0, a0)}Z" fill="var(${ink ? '--ink' : '--ink-30'})"><title>${pad(h)}:00, ${formatDuration(v)}</title></path>`;
         }).join('');
+        const shown = $('#readerClock').clientWidth || size;
+        const tickSize = (12 * size / shown).toFixed(1);   // the clock is drawn smaller on phones: its hour marks stay 12px on screen
         const ticks = [0, 6, 12, 18].map((h) => {
           const a = (h / 24) * 2 * Math.PI - Math.PI / 2;
-          return `<text x="${(c + 131 * Math.cos(a)).toFixed(1)}" y="${(c + 131 * Math.sin(a)).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${h}</text>`;
+          return `<text font-size="${tickSize}" style="font-size: ${tickSize}px" x="${(c + 131 * Math.cos(a)).toFixed(1)}" y="${(c + 131 * Math.sin(a)).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${h}</text>`;
         }).join('');
         // now: the time in the middle and a small ink pointer on the rim, so you see where today sits against your hours
         const na = ((now.getHours() + now.getMinutes() / 60) / 24) * 2 * Math.PI - Math.PI / 2;
@@ -3509,7 +3517,7 @@
           if (t.scrollWidth <= t.clientWidth + 1) break;
         }
       }
-      window.addEventListener('resize', () => { if (state.view === 'book') fitBarTitle(); }, { passive: true });
+      window.addEventListener('resize', () => { if (state.view === 'book') fitBarTitle(); if (state.view === 'report') renderReaderClock(state.clockType); }, { passive: true });
 
       /* ---------- About: typed headline, rolling keyword, flow of steps ---------- */
       const HERO_TEXT = 'Fold light,\npage by page.';
@@ -3714,12 +3722,19 @@
           let m;
           SHORT_WORD.lastIndex = 0;
           while ((m = SHORT_WORD.exec(t.data))) spots.push(m.index + m[0].length);
+          spots.sort((x, y) => y - x);
           const next = t.nextSibling;
           const tail = /(\S+)[ \t\n]+(\S+)\s*$/.exec(t.data);
-          if ((!next || next.nodeName === 'BR') && tail && tail[1].length + tail[2].length <= 16) spots.push(tail.index + tail[1].length);
+          // the last two words are tied after the short words: on a cover "The" keeps its word ("The Little / Prince", not "The / Little Prince")
+          if ((!next || next.nodeName === 'BR') && tail && tail[1].length + tail[2].length <= 16) spots.push('tail');
           const box = t.parentElement;
           const tight = Boolean(box.closest('.book'));   // a book cover has room for only a few lines
-          [...new Set(spots)].sort((a, b) => b - a).forEach((at) => {
+          [...new Set(spots)].forEach((at) => {
+            if (at === 'tail') {   // found again now: ties before it may have taken out extra spaces
+              const tl = /(\S+)[ \t\n]+(\S+)\s*$/.exec(t.data);
+              if (!tl) return;
+              at = tl.index + tl[1].length;
+            }
             // one tie at a time: on a book cover it is kept only if the title needs no extra line
             const before = t.data;
             const h0 = tight ? box.offsetHeight : 0;   // layout size, not the turning (3D) size
