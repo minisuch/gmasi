@@ -100,7 +100,7 @@
     .hint { margin-top: var(--space-2); }
     .body-secondary { color: var(--ink-60); }
     .title { font-size: var(--t-title); }
-    .tag { display: inline-flex; align-items: center; padding: 2px var(--space-2); border-radius: 2px; background: var(--ink); color: var(--paper); font-size: var(--t-label); white-space: nowrap; }
+    .tag { display: inline-flex; align-items: center; padding: 2px var(--space-2); border-radius: var(--radius); background: var(--ink); color: var(--paper); font-size: var(--t-label); white-space: nowrap; }
     .tag[hidden] { display: none; }
     .rule { height: 0; margin: 0; border: 0; }   /* a break in meaning only: it adds the gap around it, never a line */
 
@@ -237,7 +237,7 @@
     .live-metric small { margin: 0 var(--space-2) 0 var(--space-1); color: var(--ink-60); font-size: var(--t-label); }
     .live-chart { position: relative; }
     .live-chart svg, .history-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-    .chart-tip { position: absolute; top: 0; padding: 2px 6px; border-radius: 2px; background: var(--ink); color: var(--paper); font-size: var(--t-label); white-space: nowrap; transform: translateX(-50%); }
+    .chart-tip { position: absolute; top: 0; padding: 2px 6px; border-radius: var(--radius); background: var(--ink); color: var(--paper); font-size: var(--t-label); white-space: nowrap; transform: translateX(-50%); }
     .chart-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-4); color: var(--ink-60); font-size: var(--t-caption); text-align: center; }
 
     /* Light presets: named lights (Focus, Calm…) picked in Lamp, suggested and applied in Reading */
@@ -301,7 +301,7 @@
     .sheet[open] { display: grid; gap: var(--space-4); animation: sheet-in var(--motion-panel) ease-out; }
     .sheet::backdrop { background: transparent; }   /* no dots or dimming behind a sheet: its 2px outline sets it apart */
     @keyframes sheet-in { from { transform: translateY(var(--space-6)); opacity: 0; } to { transform: none; opacity: 1; } }
-    .sheet-handle { width: 40px; height: 4px; margin: 0 auto; border-radius: 2px; background: var(--ink-30); }
+    .sheet-handle { width: 40px; height: 4px; margin: 0 auto; border-radius: var(--radius); background: var(--ink-30); }
     .sheet-field { display: grid; gap: var(--space-2); }
     .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
     .chip { position: relative; min-height: 36px; padding: 0 var(--space-3); border: var(--border); border-radius: var(--r-control); background: var(--paper); font-size: var(--t-label); }
@@ -330,7 +330,7 @@
     .suggest-item { display: flex; min-height: var(--size-hit); align-items: center; gap: var(--space-3); padding: var(--space-2); border-radius: var(--r-control); cursor: pointer; }
     .suggest-item:hover, .suggest-item[aria-selected="true"] { background: var(--ink); color: var(--paper); }
     .suggest-item:hover .suggest-meta, .suggest-item[aria-selected="true"] .suggest-meta { color: var(--ink-10); }
-    .suggest-thumb { display: block; width: 32px; height: 48px; flex: none; border: var(--hair) solid var(--ink); border-radius: 2px; background: var(--ink-10); object-fit: cover; filter: grayscale(1); }
+    .suggest-thumb { display: block; width: 32px; height: 48px; flex: none; border: var(--hair) solid var(--ink); border-radius: var(--radius); background: var(--ink-10); object-fit: cover; filter: grayscale(1); }
     .suggest-text { display: grid; min-width: 0; }
     .suggest-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .suggest-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -359,7 +359,7 @@
     .book {
       position: relative; display: flex; width: 84px; height: 124px; flex: none; flex-direction: column; justify-content: space-between;
       padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
-      border: var(--line) solid var(--ink); border-left-width: 6px; border-radius: 2px var(--r-control) 0 0;   /* closed on all four sides: a lifted book (hover) keeps its bottom edge */
+      border: var(--line) solid var(--ink); border-left-width: 6px; border-radius: var(--radius);   /* closed on all four sides: a lifted book (hover) keeps its bottom edge */
       background: var(--cover, var(--paper)); text-decoration: none; transition: transform var(--motion-panel) ease-out;
     }
     a.book:hover, a.book:focus-visible { transform: translateY(calc(var(--space-1) * -1)); }
@@ -371,7 +371,7 @@
     .book.has-cover, .detail-cover.has-cover { overflow: hidden; background: var(--paper); }
     .book-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); }
     .book.has-cover .book-title, .detail-cover.has-cover strong, .detail-cover.has-cover .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .book.has-cover .book-time { position: absolute; left: var(--space-1); bottom: var(--space-1); padding: 0 var(--space-1); border-radius: 2px; background: var(--paper); color: var(--ink); }
+    .book.has-cover .book-time { position: absolute; left: var(--space-1); bottom: var(--space-1); padding: 0 var(--space-1); border-radius: var(--radius); background: var(--paper); color: var(--ink); }
     .book.is-reading.has-cover .book-time { background: var(--ink); color: var(--paper); }
     .empty-state { padding: var(--space-6) 0; text-align: center; }
     .credit { margin-top: var(--space-4); }
@@ -395,7 +395,7 @@
     #view-book .detail-name { position: static; box-shadow: none; }   /* the big title scrolls away; its one-line copy takes over in the row */
     .detail-cover {
       position: relative; display: flex; width: 168px; height: 232px; margin-inline: auto; flex-direction: column; justify-content: space-between;
-      padding: 20px var(--space-4) var(--space-4) 20px; border: var(--line) solid var(--ink); border-left-width: 8px; border-radius: 2px var(--r-control) var(--r-control) 2px;
+      padding: 20px var(--space-4) var(--space-4) 20px; border: var(--line) solid var(--ink); border-left-width: 8px; border-radius: var(--radius);
       background: var(--cover, var(--paper));
     }
     .detail-cover.is-reading { --cover: var(--ink); color: var(--paper); }
@@ -412,7 +412,7 @@
       margin-right: var(--space-1); padding: 0 var(--space-4); border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--t-body); cursor: pointer;
     }
     .file-tab::before {
-      position: absolute; inset: 0; z-index: -1; border: var(--line) solid var(--ink); border-radius: 6px 6px 0 0; background: var(--paper);
+      position: absolute; inset: 0; z-index: -1; border: var(--line) solid var(--ink); border-radius: var(--radius); background: var(--paper);
       transform: perspective(56px) rotateX(9deg); transform-origin: bottom; content: "";
     }
     .file-tab.is-active { z-index: 1; color: var(--paper); }
@@ -474,10 +474,10 @@
     .reader-clock figcaption { text-align: center; }
     /* Library card, laid out like an ID: a dither frame, the reader icon in the photo box, form lines, a rubber stamp for the type.
        It keeps the shape of a real card (ID-1, 85.6 x 54 mm) at every width: everything inside is sized from the card's width (cqw). */
-    .library-card { container-type: inline-size; display: grid; width: 100%; max-width: 640px; aspect-ratio: 85.6 / 53.98; padding: 1.6cqw; border-radius: 2cqw; background: var(--dither-25); }
+    .library-card { container-type: inline-size; display: grid; width: 100%; max-width: 640px; aspect-ratio: 85.6 / 53.98; padding: 1.6cqw; border-radius: var(--radius); background: var(--dither-25); }
     .lc-inner {
       position: relative; display: grid; grid-template-columns: 22cqw minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-content: start; gap: 1.8cqw 3.6cqw;
-      min-height: 0; padding: 3.6cqw; border-radius: 1cqw; background: var(--ink-10); overflow: hidden;
+      min-height: 0; padding: 3.6cqw; border-radius: var(--radius); background: var(--ink-10); overflow: hidden;
     }
     .lc-photo { grid-row: 1 / 3; display: grid; aspect-ratio: 3 / 4; place-items: center; outline: 1px solid var(--ink); outline-offset: -1px; background: var(--paper); }
     .lc-photo .reader-badge, .lc-photo .reader-badge svg { width: 14cqw; height: 14cqw; }
@@ -502,12 +502,12 @@
     .lc-stamp-sub:empty { display: none; }    .reader-badge svg { width: 64px; height: 64px; }
     .rec-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6) var(--space-4); margin: 0; padding: 0; list-style: none; }   /* phones: two rows of three */
     .rec-list li { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 6px; align-content: start; }
-    .rec-list .book { width: 100%; height: auto; aspect-ratio: 2 / 3; border-bottom-width: var(--line); border-radius: 2px var(--r-control) var(--r-control) 2px; }
+    .rec-list .book { width: 100%; height: auto; aspect-ratio: 2 / 3; border-bottom-width: var(--line); border-radius: var(--radius); }
 
     /* ---------- About ---------- */
     .steps { display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; counter-reset: step; }
     .steps li { display: grid; grid-template-columns: 28px 1fr; gap: var(--space-3); counter-increment: step; }
-    .steps li::before { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 2px; background: var(--ink); color: var(--paper); content: counter(step, decimal-leading-zero); font-size: var(--t-label); }
+    .steps li::before { display: grid; width: 28px; height: 28px; place-items: center; border-radius: var(--radius); background: var(--ink); color: var(--paper); content: counter(step, decimal-leading-zero); font-size: var(--t-label); }
     .steps strong { display: block; font-size: var(--t-title); }
     .steps li div > span { display: block; color: var(--ink-60); font-size: var(--t-caption); }
     /* How to use: the cover (Figma "visual" open / close) folds between its two states */
@@ -624,8 +624,8 @@
     .ds { margin-top: 0; }
     /* the design system is a shelf: four books, click one and its page opens under the shelf */
     .ds-shelf { gap: var(--space-2); min-height: 148px; padding: 0 var(--space-2); }
-    .ds-book { width: auto; flex: 1 1 0; min-width: 0; max-width: 84px; padding: var(--space-2) var(--space-1) var(--space-2) var(--space-2); cursor: pointer; font: inherit; color: var(--ink); text-align: left; }   /* phones: four books always fit on one plank */
-    .ds-book .book-title { font-size: 11px; overflow-wrap: normal; -webkit-line-clamp: 3; }
+    .ds-book { width: auto; flex: 1 1 0; min-width: min-content; max-width: 84px; padding: var(--space-2) var(--space-1) var(--space-2) var(--space-2); cursor: pointer; font: inherit; color: var(--ink); text-align: left; }   /* phones: four books always fit on one plank */
+    .ds-book .book-title { font-size: var(--t-caption); overflow-wrap: normal; -webkit-hyphens: manual; hyphens: manual; -webkit-line-clamp: 3; }   /* a book is never narrower than its longest word (Components): words are never split */
     .ds-book:hover, .ds-book:focus-visible { transform: translateY(calc(var(--space-1) * -1)); }
     .ds-shelf.ds-wait .ds-book { visibility: hidden; }
     .ds-pages { perspective: 1600px; }
@@ -1176,7 +1176,7 @@
             <li><div><strong>Use the lamp</strong><span>Turn the light on and set its brightness. Plug in the USB lamp and press Connect.</span></div></li>
             <li><div><strong>Switch to Reading</strong><span>Search a book and press Start.</span></div></li>
             <li><div><strong>Fold the cover</strong><span>Shape the light by hand while you read.</span></div></li>
-            <li><div><strong>See shelf and report</strong><span>Each book you read stands on the Shelf, and the Report shows your week.</span></div></li>
+            <li><div><strong>See shelf and report</strong><span>Books you read stand on the Shelf. The Report shows your week.</span></div></li>
           </ol>
         </section>
 
