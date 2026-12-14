@@ -3497,7 +3497,7 @@
       }
       const KW_LAST = 2;
       const KW_HOLD = 250;      // ms after a keyword step before the next one
-      const KW_GAP = 60;        // ms of quiet that marks the start of a new wheel / trackpad gesture
+      const KW_GAP = 160;       // ms of quiet that marks the start of a new wheel / trackpad gesture (a trackpad's coasting sends events closer than this)
       let kwStepAt = 0;
       function kwTarget() {       // scroll position that puts the section in the middle of the screen
         const r = $('#tickerPin').getBoundingClientRect();
@@ -3578,8 +3578,8 @@
       window.addEventListener('wheel', (e) => {
         const now = performance.now();
         const abs = Math.abs(e.deltaY);
-        // a new swipe: a pause, or the delta jumps up again while the last swipe's momentum is fading
-        const fresh = now - wheelAt > KW_GAP || abs > wheelAbs * 1.2 + 1;
+        // a new swipe: a pause, or a sharp jump while the last swipe is coasting. Coasting wobbles a little, so a small rise is the same swipe
+        const fresh = now - wheelAt > KW_GAP || (abs >= 24 && abs > wheelAbs * 3);
         wheelAt = now; wheelAbs = abs;
         if (!e.deltaY || e.ctrlKey) return;
         if (aboutGesture(e.deltaY > 0 ? 1 : -1, fresh)) e.preventDefault();
