@@ -876,7 +876,6 @@
           <span>Open the app</span>
         </a>
       </nav>
-      <div class="status" id="statusPill" role="status" aria-live="polite"><svg class="pix link-icon" id="linkIcon" data-icon="plug" viewBox="0 0 12 12" aria-hidden="true" hidden></svg><span class="status-dot"></span><span class="label" id="statusLabel">Light off</span><span class="sr-only" id="linkText"></span></div>
     </div>
   </header>
 
@@ -1202,7 +1201,6 @@
               <div class="map-item">
                 <span class="map-word is-small">Main UI</span>
                 <p class="map-what">Lamp and Reading modes, brightness and presets on one page.</p>
-                <a class="map-go" href="index.html#light">Light</a>
               </div>
               <div class="map-item is-aside">
                 <span class="map-word is-small">Design theme</span>
@@ -3142,12 +3140,14 @@
       function render() {
         // Top-right status = the light only. Connection is a separate plug icon.
         const paused = Boolean(state.active && !state.on);
-        $('#statusPill').classList.toggle('is-on', state.on);
-        $('#statusPill').classList.toggle('is-paused', paused);
-        $('#statusLabel').textContent = state.active ? (state.on ? 'Recording' : 'Paused') : (state.on ? 'Light on' : 'Light off');
-        $('#linkIcon').toggleAttribute('hidden', !state.serialPort);   // SVG has no .hidden property
-        $('#linkText').textContent = state.serialPort ? ', lamp connected' : '';
-        $('#statusPill').title = state.serialPort ? 'Lamp connected' : 'Lamp not connected';
+        if ($('#statusPill')) {   // the intro page has no light status in its header
+          $('#statusPill').classList.toggle('is-on', state.on);
+          $('#statusPill').classList.toggle('is-paused', paused);
+          $('#statusLabel').textContent = state.active ? (state.on ? 'Recording' : 'Paused') : (state.on ? 'Light on' : 'Light off');
+          $('#linkIcon').toggleAttribute('hidden', !state.serialPort);   // SVG has no .hidden property
+          $('#linkText').textContent = state.serialPort ? ', lamp connected' : '';
+          $('#statusPill').title = state.serialPort ? 'Lamp connected' : 'Lamp not connected';
+        }
         if (state.view === 'light') renderLight();
         else if (state.view === 'shelf') renderShelf();
         else if (state.view === 'book') renderBook(state.bookTitle);
@@ -4058,10 +4058,10 @@
         if (state.view === 'light') renderChart();
       }, SAMPLE_MS);
 
-      if (location.hostname && !['localhost', '127.0.0.1', '::1'].includes(location.hostname)) {
-        $('#shareUrl').value = new URL('./', location.href).href;   // the app (index.html in this folder), not this intro page
-        makeQr($('#shareUrl').value);
-      }
+      // the QR opens the app: index.html next to this page when it is on the web, the published app when this file is opened on a computer
+      const hosted = location.hostname && !['localhost', '127.0.0.1', '::1'].includes(location.hostname);
+      $('#shareUrl').value = hosted ? new URL('./', location.href).href : 'https://minisuch.github.io/gmasi/';
+      makeQr($('#shareUrl').value);
       route();
       loadRemote();
     })();
