@@ -497,6 +497,7 @@
       position: absolute; left: 3.6cqw; bottom: 2.4cqw; display: grid; justify-items: center; gap: 0.3cqw; padding: 1.2cqw 2.4cqw;
       border: var(--line) solid var(--ink-60); border-radius: var(--radius);   /* a square stamp, like every other corner */ color: var(--ink-60); transform: rotate(-8deg); pointer-events: none;
     }
+    .lc-stamp[hidden] { display: none; }
     .lc-stamp #readerType { font-size: 3cqw; white-space: nowrap; }
     .lc-stamp-sub { font-size: max(7px, 2.1cqw); white-space: nowrap; }
     .lc-stamp-sub:empty { display: none; }    .reader-badge svg { width: 64px; height: 64px; }
@@ -3008,8 +3009,11 @@
         if (lit.length) countTo($('#statLight'), lit.reduce((a, b) => a + b, 0) / lit.length, (n) => `${Math.round(n)}%`, animateIn);
         else $('#statLight').textContent = '–';
 
+        // reader type, clock and card: the reading of the chosen period (Member since stays your very first reading)
+        const periodSessions = allSessions().filter(inRange);
+        const hasHistory = allSessions().length > 0;
         const hours = { dawn: 0, morning: 0, day: 0, evening: 0, night: 0 };
-        allSessions().forEach((s) => {
+        periodSessions.forEach((s) => {
           const h = new Date(s.startedAt).getHours();
           const k = h < 5 ? 'dawn' : h < 10 ? 'morning' : h < 17 ? 'day' : h < 21 ? 'evening' : 'night';
           hours[k] += s.seconds;
@@ -3017,16 +3021,17 @@
         const [typeKey, typeSeconds] = Object.entries(hours).sort((a, b) => b[1] - a[1])[0];
         const type = READER_TYPES[typeSeconds > 0 ? typeKey : 'evening'];
         const stampName = typeSeconds > 0 ? type.name.replace(/^an? /, '') : 'new reader';
+        $('.lc-stamp').hidden = typeSeconds === 0 && hasHistory;   // read before, just not in these days: no type to stamp
         $('#readerType').textContent = stampName.charAt(0).toUpperCase() + stampName.slice(1);   // the stamp on the card, in sentence case like every title
         const allSeconds = Object.values(hours).reduce((a, b) => a + b, 0);
         // why this type, under it on the stamp: those hours and their share of your reading
         $('#readerWhy').textContent = typeSeconds > 0 ? `${Math.round((typeSeconds / allSeconds) * 100)}% read ${type.when}` : '';   // share of reading time
         const badgeKey = typeSeconds > 0 ? typeKey : 'start';
         if ($('#readerBadge').dataset.key !== badgeKey) { $('#readerBadge').innerHTML = readerIcon(badgeKey); $('#readerBadge').dataset.key = badgeKey; }
-        renderReaderClock(typeSeconds > 0 ? typeKey : null);
-        renderCheckoutCard(typeSeconds > 0 ? typeKey : null, type);
+        renderReaderClock(typeSeconds > 0 ? typeKey : null, periodSessions);
+        renderCheckoutCard(typeSeconds > 0 ? typeKey : null, type, periodSessions);
         if (document.activeElement !== $('#nameInput')) $('#nameInput').value = state.name;
-        $('#recTitle').textContent = typeSeconds > 0 ? type.picks : 'New readers often start with';   // the picks are named after your reading type
+        $('#recTitle').textContent = typeSeconds > 0 ? type.picks : hasHistory ? 'Readers often start with' : 'New readers often start with';   // the picks are named after your reading type
         let anyCover = false;
         $('#recList').replaceChildren(...type.books.map(([t, author]) => {
           const li = el('li');
@@ -3041,12 +3046,13 @@
 
       /* 24-hour reading clock: every session's time is split over the clock hours it ran through */
       const TYPE_HOURS = { dawn: [0, 5], morning: [5, 10], day: [10, 17], evening: [17, 21], night: [21, 24] };
-      function renderReaderClock(typeKey) {
+      function renderReaderClock(typeKey, sessions = state.clockSessions || []) {
         state.clockType = typeKey;
+        state.clockSessions = sessions;
         const now = new Date();
         state.clockMinute = now.getMinutes();
         const byHour = Array(24).fill(0);
-        allSessions().forEach((s) => {
+        sessions.forEach((s) => {
           let t = new Date(s.startedAt);
           let left = s.seconds;
           for (let guard = 0; left > 0 && guard < 72; guard += 1) {
@@ -3080,14 +3086,14 @@
         // grid only: the inner ring the bars stand on and a faint ring for the longest bar
         $('#readerClock').innerHTML = `<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r0}" fill="none" stroke="var(--ink-30)" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${c}" cy="${c}" r="${rMax}" fill="none" stroke="var(--ink-10)" stroke-width="1"/>${bars}${ticks}${nowMark}</svg>`;
         $('#readerClock').setAttribute('aria-label', max ? `Reading time by hour. Most at ${pad(byHour.indexOf(max))}:00.` : 'Reading time by hour: nothing yet.');
-        $('#clockNote').hidden = Boolean(max);   // the 0/6/12/18 marks already say what the clock is; it speaks only while empty
+        $('#clockNote').hidden = Boolean(max) || allSessions().length > 0;   // speaks only before the first reading; an empty period is already told under the bars
         $('#clockNote').textContent = 'Your reading hours appear here after your first session.';
       }
       /* Library card: member since (your first reading), usual start, longest sitting, the light you keep in your hours */
       const sinceFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-      function renderCheckoutCard(typeKey, type) {
-        const sessions = allSessions();
-        if (!sessions.length) {
+      function renderCheckoutCard(typeKey, type, periodSessions) {
+        const all = allSessions();
+        if (!all.length) {
           $('#cardSince').textContent = '–';
           $('#cardEmpty').hidden = false;
           ['#cardStart', '#cardLongest', '#cardLight'].forEach((id) => { $(id).textContent = '–'; });
@@ -3095,9 +3101,15 @@
           return;
         }
         $('#cardEmpty').hidden = true;
-        const first = sessions.reduce((a, b) => (new Date(a.startedAt) < new Date(b.startedAt) ? a : b));
+        const first = all.reduce((a, b) => (new Date(a.startedAt) < new Date(b.startedAt) ? a : b));
         const since = new Date(first.startedAt);
         $('#cardSince').textContent = sinceFormat.format(since);
+        const sessions = periodSessions;   // the rest describes the chosen period
+        if (!sessions.length) {
+          ['#cardStart', '#cardLongest', '#cardLight'].forEach((id) => { $(id).textContent = '–'; });
+          $('#cardLongestBook').textContent = '';
+          return;
+        }
         // usual start: the average clock time, taken around the clock so 23:50 and 00:10 average to midnight
         let x = 0, y = 0;
         sessions.forEach((s) => {
