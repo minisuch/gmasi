@@ -562,10 +562,10 @@
        The track's height (pin + 3 steps) is set by JS from the pin's real height. */
     .ticker { margin-bottom: 0; }
     /* the note rolls with the word: same distance per step, same timing */
-    .note-window { --note-h: 4.8em; display: block; height: var(--note-h); min-width: 0; max-width: 22em; overflow: hidden; color: var(--ink-60); font-size: var(--t-caption); }
+    .note-window { --note-h: 4.8em; display: block; height: var(--note-h); flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--ink-60); font-size: var(--t-caption); }   /* takes all the room beside the word: one line whenever it fits */
     .note-list { display: grid; transition: transform var(--motion-word) var(--ease-word); }
     .note-list > span { display: flex; height: var(--note-h); align-items: center; line-height: 1.2; }
-    @media (max-width: 639px) { .ticker { gap: var(--space-3); } .ticker-lead { font-size: var(--t-title); } }
+    @media (max-width: 639px) { .ticker { flex-wrap: wrap; gap: var(--space-3); } .ticker-lead { font-size: var(--t-title); } .note-window { flex-basis: 100%; } .note-list > span { justify-content: center; } }   /* phones: the note gets its own full-width line under the word */
     .ticker-lead { flex: none; color: var(--ink-60); font-size: var(--t-h2); }
     .ticker-window { flex: none; }
     /* the word in the middle is big and dark; the words before and after peek in smaller and light (Figma: 64 / 36) */
@@ -772,7 +772,7 @@
       .ticker { gap: 40px; }
       .ticker-lead { font-size: var(--t-display); }
       .ticker-window { --line: 80px; --peek: 45px; --word: var(--t-metric); --word-side: var(--t-display); }
-      .note-window { max-width: 30em; margin-left: 48px; font-size: 20px; }   /* each note on one line */
+      .note-window { margin-left: 48px; font-size: clamp(16px, 0.0254 * 100vw - 10px, 20px); }   /* 16px at 1024, 20px from about 1180: one line beside the word */
       .about-card .steps { gap: var(--space-8); }
       .about-card .steps li { grid-template-columns: 64px 1fr; }
       .about-card .steps li::before { font-size: var(--t-display); }
@@ -1151,7 +1151,7 @@
           <div class="ticker" id="ticker">
             <span class="ticker-lead">Folio is about</span>
             <span class="ticker-window" aria-hidden="true"><span class="ticker-list" id="tickerList"><span></span><span>Fold</span><span>Page</span><span>Record</span><span></span></span></span>
-            <span class="note-window" aria-hidden="true"><span class="note-list" id="noteList"><span>Open for direct light, fold for indirect light.</span><span>A book is the shape of everything here.</span><span>Time with the light on becomes reading time.</span></span></span>
+            <span class="note-window" aria-hidden="true"><span class="note-list" id="noteList"><span><span><span class="keep">Open for direct light,</span> <span class="keep">fold for indirect light.</span></span></span><span><span>A book is the shape of everything here.</span></span><span><span>Time with the light on becomes reading time.</span></span></span></span>
             <p class="sr-only">Fold: open the cover for direct light, fold it for indirect light. Page: a book is the shape of everything here. Record: time with the light on becomes reading time.</p>
           </div>
         </div>
