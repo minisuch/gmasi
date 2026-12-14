@@ -565,7 +565,8 @@
     .note-window { --note-h: 4.8em; display: block; height: var(--note-h); flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--ink-60); font-size: var(--t-caption); }   /* takes all the room beside the word: one line whenever it fits */
     .note-list { display: grid; transition: transform var(--motion-word) var(--ease-word); }
     .note-list > span { display: flex; height: var(--note-h); align-items: center; line-height: 1.2; }
-    @media (max-width: 639px) { .ticker { flex-wrap: wrap; gap: var(--space-3); } .ticker-lead { font-size: var(--t-title); } .note-window { flex-basis: 100%; } .note-list > span { justify-content: center; } }   /* phones: the note gets its own full-width line under the word */
+    @media (max-width: 639px) { .ticker { gap: var(--space-3); } .ticker-lead { font-size: var(--t-title); } }   /* the note stays beside the word, in two lines if it must */
+    @media (max-width: 429px) { .ticker { flex-wrap: wrap; } .note-window { flex-basis: 100%; } .note-list > span { justify-content: center; } }   /* too little room beside the word: the note gets its own line under it */
     .ticker-lead { flex: none; color: var(--ink-60); font-size: var(--t-h2); }
     .ticker-window { flex: none; }
     /* the word in the middle is big and dark; the words before and after peek in smaller and light (Figma: 64 / 36) */
