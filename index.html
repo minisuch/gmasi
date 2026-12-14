@@ -905,7 +905,7 @@
               <div class="control-row">
                 <div class="group-text">
                   <span class="group-title" id="powerLabel">LED power</span>
-                  <p class="hint" id="sensorHint">Optional: connect a USB sensor to follow the lamp automatically (desktop Chrome or Edge).</p>
+                  <p class="hint" id="sensorHint">You can still try every control here.<br>Connect the lamp to light it.<br><span class="keep">Works in desktop Chrome or Edge.</span></p>
                 </div>
                 <button class="power-switch" id="powerSwitch" type="button" role="switch" aria-checked="false" aria-labelledby="powerLabel"></button>
               </div>
@@ -2358,7 +2358,6 @@
         $('#panelLamp .slider-card').classList.toggle('is-off', !state.on);
         $('#sensorStatus').textContent = state.serialPort ? 'Connected' : 'Not connected';
         $('#sensorDot').classList.toggle('is-on', Boolean(state.serialPort));
-        $('#sensorHint').textContent = 'Lamp not connected. You can still try every control here. Connect the lamp to light it (desktop Chrome or Edge).';
         $('#sensorHint').hidden = linked;   // once connected, the switch and slider say it all
 
         const range = $('#brightnessRange');
