@@ -334,12 +334,16 @@
     /* ---------- Shelf ---------- */
     .meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
     .meta-sep { width: 1px; height: 10px; background: var(--ink-60); }
-    .shelf { display: grid; gap: 28px; }
+    .shelf { position: relative; display: grid; gap: 28px; }   /* relative: books measure their place from the shelf while dragged */
     .view-head-end { display: flex; align-items: baseline; gap: var(--space-4); }
     .shelf-hint { margin: calc(var(--space-6) * -1 + var(--space-2)) 0 var(--space-6); }
     .shelf-hint[hidden], #shelfEdit[hidden] { display: none; }
-    /* Shelf Edit: books get a dashed edge and a × in the top-right corner that deletes the book */
-    .book-cell { position: relative; display: flex; flex: none; }
+    /* Shelf Edit: books get a dashed edge, can be dragged to a new place, and a × in the top-right corner deletes one */
+    .book-cell { position: relative; display: flex; flex: none; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .book-cell .book { cursor: inherit; -webkit-user-drag: none; }
+    .shelf.is-sorting, .shelf.is-sorting .book-cell { cursor: grabbing; }
+    .book-cell.is-dragging { z-index: 3; }
+    .book-cell.is-dragging .book { outline-style: solid; }
     .book-cell .book { outline: 1px dashed var(--ink); outline-offset: 2px; }
     .book-x { position: absolute; top: -10px; right: -10px; z-index: 2; width: 28px; height: 28px; padding: 0; border: var(--border); border-radius: 50%; background: var(--paper); color: var(--ink); }
     .book-x::before { position: absolute; inset: -8px; content: ""; }   /* 44px hit area */
@@ -905,10 +909,10 @@
               <div class="control-row">
                 <div class="group-text">
                   <span class="group-title" id="powerLabel">LED power</span>
-                  <p class="hint" id="sensorHint">You can still try every control here.<br>Connect the lamp to light it.<br><span class="keep">Works in desktop Chrome or Edge.</span></p>
                 </div>
                 <button class="power-switch" id="powerSwitch" type="button" role="switch" aria-checked="false" aria-labelledby="powerLabel"></button>
               </div>
+              <p class="hint" id="sensorHint">You can still try every control here.<br>Connect the lamp to light it. <span class="keep">Works in desktop Chrome or Edge.</span></p>
             </div>
             <div class="slider-card">
               <div class="slider-head">
@@ -991,7 +995,7 @@
           <button class="btn btn-edit" id="shelfEdit" type="button" aria-pressed="false" hidden>Edit</button>
         </div>
       </div>
-      <p class="caption shelf-hint" id="shelfHint" hidden>Tap a book to rename it, × to delete.</p>
+      <p class="caption shelf-hint" id="shelfHint" hidden>Drag a book to move it, × to delete.</p>
       <div class="shelf" id="shelf"></div>
       <p class="caption credit" id="shelfCredit" hidden>Book covers from Google Books and Open Library.</p>
     </section>
@@ -1568,7 +1572,8 @@
         applied: null,                                   // { title } after Apply: the Reading card shows the light with Change
         presetPicker: false,                             // the preset list open inside the Reading card
         presetEditing: false,                            // Lamp card: tapping a preset opens the editor
-        shelfEditing: false,                             // Shelf: tapping a book renames it, × deletes it
+        shelfEditing: false,                             // Shelf: books can be dragged to a new place, × deletes one
+        shelfOrder: store.get('folio-shelf-order', []),  // titles in the order set by dragging (books not in it stand first, newest first)
         coverCache: store.get('folio-cover-cache', {}),  // automatic lookups for example and recommended books
         pick: null,                                      // suggestion chosen in the search list, before Start
         samples: [],
@@ -1737,6 +1742,7 @@
         store.set('folio-favs', state.favs);
         store.set('folio-presets', state.presets);
         store.set('folio-genres', state.genres);
+        store.set('folio-shelf-order', state.shelfOrder);
       }
       function allSessions() {
         if (!state.active || state.active.seconds <= 0) return state.sessions;
@@ -2505,38 +2511,93 @@
         applyCover(node, cover);
         return node;
       }
-      /* ---------- Shelf Edit: rename or delete a book ---------- */
-      // Everything kept under a book's title: its sessions, notes, cover, light and genre.
-      function moveBookData(from, to) {
-        state.sessions.forEach((s) => { if (s.title === from) s.title = to; });
-        Object.keys(state.notes).forEach((k) => {
-          const [t, date] = [k.slice(0, k.lastIndexOf('|')), k.slice(k.lastIndexOf('|') + 1)];
-          if (t !== from) return;
-          const target = `${to}|${date}`;
-          if (!state.notes[target]) state.notes[target] = state.notes[k];
-          delete state.notes[k];
+      /* ---------- Shelf Edit: move or delete a book ---------- */
+      /* Drag a book to a new place, like the presets: the held book follows the finger, and the others make room
+         one move at a time (220 ms) when the finger reaches the middle of one. Books flow from plank to plank. */
+      function sortableShelf(host) {
+        let drag = null, endedAt = 0;
+        const EASE = 'cubic-bezier(.2, .8, .2, 1)';
+        const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const cells = () => [...host.querySelectorAll('.book-cell')];
+        const box = (c) => {   // layout box (offsets), not the moving picture
+          let left = 0, top = 0, n = c;
+          while (n && n !== host) { left += n.offsetLeft; top += n.offsetTop; n = n.offsetParent; }
+          const h = host.getBoundingClientRect();
+          return { left: h.left + left, top: h.top + top, width: c.offsetWidth, height: c.offsetHeight };
+        };
+        const follow = (x, y) => { const b = box(drag.cell); drag.cell.style.transform = `translate(${x - drag.gx - b.left}px, ${y - drag.gy - b.top}px)`; };
+        const reflow = (list) => {   // put the books back on the planks in this order
+          const per = Number(host.dataset.perRow) || 3;
+          const rows = [...host.querySelectorAll('.shelf-row')];
+          list.forEach((c, i) => { const row = rows[Math.floor(i / per)]; if (row) row.append(c); });
+        };
+        host.addEventListener('pointerdown', (e) => {
+          const cell = e.target.closest('.book-cell');
+          if (!cell || e.target.closest('.book-x') || e.button !== 0) return;
+          const b = box(cell);
+          drag = { cell, x: e.clientX, y: e.clientY, gx: e.clientX - b.left, gy: e.clientY - b.top, id: e.pointerId, moved: false, lockUntil: 0 };
         });
-        ['covers', 'favs', 'genres'].forEach((field) => {
-          if (!(from in state[field])) return;
-          if (!(to in state[field])) state[field][to] = state[field][from];
-          delete state[field][from];
-        });
-      }
-      async function renameBookRemote(from, to, hadSessions) {
-        if (!remoteEnabled) return;
-        const q = `title=eq.${encodeURIComponent(from)}`;
-        const patch = (table) => sb(`${table}?${q}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ title: to }) });
-        try {
-          const rows = await patch('reading_sessions');
-          if (hadSessions && Array.isArray(rows) && !rows.length) throw new Error('no rows changed');
-          // notes, covers and lights: move them, and if the new title already has one, keep that and drop the old
-          for (const table of ['book_notes', 'book_covers', 'book_lights']) {
-            await patch(table).catch(() => sb(`${table}?${q}`, { method: 'DELETE' }).catch(() => null));
+        host.addEventListener('pointermove', (e) => {
+          if (!drag || e.pointerId !== drag.id) return;
+          if (!drag.moved) {
+            if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+            drag.moved = true;
+            host.setPointerCapture(e.pointerId);
+            drag.cell.classList.add('is-dragging');
+            host.classList.add('is-sorting');
           }
-        } catch (error) {
-          console.error(error);
-          toast('Supabase did not allow the change. Renamed on this device only.');
+          e.preventDefault();
+          drag.px = e.clientX; drag.py = e.clientY;
+          follow(drag.px, drag.py);
+          check();
+        });
+        function check() {
+          if (!drag) return;
+          const now = performance.now();
+          if (now < drag.lockUntil) { clearTimeout(drag.timer); drag.timer = setTimeout(check, drag.lockUntil - now); return; }
+          const { px: x, py: y } = drag;
+          const list = cells();
+          const over = list.find((c) => {
+            if (c === drag.cell) return false;
+            const r = box(c);
+            return Math.abs(x - (r.left + r.width / 2)) < r.width / 4 && Math.abs(y - (r.top + r.height / 2)) < r.height / 2.5;
+          });
+          if (!over) return;
+          const from = list.indexOf(drag.cell), to = list.indexOf(over);
+          const others = list.filter((c) => c !== drag.cell);
+          const was = new Map(others.map((c) => [c, box(c)]));
+          list.splice(from, 1);
+          list.splice(to, 0, drag.cell);
+          reflow(list);
+          if (!still()) others.forEach((c) => {
+            const a = was.get(c), b = box(c);
+            if (a.left !== b.left || a.top !== b.top) c.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: 220, easing: EASE });
+          });
+          follow(x, y);
+          drag.lockUntil = now + 220;
         }
+        const end = (e) => {
+          if (!drag || e.pointerId !== drag.id) return;
+          const d = drag;
+          drag = null;
+          clearTimeout(d.timer);
+          if (!d.moved) return;
+          endedAt = performance.now();
+          const from = d.cell.style.transform;
+          d.cell.style.transform = '';
+          const finish = () => {
+            d.cell.classList.remove('is-dragging');
+            host.classList.remove('is-sorting');
+            state.shelfOrder = cells().map((c) => c.dataset.title);
+            persist();
+            render();
+          };
+          if (still() || !from) { finish(); return; }
+          d.cell.animate([{ transform: from }, { transform: 'none' }], { duration: 180, easing: EASE }).finished.then(finish, finish);
+        };
+        host.addEventListener('pointerup', end);
+        host.addEventListener('pointercancel', end);
+        host.addEventListener('click', (e) => { if (performance.now() - endedAt < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
       }
       function deleteBookRemote(title) {
         if (!remoteEnabled) return;
@@ -2547,19 +2608,6 @@
             ['book_notes', 'book_covers', 'book_lights'].forEach((table) => sb(`${table}?${q}`, { method: 'DELETE' }).catch(() => null));
           })
           .catch((error) => { console.error(error); toast('Supabase did not allow deleting. It may come back on reload.'); });
-      }
-      function renameBook(title) {
-        if (isReading(title)) { toast('Stop reading this book first, then rename it.'); return; }
-        const answer = window.prompt('New title', title);
-        const to = (answer || '').trim().slice(0, 120);
-        if (!to || to === title) return;
-        const merging = state.sessions.some((s) => s.title === to);
-        const hadSessions = state.sessions.some((s) => s.title === title && !s.sample);
-        moveBookData(title, to);
-        persist();
-        render();
-        renameBookRemote(title, to, hadSessions);
-        toast(merging ? `Added “${title}” to “${to}”.` : `Renamed to “${to}”.`);
       }
       let pendingDelete = null;   // the book waiting out its Undo time before it is deleted from Supabase
       function deleteBook(title) {
@@ -2591,7 +2639,12 @@
         } });
       }
       function renderShelf() {
-        const books = booksFromSessions();
+        const placed = (t) => state.shelfOrder.indexOf(t);
+        const books = booksFromSessions().map((b, i) => ({ b, i })).sort((x, y) => {
+          const a = placed(x.b.title), c = placed(y.b.title);
+          if (a < 0 || c < 0) return a < 0 && c < 0 ? x.i - y.i : a < 0 ? -1 : 1;   // new books first, newest first
+          return a - c;
+        }).map((x) => x.b);
         const meta = $('#shelfMeta');
         if (books.length) {
           const sep = el('span', 'meta-sep');
@@ -2603,6 +2656,7 @@
           );
         } else meta.textContent = 'Books you read under the lamp will stand here.';
         const shelf = $('#shelf');
+        if (shelf.classList.contains('is-sorting')) return;   // a book is being dragged: leave the planks alone
         const perRow = Math.max(3, Math.floor((shelf.clientWidth - 16) / 100));
         // Rebuild only when the books or the row width change. A cover arriving later is put on the book in place,
         // so a book that is turning open keeps turning and its picture is not loaded twice.
@@ -2617,6 +2671,7 @@
           books.forEach((b, i) => { if (nodes[i]) applyCover(nodes[i], coverOf(b.title)); });
         } else {
           shelf.dataset.key = key;
+          shelf.dataset.perRow = String(perRow);
           shelf.replaceChildren();
           if (!books.length) {
             const empty = el('div', 'empty-state');
@@ -2629,9 +2684,10 @@
             books.slice(r * perRow, r * perRow + perRow).forEach((b) => {
               const node = bookNode('a', b.title, formatDuration(b.seconds), coverOf(b.title));
               if (!editing) { row.append(node); return; }
-              node.setAttribute('aria-label', `Rename ${b.title}`);
-              node.addEventListener('click', (event) => { event.preventDefault(); renameBook(b.title); });
+              node.draggable = false;
+              node.addEventListener('click', (event) => event.preventDefault());   // while editing, a book does not open
               const cell = el('div', 'book-cell');
+              cell.dataset.title = b.title;
               cell.append(node);
               if (!isReading(b.title)) {
                 const x = el('button', 'book-x');
@@ -3283,6 +3339,7 @@
       ['#suggestOther', '#appliedChange'].forEach((id) => $(id).addEventListener('click', () => { state.presetPicker = !state.presetPicker; render(); }));
       $('#presetEdit').addEventListener('click', () => { state.presetEditing = !state.presetEditing; render(); });
       $('#shelfEdit').addEventListener('click', () => { state.shelfEditing = !state.shelfEditing; render(); });
+      sortableShelf($('#shelf'));
       sortablePresets($('#lampPresets'));
       $('#presetNew').addEventListener('click', () => openEditor(null));
       $('#readingNew').addEventListener('click', () => { const t = readingTitle(); if (t) openEditor(null, t); });
