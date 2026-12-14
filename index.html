@@ -672,6 +672,10 @@
     .tool-list dt { color: var(--ink); }
     .tool-list dd { margin: 0; color: var(--ink-60); }
     .ds-page .is-todo { color: var(--ink-30); }
+    @media (min-width: 720px) and (max-width: 1023px) {   /* tablets wide enough, cut into sheets: two parts side by side, Photos and the chart across the page */
+      .ds-page.is-paged > .ds-group { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); align-items: start; }
+      .ds-page.is-paged > .ds-group > .map-item.is-aside { grid-column: 1 / -1; }
+    }
     .ds-page-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-6); }
     .ds-group { display: grid; gap: var(--space-8); align-content: start; min-width: 0; }   /* parts on one sheet: twice the space they have inside, so each reads as its own group */
     .ds-group ul { display: grid; margin: 0; padding: 0; list-style: none; }
