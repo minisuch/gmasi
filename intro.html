@@ -667,6 +667,7 @@
       .ds-page.is-paged > .ds-group { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); align-items: start; }
       .ds-page.is-paged > .ds-group > .map-item.is-aside { grid-column: 1 / -1; }
     }
+    .ds-page-head .group-title { font-size: 26px; }   /* the note's name, like a part title: over its 20px parts */
     .ds-page-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-6); }
     .ds-group { display: grid; gap: var(--space-8); align-content: start; min-width: 0; }   /* parts on one sheet: twice the space they have inside, so each reads as its own group */
     .ds-group ul { display: grid; margin: 0; padding: 0; list-style: none; }
@@ -1226,15 +1227,15 @@
                 <ol class="feature-list">
                   <li><strong>Material</strong><span>The lamp's colors and materials feel industrial, and the app's gray e-ink palette carries that look on screen.</span></li>
                   <li><strong>Fold</strong><span>The cover's fold became the fold graphic on this page and the app's icon.</span></li>
-                  <li><strong>Name</strong><span>The lamp and the app share one name, Folio.</span></li>
+                  <li><strong>Name</strong><span>The lamp and the app share the name Folio and the word Fold.</span></li>
                 </ol>
               </div>
               <div class="map-item">
                 <span class="map-word is-small">Tools from class</span>
                 <dl class="tool-list">
-                  <dt>GitHub</dt><dd>Keeps the code and its history, and hosts this site on GitHub Pages<br><a class="map-go" href="https://github.com/minisuch/gmasi">github.com/minisuch/gmasi</a></dd>
-                  <dt>Supabase</dt><dd>Saves reading sessions and the light for each book</dd>
-                  <dt>Python</dt><dd>Turns the reading records in Supabase into graphs</dd>
+                  <dt>GitHub</dt><dd>Keeps the code and its history. Hosts this site on GitHub Pages.<br><a class="map-go" href="https://github.com/minisuch/gmasi">github.com/minisuch/gmasi</a></dd>
+                  <dt>Supabase</dt><dd>Saves <span class="list">reading sessions, notes and book covers</span>.</dd>
+                  <dt>Python</dt><dd>Turns the reading records in Supabase into graphs.</dd>
                 </dl>
               </div>
               <div class="map-item is-aside">
@@ -3623,7 +3624,7 @@
       const PHRASE_LINES = '#view-about .lead-line, #view-about .steps li div > span, #view-about .qr-row .hint, #view-about .map-what, #view-about .feature-list li > span, #view-about .tool-list dd';   // not .theme-list: its short labels keep their commas on one line
       function breakPhrases(node) {
         const texts = [];
-        const walk = (n) => n.childNodes.forEach((c) => (c.nodeType === 3 ? texts.push(c) : c.tagName !== 'A' && c.tagName !== 'STRONG' && walk(c)));
+        const walk = (n) => n.childNodes.forEach((c) => (c.nodeType === 3 ? texts.push(c) : c.tagName !== 'A' && c.tagName !== 'STRONG' && !c.classList.contains('list') && walk(c)));   // .list: a comma inside a list is not a line break
         walk(node);
         texts.forEach((t) => {
           const parts = t.textContent.replace(/([.,])\s+(?=\S)/g, '$1\u0000').split('\u0000');
