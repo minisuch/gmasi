@@ -3106,7 +3106,8 @@
         $('#clockNote').textContent = 'Your reading hours appear here after your first session.';
       }
       /* Library card: first read (the first reading in the period), usual start, longest sitting, the light you keep in your hours */
-      const sinceFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      const sinceFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });   // Dec 14: the year is added only when it is not this year, so the field never cuts it off
+      const sinceYearFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
       function renderCheckoutCard(typeKey, type, periodSessions) {
         const all = allSessions();
         if (!all.length) {
@@ -3125,7 +3126,8 @@
         }
         // first read: the first reading inside the period
         const first = sessions.reduce((a, b) => (new Date(a.startedAt) < new Date(b.startedAt) ? a : b));
-        $('#cardSince').textContent = sinceFormat.format(new Date(first.startedAt));
+        const firstAt = new Date(first.startedAt);
+        $('#cardSince').textContent = (firstAt.getFullYear() === new Date().getFullYear() ? sinceFormat : sinceYearFormat).format(firstAt);
         // usual start: the average clock time, taken around the clock so 23:50 and 00:10 average to midnight
         let x = 0, y = 0;
         sessions.forEach((s) => {
