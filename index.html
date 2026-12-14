@@ -508,6 +508,8 @@
     .hero-lead { line-height: 1.6; }
     .lead-line { display: block; }
     .lead-line + .lead-line { margin-top: var(--space-3); }   /* the name and the fold read as two groups */
+    .lead-line.is-concept { font-size: var(--t-h2); line-height: 1.3; }   /* the concept in one line: a step above the lines that explain it */
+    .lead-line.is-concept + .lead-line { margin-top: var(--space-6); }
     .keep { white-space: nowrap; }   /* a phrase that only breaks as a whole */
     /* the two sentences rise in one after the other (no typing) */
     .lead-line.is-hidden { opacity: 0; }
@@ -1135,7 +1137,7 @@
       <section class="section about-hero" aria-labelledby="heroTitle">
         <div class="hero-text">
           <h2 class="hero-title" id="heroTitle" aria-label="Fold light, page by page."><span aria-hidden="true" id="heroType">Fold light,<br>page by page.</span><span class="caret" aria-hidden="true"></span></h2>
-          <p class="hero-lead"><span class="lead-line"><strong>Folio</strong> means a leaf of a book.</span><span class="lead-line">Like opening and closing a page,<br><span class="keep">a hand-folded cover moves the lamp</span> <span class="keep">between direct and indirect light.</span></span></p>
+          <p class="hero-lead"><span class="lead-line is-concept">A reading lamp you fold like a page.</span><span class="lead-line"><strong>Folio</strong> means a leaf of a book.</span><span class="lead-line">Like opening and closing a page,<br><span class="keep">a hand-folded cover moves the lamp</span> <span class="keep">between direct and indirect light.</span></span></p>
         </div>
         <!-- the cover: seen from the front (two leaves and the spine), it tips forward until only its top edge shows,
              then settles as the side view (Figma "visual / close"); scrolling on opens it ("visual / open") -->
