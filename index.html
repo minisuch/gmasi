@@ -294,7 +294,7 @@
       overflow-y: auto; border: var(--line) solid var(--ink); border-bottom: 0; border-radius: var(--radius); background: var(--paper); color: var(--ink);
     }
     .sheet[open] { display: grid; gap: var(--space-4); animation: sheet-in var(--motion-panel) ease-out; }
-    .sheet::backdrop { background: rgb(22 22 22 / .45); }
+    .sheet::backdrop { background: var(--dither-25, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Cpath d='M0 0h2v2H0z' fill='%23161616'/%3E%3C/svg%3E")); }   /* the page behind a sheet, dimmed with the 25 % ink checker (the token repeated as a fallback: older browsers do not pass tokens to ::backdrop) */
     @keyframes sheet-in { from { transform: translateY(var(--space-6)); opacity: 0; } to { transform: none; opacity: 1; } }
     .sheet-handle { width: 40px; height: 4px; margin: 0 auto; border-radius: 2px; background: var(--ink-30); }
     .sheet-field { display: grid; gap: var(--space-2); }
@@ -1152,8 +1152,8 @@
           <div class="ticker" id="ticker">
             <span class="ticker-lead">Folio is about</span>
             <span class="ticker-window" aria-hidden="true"><span class="ticker-list" id="tickerList"><span></span><span>Fold</span><span>Page</span><span>Record</span><span></span></span></span>
-            <span class="note-window" aria-hidden="true"><span class="note-list" id="noteList"><span><span><span class="keep">Open for direct light,</span> <span class="keep">fold for indirect light.</span></span></span><span><span>A book is the shape of everything here.</span></span><span><span>Time with the light on becomes reading time.</span></span></span></span>
-            <p class="sr-only">Fold: open the cover for direct light, fold it for indirect light. Page: a book is the shape of everything here. Record: time with the light on becomes reading time.</p>
+            <span class="note-window" aria-hidden="true"><span class="note-list" id="noteList"><span><span><span class="keep">Open for direct light,</span> <span class="keep">fold for indirect light.</span></span></span><span><span>Each book you read keeps its own page.</span></span><span><span>Time with the light on becomes reading time.</span></span></span></span>
+            <p class="sr-only">Fold: open the cover for direct light, fold it for indirect light. Page: each book you read keeps its own page. Record: time with the light on becomes reading time.</p>
           </div>
         </div>
       </section>
