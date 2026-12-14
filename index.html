@@ -226,10 +226,6 @@
     .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
     .live-metric { font-size: var(--t-metric); font-variant-numeric: tabular-nums; }
     .live-metric small { margin: 0 var(--space-2) 0 var(--space-1); color: var(--ink-60); font-size: var(--t-label); }
-    .goal { display: flex; align-items: center; gap: var(--space-3); }
-    .goal .label { color: var(--ink); }
-    .goal-track { flex: 1; height: 10px; overflow: hidden; border: var(--line) solid var(--ink); border-radius: var(--r-control); }
-    .goal-track i { display: block; width: var(--progress, 0%); height: 100%; background: var(--ink); transition: width var(--motion-panel) ease-out; }
     .live-chart { position: relative; }
     .live-chart svg, .history-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
     .chart-tip { position: absolute; top: 0; padding: 2px 6px; border-radius: 2px; background: var(--ink); color: var(--paper); font-size: var(--t-label); white-space: nowrap; transform: translateX(-50%); }
@@ -893,7 +889,7 @@
         <!-- Lamp mode: just use the light. Same structure as Reading: strip, then a titled section -->
         <div class="mode-panel" id="panelLamp" role="tabpanel" aria-labelledby="tabLamp">
           <div class="mode-strip">
-            <p class="strip-status"><span class="label">Sensor</span><span class="status-dot" id="sensorDot"></span><span id="sensorStatus">Not connected</span></p>
+            <p class="strip-status"><span class="label">USB</span><span class="status-dot" id="sensorDot"></span><span id="sensorStatus">Not connected</span></p>
             <button class="btn" id="connectButton" type="button">Connect</button>
           </div>
           <section class="section panel-card" aria-labelledby="lampTitle">
@@ -922,7 +918,7 @@
                 <button class="btn btn-edit" id="presetEdit" type="button" aria-pressed="false">Edit</button>
               </div>
               <div class="preset-grid" id="lampPresets" role="group" aria-labelledby="presetsLabel"></div>
-              <p class="caption" id="presetHint" hidden>Drag to reorder. Tap to edit, × to delete.</p>
+              <p class="caption" id="presetHint" hidden>Drag to move. Tap to edit, × to delete.</p>
               <button class="btn btn-new" id="presetNew" type="button">+ New preset</button>
             </div>
           </section>
@@ -971,7 +967,6 @@
             <section class="today-panel" aria-label="Today's reading">
               <div class="panel-head"><p class="group-title" id="liveBook">Today</p><span class="label mono" id="liveClock">--:--</span></div>
               <p class="live-metric" id="liveMetric">0<small>m</small></p>
-              <div class="goal" aria-hidden="true"><span class="goal-track"><i id="goalBar"></i></span><span class="label">Goal 60m</span></div>
               <div class="live-chart" id="liveChart" role="img" aria-label="Lamp brightness over the last 3 minutes"></div>
             </section>
           </section>
@@ -988,7 +983,7 @@
           <button class="btn btn-edit" id="shelfEdit" type="button" aria-pressed="false" hidden>Edit</button>
         </div>
       </div>
-      <p class="caption shelf-hint" id="shelfHint" hidden>Drag a book to move it, × to delete.</p>
+      <p class="caption shelf-hint" id="shelfHint" hidden>Drag to move. Tap × to delete.</p>
       <div class="shelf" id="shelf"></div>
       <p class="caption credit" id="shelfCredit" hidden>Book covers from Google Books and Open Library.</p>
     </section>
@@ -1108,7 +1103,7 @@
             </section>
           </div>
           <div class="rec-part">
-            <div class="section-head"><h2 class="section-title" id="recTitle">Readers like you also read</h2></div>
+            <div class="section-head"><h2 class="section-title" id="recTitle">New readers often start with</h2></div>
             <ul class="rec-list" id="recList"></ul>
             <p class="caption credit" id="recCredit" hidden>Book covers from Google Books and Open Library.</p>
           </div>
@@ -1359,7 +1354,7 @@
     <div class="card-head"><h2 class="card-title" id="sheetTitle">New preset</h2><button class="text-btn label" id="sheetClose" type="button">Close</button></div>
     <div class="sheet-field">
       <label class="label" for="presetName">Name</label>
-      <input class="field" id="presetName" type="text" maxlength="24" placeholder="Mood ver." autocomplete="off">
+      <input class="field" id="presetName" type="text" maxlength="24" placeholder="Preset name" autocomplete="off">
     </div>
     <div class="slider-card nested">
       <div class="slider-head">
@@ -1453,7 +1448,6 @@
       const DAY_FULL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
       const SAMPLE_COUNT = 90;   // live graph: 90 samples × 2 s = 3 minutes
       const SAMPLE_MS = 2000;
-      const GOAL_SECONDS = 3600;
       const LIGHT_STEP = 30;     // seconds between saved brightness values during a session
       const COVERS = ['var(--paper)', 'var(--ink-10)'];   // plain covers alternate paper / light gray
 
@@ -2265,14 +2259,14 @@
         }
       }
       async function connectSerial() {
-        if (!('serial' in navigator)) { toast('This browser cannot use serial sensors. Use desktop Chrome or Edge.'); return; }
+        if (!('serial' in navigator)) { toast('This browser cannot connect the lamp. Use desktop Chrome or Edge.'); return; }
         let port;
         try { port = await navigator.serial.requestPort(); }
         catch (error) {
           // NotFoundError = no port chosen. Chrome also returns it without showing the picker when serial ports are blocked.
           if (error.name === 'NotFoundError') toast('No lamp chosen. If no window opened, allow serial ports for this site in Chrome (lock icon → Site settings).');
           else if (error.name === 'SecurityError') toast('Chrome blocked serial ports for this site. Allow them via the lock icon → Site settings.');
-          else toast(`Sensor connection failed: ${error.message}`);
+          else toast(`Lamp connection failed: ${error.message}`);
           return;
         }
         openPort(port);
@@ -2286,12 +2280,12 @@
           await port.open({ baudRate: 9600 });
         } catch (error) {
           opening = false;
-          if (!quiet) toast(`Sensor connection failed: ${error.message}`);
+          if (!quiet) toast(`Lamp connection failed: ${error.message}`);
           return;
         }
         opening = false;
         state.serialPort = port;
-        toast(quiet ? 'Lamp reconnected.' : 'Sensor connected.');
+        toast(quiet ? 'Lamp reconnected.' : 'Lamp connected.');
         render();
         const decoder = new TextDecoder();
         let buffer = '';
@@ -2392,7 +2386,6 @@
           const [, num, unit] = part.match(/^(\d+)([hms])$/);
           metric.append(num, el('small', '', unit));
         });
-        $('#goalBar').style.setProperty('--progress', `${Math.min(100, (todaySeconds / GOAL_SECONDS) * 100)}%`);
         const now = new Date();
         $('#liveClock').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
         renderChart();
@@ -2665,7 +2658,7 @@
           shelf.replaceChildren();
           if (!books.length) {
             const empty = el('div', 'empty-state');
-            empty.append(el('p', 'title', 'No books yet.'), el('p', 'hint', 'On the Light tab, name a book and press Start.'));
+            empty.append(el('p', 'title', 'No books yet.'), el('p', 'hint', 'On the Light tab, search a book and press Start.'));
             shelf.append(empty);
           }
           const rows = Math.max(3, Math.ceil(books.length / perRow));
@@ -3064,7 +3057,7 @@
         $('#readerClock').innerHTML = `<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r0}" fill="none" stroke="var(--ink-30)" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${c}" cy="${c}" r="${rMax}" fill="none" stroke="var(--ink-10)" stroke-width="1"/>${bars}${ticks}${nowMark}</svg>`;
         $('#readerClock').setAttribute('aria-label', max ? `Reading time by hour. Most at ${pad(byHour.indexOf(max))}:00.` : 'Reading time by hour: nothing yet.');
         $('#clockNote').hidden = Boolean(max);   // the 0/6/12/18 marks already say what the clock is; it speaks only while empty
-        $('#clockNote').textContent = 'Your reading hours draw here after your first session.';
+        $('#clockNote').textContent = 'Your reading hours appear here after your first session.';
       }
       /* Library card: member since (your first reading), usual start, longest sitting, the light you keep in your hours */
       const sinceFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
