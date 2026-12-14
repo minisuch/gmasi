@@ -9,9 +9,18 @@
   <link rel="icon" href="icons/folio.svg" type="image/svg+xml">
   <link rel="icon" href="icons/folio-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="icons/folio-180.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+  <!-- DotGothic16, served from this repo (DotGothic16/, SIL Open Font License in DotGothic16/OFL.txt).
+       Two parts cut from DotGothic16-Regular.ttf: English letters and signs load first (18 KB),
+       the rest (Japanese, symbols) loads only when a page shows one of those characters. -->
+  <link rel="preload" href="DotGothic16/DotGothic16-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face { font-family: "DotGothic16"; font-style: normal; font-weight: 400; font-display: swap;
+      src: url("DotGothic16/DotGothic16-rest.woff2") format("woff2");
+      unicode-range: U+100-451, U+2103-218F, U+219A-27A1, U+2B05-2B95, U+2E8E-33D4, U+3D4E, U+4E00-9FA0, U+F992-FB02, U+FE10-FFE8, U+1F100, U+20000-2FA1F; }
+    @font-face { font-family: "DotGothic16"; font-style: normal; font-weight: 400; font-display: swap;   /* declared last: it wins where the two ranges overlap */
+      src: url("DotGothic16/DotGothic16-latin.woff2") format("woff2");
+      unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+39B, U+3A0, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-2199, U+2212, U+2215, U+2264-2265; }
+  </style>
   <style>
     /*
      * Folio — e-ink design system (matches the Figma "e-ink design system" page)

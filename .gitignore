@@ -26,3 +26,8 @@ folio-final-desktop.png
 folio-final-mobile.png
 folio-mobile.png
 reference-1.jpg
+
+# fonts: only the web files cut from the .ttf and the license are published
+DotGothic16/*.ttf
+!DotGothic16/OFL.txt
+Literata/
