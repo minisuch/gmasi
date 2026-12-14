@@ -653,15 +653,7 @@
     .repo-link { font-size: var(--t-title); text-underline-offset: 4px; }
     .repo-link::after { content: " \2197"; }   /* opens in a new tab */
     .repo-link:hover, .repo-link:focus-visible { background: var(--ink); color: var(--paper); text-decoration: none; }
-    /* Hardware book: photo frames waiting for pictures, draft lines in light gray until they are written */
-    .photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin: var(--space-2) 0 0; }
-    .photo-slot { display: grid; gap: var(--space-2); margin: 0; }
-    .photo-slot img, .photo-empty { grid-row: 1; grid-column: 1; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-    .photo-slot img:not([src]) { display: none; }
-    .photo-slot img[src] + .photo-empty { display: none; }
-    .photo-empty { display: grid; place-items: center; border: var(--line) dashed var(--ink-30); color: var(--ink-30); font-size: var(--t-caption); }
-    .photo-slot figcaption { color: var(--ink-60); font-size: var(--t-caption); }
-    .py-head { display: block; margin-top: var(--space-6); }
+    .py-head { display: block; }
     .py-figure { display: grid; gap: var(--space-2); margin: var(--space-2) 0 0; }
     .py-figure img { display: block; width: 100%; height: auto; }
     .py-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
@@ -671,7 +663,7 @@
     .tool-list dt { color: var(--ink); }
     .tool-list dd { margin: 0; color: var(--ink-60); }
     .ds-page .is-todo { color: var(--ink-30); }
-    @media (min-width: 720px) and (max-width: 1023px) {   /* tablets wide enough, cut into sheets: two parts side by side, Photos and the chart across the page */
+    @media (min-width: 720px) and (max-width: 1023px) {   /* tablets wide enough, cut into sheets: two parts side by side, the chart across the page */
       .ds-page.is-paged > .ds-group { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); align-items: start; }
       .ds-page.is-paged > .ds-group > .map-item.is-aside { grid-column: 1 / -1; }
     }
@@ -788,13 +780,12 @@
       .ds-book .book-title { font-size: var(--t-body); }
       .ds-page { padding: 40px 56px; border-left-width: var(--line); }
       .ds-page > .ds-group { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 112px; row-gap: var(--space-8); align-items: start; }
-      /* App, Hardware: parts stack on the left, the aside (Design theme, Photos) fills the right, so no row leaves a gap */
+      /* App, Hardware: parts stack on the left, the aside (Design theme, Made with Python) fills the right, so no row leaves a gap */
       .ds-page > .ds-group > .map-item { grid-column: 1; }
       .ds-page > .ds-group > .map-item.is-aside { grid-column: 2; grid-row: 1 / span 2; }
       #ds-hardware > .ds-group > .map-item.is-aside { grid-row: 1 / span 3; }   /* Hardware has three parts on the left */
       .ds-page.is-paged > .ds-group > .map-item, #ds-hardware.is-paged > .ds-group > .map-item.is-aside { grid-column: auto; grid-row: auto; }   /* cut into sheets: parts flow two to a row */
-      #ds-hardware.is-paged > .ds-group > .map-item.is-aside { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto; grid-auto-flow: column; align-items: start; column-gap: 112px; }   /* Photos and the Python chart side by side */
-      #ds-hardware.is-paged .py-head { margin-top: 0; }
+      #ds-hardware.is-paged > .ds-group > .map-item.is-aside { grid-column: 1 / -1; }   /* the Python chart across the sheet */
       .ds-page > .ds-group > .ds-swatches { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)) 88px repeat(3, minmax(0, 1fr)); }
       .ds-page > .ds-group > .ds-swatches li:nth-child(4) { grid-column: 5; }
       .ds-aa { font-size: 120px; }
@@ -1157,7 +1148,7 @@
           <ol class="steps">
             <li><div><strong>Use the lamp</strong><span>Turn the light on and set its brightness. Plug in the USB lamp and press Connect.</span></div></li>
             <li><div><strong>Switch to Reading</strong><span>Search a book and press Start. Time counts while the light is on.</span></div></li>
-            <li><div><strong>Fold the cover</strong><span>Shape the light by hand while you read. No button needed.</span></div></li>
+            <li><div><strong>Fold the cover</strong><span>Shape the light by hand while you read.</span></div></li>
             <li><div><strong>See shelf and report</strong><span>Books land on your shelf, and each week becomes a report.</span></div></li>
           </ol>
         </section>
@@ -1226,7 +1217,7 @@
               <div class="map-item">
                 <span class="map-word is-small">Since the midterm</span>
                 <ol class="feature-list">
-                  <li><strong>3D printed box</strong><span>The box, once built from aluminum profiles, is now 3D printed, so the parts inside are better hidden.</span></li>
+                  <li><strong>3D printed box</strong><span>The box was only an aluminum profile frame. Now it is 3D printed and hides the whole circuit.</span></li>
                   <li><strong>Metal chain</strong><span>A metal chain replaces the thread and holds the folded cover in place.</span></li>
                 </ol>
               </div>
@@ -1246,16 +1237,10 @@
                   <dt>Python</dt><dd>Turns the reading records in Supabase into graphs</dd>
                 </dl>
               </div>
-              <!-- Photos: put the file next to index.html and add src, e.g. <img src="photos/joint.jpg" alt="…">. The empty frame hides itself. -->
               <div class="map-item is-aside">
-                <span class="map-word is-small">Photos</span>
-                <div class="photo-grid">
-                  <figure class="photo-slot"><img alt="The joint between the cover and the body"><span class="photo-empty" aria-hidden="true">Photo</span><figcaption>Joint</figcaption></figure>
-                  <figure class="photo-slot"><img alt="The lamp's circuit diagram"><span class="photo-empty" aria-hidden="true">Photo</span><figcaption>Circuit</figcaption></figure>
-                </div>
                 <span class="map-word is-small py-head">Made with Python</span>
                 <figure class="py-figure">
-                  <div class="py-scroll"><img src="photos/reading-report.png" alt="Bar charts from the Supabase records: minutes read per book, and minutes read at each brightness" loading="lazy"></div>
+                  <div class="py-scroll"><img src="photos/reading-report.png" width="2400" height="948" alt="Bar charts from the Supabase records: minutes read per book, and minutes read at each brightness" loading="lazy"></div>
                   <figcaption>tools/reading_report.py reads the reading records in Supabase<br>and draws these charts.<br>Run on Dec 14, 2026.</figcaption>
                 </figure>
               </div>
