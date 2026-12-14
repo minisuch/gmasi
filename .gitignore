@@ -14,3 +14,15 @@
 !icons/**
 tools/logs/
 __pycache__/
+
+# old screenshots and drafts: kept on this computer, not in the repo
+fold-direct.svg
+fold-indirect.svg
+folio-design-system-desktop.png
+folio-desktop.png
+folio-english-desktop.png
+folio-final-320.png
+folio-final-desktop.png
+folio-final-mobile.png
+folio-mobile.png
+reference-1.jpg
