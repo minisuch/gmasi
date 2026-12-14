@@ -2365,8 +2365,7 @@
         $('#bookInput').classList.toggle('is-locked', active);
         if (active) $('#bookInput').value = state.active.title;
         $('#sessionButton').textContent = active ? 'Stop' : 'Start';
-        // Start = inverted primary action; while recording, Stop is a plain outlined button
-        $('#sessionButton').classList.toggle('is-active', !active);
+        syncStart();
         $('#sessionButton').setAttribute('aria-pressed', String(active));
         $('#sessionHint').textContent = active
           ? (state.on ? 'Recording. Turn the light off to pause.' : 'Paused while the light is off. Turn it on to keep recording, or press Stop to finish.')
@@ -3177,6 +3176,13 @@
         render();
         warnUnlinked();
       });
+      // Start = inverted primary action. With no book typed it is the Disabled button (dashed, gray). While recording, Stop is a plain outlined button
+      function syncStart() {
+        const active = Boolean(state.active);
+        const empty = !active && !$('#bookInput').value.trim();
+        $('#sessionButton').disabled = empty;
+        $('#sessionButton').classList.toggle('is-active', !active && !empty);
+      }
       $('#sessionForm').addEventListener('submit', (event) => {
         event.preventDefault();
         if (state.active) { endSession(); return; }
@@ -3254,6 +3260,7 @@
         render();
       }
       $('#bookInput').addEventListener('input', (event) => {
+        syncStart();
         if (state.pick && Date.now() < pickLockUntil) {   // the IME's late commit right after a pick
           if (event.target.value !== state.pick.title) event.target.value = state.pick.title;
           return;
