@@ -462,8 +462,7 @@
     .lc-photo { grid-row: 1 / 3; display: grid; aspect-ratio: 3 / 4; place-items: center; outline: 1px solid var(--ink); outline-offset: -1px; background: var(--paper); }
     .lc-photo .reader-badge, .lc-photo .reader-badge svg { width: 14cqw; height: 14cqw; }
     .lc-head { display: grid; gap: 0.6cqw; }
-    .lc-title { font-size: 3.4cqw; letter-spacing: 0.08em; text-transform: uppercase; }
-    .lc-no { font-size: 2.4cqw; letter-spacing: 0.06em; }
+    .lc-title { font-size: 3.4cqw; }
     .lc-head, .lc-fields, .lc-empty { grid-column: 2; }
     /* the form: labels in one column, short dotted lines that end where the stamp begins */
     .lc-fields { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: 1.6cqw 2cqw; max-width: 48cqw; margin: 0; }
@@ -473,12 +472,12 @@
     .lc-sub { color: var(--ink-60); font-size: 2.4cqw; }
     .lc-sign { grid-column: 1 / -1; align-self: end; display: grid; justify-items: end; gap: 2px; }
     .lc-sign .name-input { width: 12ch; max-width: 100%; padding: 0 1cqw; border: 0; border-bottom: 1px dotted var(--ink-50); border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: 4.2cqw; text-align: center; transform: skewX(-12deg); }   /* signed by hand */
-    .lc-sign-label { font-size: max(7px, 2cqw); letter-spacing: 0.04em; }
+    .lc-sign-label { font-size: max(7px, 2cqw); }
     .lc-stamp {   /* the reader type, inked on with a rubber stamp in the free corner under the photo, clear of every line of writing */
       position: absolute; left: 3.6cqw; bottom: 2.4cqw; display: grid; justify-items: center; gap: 0.3cqw; padding: 1.6cqw 3.6cqw;
-      border: var(--line) solid var(--ink-60); border-radius: 50%; color: var(--ink-60); text-transform: uppercase; transform: rotate(-8deg); pointer-events: none;
+      border: var(--line) solid var(--ink-60); border-radius: 50%; color: var(--ink-60); transform: rotate(-8deg); pointer-events: none;
     }
-    .lc-stamp #readerType { font-size: 3cqw; letter-spacing: 0.06em; white-space: nowrap; }
+    .lc-stamp #readerType { font-size: 3cqw; white-space: nowrap; }
     .lc-stamp-sub { font-size: max(7px, 2.1cqw); white-space: nowrap; }
     .lc-stamp-sub:empty { display: none; }    .reader-badge svg { width: 64px; height: 64px; }
     .rec-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6) var(--space-4); margin: 0; padding: 0; list-style: none; }   /* phones: two rows of three */
@@ -1102,13 +1101,12 @@
                 <div class="lc-photo"><span class="reader-badge" id="readerBadge" aria-hidden="true"></span></div>
                 <div class="lc-head">
                   <h3 class="lc-title" id="checkoutTitle">Folio library card</h3>
-                  <p class="lc-no" id="cardNo">No. –</p>
                 </div>
                 <dl class="lc-fields">
                   <div><dt>Member since</dt><dd id="cardSince">–</dd></div>
                   <div><dt>Usual start</dt><dd id="cardStart">–</dd></div>
                   <div><dt>Longest sitting</dt><dd><span id="cardLongest">–</span> <span class="lc-sub" id="cardLongestBook"></span></dd></div>
-                  <div><dt>Usual brightness</dt><dd><span id="cardLight">–</span> <span class="lc-sub" id="cardLightHours"></span></dd></div>
+                  <div><dt>Usual brightness</dt><dd><span id="cardLight">–</span></dd></div>
                 </dl>
                 <p class="caption lc-empty" id="cardEmpty" hidden>Your first reading fills in this card.</p>
                 <div class="lc-sign">
@@ -1252,7 +1250,7 @@
               <div class="map-item">
                 <span class="map-word is-small">Tools from class</span>
                 <dl class="tool-list">
-                  <dt>GitHub</dt><dd>Keeps the code and its history, and hosts this site on GitHub Pages</dd>
+                  <dt>GitHub</dt><dd>Keeps the code and its history, and hosts this site on GitHub Pages<br><a class="map-go" href="https://github.com/minisuch/gmasi">github.com/minisuch/gmasi</a></dd>
                   <dt>Supabase</dt><dd>Saves reading sessions and the light for each book</dd>
                   <dt>Python</dt><dd>Turns the reading records in Supabase into graphs</dd>
                 </dl>
@@ -3020,7 +3018,8 @@
         });
         const [typeKey, typeSeconds] = Object.entries(hours).sort((a, b) => b[1] - a[1])[0];
         const type = READER_TYPES[typeSeconds > 0 ? typeKey : 'evening'];
-        $('#readerType').textContent = typeSeconds > 0 ? type.name.replace(/^an? /, '') : 'new reader';   // the stamp on the card
+        const stampName = typeSeconds > 0 ? type.name.replace(/^an? /, '') : 'new reader';
+        $('#readerType').textContent = stampName.charAt(0).toUpperCase() + stampName.slice(1);   // the stamp on the card, in sentence case like every title
         const allSeconds = Object.values(hours).reduce((a, b) => a + b, 0);
         // why this type, under it on the stamp: those hours and their share of your reading
         $('#readerWhy').textContent = typeSeconds > 0 ? `${Math.round((typeSeconds / allSeconds) * 100)}% read ${type.when}` : '';   // share of reading time
@@ -3087,24 +3086,21 @@
         $('#clockNote').hidden = Boolean(max);   // the 0/6/12/18 marks already say what the clock is; it speaks only while empty
         $('#clockNote').textContent = 'Your reading hours draw here after your first session.';
       }
-      /* Library card: card number and member since (your first reading), usual start, longest sitting, the light you keep in your hours */
+      /* Library card: member since (your first reading), usual start, longest sitting, the light you keep in your hours */
       const sinceFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
       function renderCheckoutCard(typeKey, type) {
         const sessions = allSessions();
         if (!sessions.length) {
-          $('#cardNo').textContent = 'No. –';
           $('#cardSince').textContent = '–';
           $('#cardEmpty').hidden = false;
           ['#cardStart', '#cardLongest', '#cardLight'].forEach((id) => { $(id).textContent = '–'; });
           $('#cardLongestBook').textContent = '';
-          $('#cardLightHours').textContent = '';
           return;
         }
         $('#cardEmpty').hidden = true;
         const first = sessions.reduce((a, b) => (new Date(a.startedAt) < new Date(b.startedAt) ? a : b));
         const since = new Date(first.startedAt);
         $('#cardSince').textContent = sinceFormat.format(since);
-        $('#cardNo').textContent = `No. FL-${since.getFullYear()}${pad(since.getMonth() + 1)}${pad(since.getDate())}`;   // card number: the day you joined
         // usual start: the average clock time, taken around the clock so 23:50 and 00:10 average to midnight
         let x = 0, y = 0;
         sessions.forEach((s) => {
@@ -3129,7 +3125,6 @@
           });
         });
         $('#cardLight').textContent = lit.length ? `${Math.round(lit.reduce((a, b) => a + b, 0) / lit.length)}%` : '–';
-        $('#cardLightHours').textContent = lit.length ? (typeKey ? type.when : 'at all hours') : '';   // the lamp's brightness, in the hours of your type
       }
 
       /* ---------- routing ---------- */
@@ -3182,7 +3177,7 @@
         image.onload = () => { $('#qrFrame').classList.add('is-ready'); replay(image, 'wipe-in'); };
         image.onerror = () => toast('QR service unavailable. Copy the link instead.');
         image.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=4&data=${encodeURIComponent(parsed.href)}`;
-        $('#qrHelp').replaceChildren('Scan with your phone camera.', el('br'), 'Your phone must be on the same network.');
+        $('#qrHelp').replaceChildren('Scan with your phone camera.', el('br'), 'It opens the Folio app.');
       }
 
       /* ---------- events ---------- */
