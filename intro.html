@@ -492,6 +492,8 @@
     .lc-fields dt { font-size: 2.8cqw; }
     .lc-fields dd { min-width: 0; margin: 0; padding: 0 1cqw 2px; border-bottom: 1px dotted var(--ink-50); font-size: 3.6cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* the printed dotted line you write on */
     .lc-sub { color: var(--ink-60); font-size: 2.4cqw; }
+    .lc-fields dd.lc-wrap { white-space: normal; }   /* Longest sitting: the time, then the book on its own line(s) under it, never cut */
+    .lc-wrap .lc-sub { display: block; padding-top: 0.4cqw; line-height: 1.25; }
     .lc-sign { grid-column: 1 / -1; align-self: end; display: grid; justify-items: end; gap: 2px; }
     .lc-sign .name-input { width: 12ch; max-width: 100%; padding: 0 1cqw; border: 0; border-bottom: 1px dotted var(--ink-50); border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: 4.2cqw; text-align: center; transform: skewX(-12deg); }   /* signed by hand */
     .lc-sign-label { font-size: max(7px, 2cqw); }
@@ -1117,7 +1119,7 @@
                 <dl class="lc-fields">
                   <div><dt>First read</dt><dd id="cardSince">–</dd></div>
                   <div><dt>Usual start</dt><dd id="cardStart">–</dd></div>
-                  <div><dt>Longest sitting</dt><dd><span id="cardLongest">–</span> <span class="lc-sub" id="cardLongestBook"></span></dd></div>
+                  <div><dt>Longest sitting</dt><dd class="lc-wrap"><span id="cardLongest">–</span> <span class="lc-sub" id="cardLongestBook"></span></dd></div>
                   <div><dt>Usual brightness</dt><dd><span id="cardLight">–</span></dd></div>
                 </dl>
                 <p class="caption lc-empty" id="cardEmpty" hidden>Your first reading fills in this card.</p>
