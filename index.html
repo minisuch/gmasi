@@ -3131,7 +3131,7 @@
         $('#readerClock').setAttribute('aria-label', max ? `Reading time by hour. Most at ${pad(byHour.indexOf(max))}:00.` : 'Reading time by hour: nothing yet.');
         // with reading: one line saying what the clock is. Before the first reading: what will appear. An empty period: nothing, the bars above already say it
         $('#clockNote').hidden = !max && allSessions().length > 0;
-        $('#clockNote').textContent = max ? 'Your reading by the hour' : 'Your reading hours appear here after your first session.';
+        $('#clockNote').textContent = max ? 'Your reading clock' : 'Your reading hours appear here after your first session.';
       }
       /* Library card: first read (the first reading in the period), usual start, longest sitting, the light you keep in your hours */
       const sinceFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });   // Dec 14: the year is added only when it is not this year, so the field never cuts it off
