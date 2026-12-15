@@ -3619,18 +3619,46 @@
       }
       window.addEventListener('scroll', () => { if (state.view === 'about') kwReveal(false); }, { passive: true });
       // How to use / Open on your phone: side by side (wide screens) they are one page; stacked (phones) one page each
+      function cardStops() {
+        const [howto, phone] = document.querySelectorAll('#view-about .about-grid > .about-card');
+        if (!howto || !phone) return [];
+        const sideBySide = Math.abs(howto.offsetTop - phone.offsetTop) < 4;
+        return sideBySide ? [{ el: howto.parentElement }] : [{ el: howto }, { el: phone }];
+      }
+      function cardTarget(node) {   // centred between the header and the tab bar, or its top under the header if taller than the screen
+        const r = node.getBoundingClientRect();
+        const head = $('.topbar').offsetHeight;
+        return Math.round(window.scrollY + r.top - head - Math.max(0, (window.innerHeight - head - footH() - r.height) / 2));
+      }
+      // Project notes with a book open is taller than the screen: from its top to its end it scrolls freely
+      function notesSpan() {
+        const ds = $('#view-about .about-card.ds');
+        if (!ds) return null;
+        const head = $('.topbar').offsetHeight, r = ds.getBoundingClientRect();
+        const room = window.innerHeight - head - footH();
+        const top = Math.round(window.scrollY + r.top - head - 24);
+        // taller than the screen: the place where its end sits 24 px above the bottom of the screen (the same air as above its top)
+        return { top, end: r.height > room + 4 ? Math.round(top + r.height - room + 48) : top };
+      }
+      function notesFree(y, dir) {
+        const n = notesSpan();
+        if (!n || n.end - n.top <= 4) return false;
+        return dir > 0 ? y >= n.top - 2 && y < n.end - 2 : y > n.top + 2 && y <= n.end + 2;
+      }
       /* About pager: the first parts turn like pages. One scroll gesture (a wheel or trackpad swipe, one touch swipe,
          an arrow / space key) glides the page to the next part in 760 ms (ease in-out, quart) and nothing in between:
            1 the idea (the first gesture opens the cover and the page stays until "Welcome to Folio." is typed)  2 Three keywords (one gesture per keyword)
-           3 Project notes.
-         From Project notes on (How to use and Open on your phone come after it), the page scrolls freely; scrolling back up above it turns pages again. */
+           3 Project notes (with a book open it is taller than the screen: its pages scroll freely, then the next gesture turns on)
+           4 How to use + Open on your phone (one page side by side, one page each when stacked).
+         Below the last part the page scrolls freely; scrolling back up turns pages again. */
       const PAGE_MS = 760, HERO_HOLD = 1300;   // the Leaf opens (420 ms) and "Welcome to Folio." is typed (about 800 ms) before the page may turn
       let pageBusyUntil = 0, pageAnim = 0, wheelAt = 0, wheelAbs = 0;
       function aboutStops() {
         const head = $('.topbar').offsetHeight;
         const list = [{ at: 0, kind: 'hero' }, { at: kwTarget(), kind: 'kw' }];
-        const ds = $('#view-about .about-card.ds');
-        if (ds) list.push({ at: Math.round(window.scrollY + ds.getBoundingClientRect().top - head - 24), kind: 'end' });
+        const n = notesSpan();
+        if (n) { list.push({ at: n.top, kind: 'ds' }); if (n.end - n.top > 4) list.push({ at: n.end, kind: 'ds-end' }); }
+        cardStops().forEach((c) => list.push({ at: cardTarget(c.el), kind: 'card' }));
         const max = document.documentElement.scrollHeight - window.innerHeight;
         return list.map((x) => ({ ...x, at: Math.max(0, Math.min(max, x.at)) })).filter((x, i, a) => i === 0 || x.at > a[i - 1].at + 4);
       }
@@ -3655,7 +3683,8 @@
         const now = performance.now();
         if (now < pageBusyUntil) return true;                 // a page is still turning
         const stops = aboutStops(), y = window.scrollY, last = stops[stops.length - 1].at;
-        if (y > last + 2 || (y >= last - 2 && dir > 0)) return false;   // Project notes and below: free scrolling
+        if (y > last + 2 || (y >= last - 2 && dir > 0)) return false;   // below the last part: free scrolling
+        if (notesFree(y, dir)) return false;                  // inside an open Project notes page
         if (!fresh) return true;                              // the rest of the same swipe
         const here = stops.find((x) => Math.abs(x.at - y) <= 2);
         // the first screen: the first gesture (swipe, wheel or key) opens the cover and the page waits until "Welcome to Folio." has been typed.
@@ -3692,7 +3721,7 @@
         const dy = touchY - e.touches[0].clientY;
         const stops = aboutStops(), y = window.scrollY, last = stops[stops.length - 1].at;
         if (y > last + 2) return;                              // free scrolling below
-        if (Math.abs(dy) < 12) { if (y < last - 2) e.preventDefault(); return; }   // wait until the swipe has a direction
+        if (Math.abs(dy) < 12) { if (y < last - 2 && !notesFree(y, 1) && !notesFree(y, -1)) e.preventDefault(); return; }   // wait until the swipe has a direction (an open notes page is left to scroll)
         if (y >= last - 2 && dy > 0) return;
         touchUsed = true;
         if (aboutGesture(dy > 0 ? 1 : -1, true)) e.preventDefault();
@@ -3907,7 +3936,7 @@
       // a book has closed: the page glides back to where Project notes sits on its own screen (the pager's stop for it)
       function dsRecentre() {
         if (state.view !== 'about') return;
-        const stop = aboutStops().find((x) => x.kind === 'end');
+        const stop = aboutStops().find((x) => x.kind === 'ds');
         if (stop && Math.abs(window.scrollY - stop.at) > 2) pageTo(stop, Math.sign(stop.at - window.scrollY));
       }
       async function openDsBook(book) {
