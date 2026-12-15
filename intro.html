@@ -3487,13 +3487,14 @@
       }
       /* Cover intro on entering About, then the scroll opens and closes it:
          open once the cover has moved up past 40 % of the screen, closed again below 50 % (a gap so it doesn't flicker). */
-      let foldReady = false, foldIntroTimer = 0, foldBase = null;
+      let foldReady = false, foldIntroTimer = 0, foldBase = null, foldReadyAt = 0, foldOpenWhenReady = false;
       function introFold() {
         const scene = $('#foldScene');
         clearTimeout(foldIntroTimer);
         cancelAnimationFrame(foldTimer); foldOpen = 0; foldTarget = 0; drawFold(0); showWelcome(false);
         if (reduceMotion.matches) { foldReady = true; foldFromScroll(); return; }
-        foldReady = false; foldBase = null;
+        foldReady = false; foldBase = null; foldOpenWhenReady = false;
+        foldReadyAt = performance.now() + 2350;
         scene.classList.remove('is-intro'); void scene.offsetWidth; scene.classList.add('is-intro');
         // the cover line: flat (as wide as the front view) until 1.16 s, then it folds at the spine down to Π by 1.9 s
         const t0 = performance.now();
@@ -3506,7 +3507,7 @@
           if (k < 1) foldTimer = requestAnimationFrame(tick);
         };
         foldTimer = requestAnimationFrame(tick);
-        foldIntroTimer = setTimeout(() => { scene.classList.remove('is-intro'); drawFold(0); foldReady = true; foldFromScroll(); }, 2350);
+        foldIntroTimer = setTimeout(() => { scene.classList.remove('is-intro'); drawFold(0); foldReady = true; if (foldOpenWhenReady) setFold(true); foldFromScroll(); }, 2350);   // a scroll during the intro: the cover opens as soon as it has settled
       }
       function foldFromScroll() {
         if (!foldReady || state.view !== 'about') return;
@@ -3612,10 +3613,10 @@
       // How to use / Open on your phone: side by side (wide screens) they are one page; stacked (phones) one page each
       /* About pager: the first parts turn like pages. One scroll gesture (a wheel or trackpad swipe, one touch swipe,
          an arrow / space key) glides the page to the next part in 760 ms (ease in-out, quart) and nothing in between:
-           1 the idea (the first gesture opens the cover: a swipe on a phone stays to show it, a wheel or key turns on)  2 Three keywords (one gesture per keyword)
+           1 the idea (the first gesture opens the cover and the page stays until "Welcome to Folio." is typed)  2 Three keywords (one gesture per keyword)
            3 Project notes.
          From Project notes on (How to use and Open on your phone come after it), the page scrolls freely; scrolling back up above it turns pages again. */
-      const PAGE_MS = 760, HERO_HOLD = 900;
+      const PAGE_MS = 760, HERO_HOLD = 1300;   // the cover opens (420 ms) and "Welcome to Folio." is typed (about 800 ms) before the page may turn
       let pageBusyUntil = 0, pageAnim = 0, wheelAt = 0, wheelAbs = 0;
       function aboutStops() {
         const head = $('.topbar').offsetHeight;
@@ -3641,7 +3642,7 @@
         pageAnim = requestAnimationFrame(step);
       }
       // true: the gesture was used here and the page must not scroll by itself
-      function aboutGesture(dir, fresh, touch = false) {
+      function aboutGesture(dir, fresh) {
         if (state.view !== 'about') return false;
         const now = performance.now();
         if (now < pageBusyUntil) return true;                 // a page is still turning
@@ -3649,10 +3650,13 @@
         if (y > last + 2 || (y >= last - 2 && dir > 0)) return false;   // Project notes and below: free scrolling
         if (!fresh) return true;                              // the rest of the same swipe
         const here = stops.find((x) => Math.abs(x.at - y) <= 2);
-        if (here && here.kind === 'hero' && dir > 0 && foldReady && foldOpen < 0.5) {
-          setFold(true);
-          if (touch) { pageBusyUntil = now + HERO_HOLD; return true; }   // phones: the first swipe opens the cover and the page waits for "Welcome to Folio."
-        }                                                                // wheel and keys: the cover opens as the page turns on, so the first screen never holds the scroll
+        // the first screen: the first gesture (swipe, wheel or key) opens the cover and the page waits until "Welcome to Folio." has been typed.
+        // During the intro the gesture is kept: the cover opens once it has settled, then the same wait
+        if (here && here.kind === 'hero' && dir > 0 && foldTarget === 0 && foldOpen < 0.5) {
+          if (foldReady) { setFold(true); pageBusyUntil = now + HERO_HOLD; }
+          else { foldOpenWhenReady = true; pageBusyUntil = foldReadyAt + HERO_HOLD; }
+          return true;
+        }
         if (here && here.kind === 'kw') {
           if (now - kwStepAt < KW_HOLD) return true;
           const next = tickerIndex + dir;
@@ -3683,7 +3687,7 @@
         if (Math.abs(dy) < 12) { if (y < last - 2) e.preventDefault(); return; }   // wait until the swipe has a direction
         if (y >= last - 2 && dy > 0) return;
         touchUsed = true;
-        if (aboutGesture(dy > 0 ? 1 : -1, true, true)) e.preventDefault();
+        if (aboutGesture(dy > 0 ? 1 : -1, true)) e.preventDefault();
         else touchUsed = false;
       }, { passive: false });
       window.addEventListener('keydown', (e) => {
@@ -3892,10 +3896,16 @@
         };
       }
       // open: the book drops from the shelf onto the right-hand page, then its cover turns over to the left like a real cover
+      // a book has closed: the page glides back to where Project notes sits on its own screen (the pager's stop for it)
+      function dsRecentre() {
+        if (state.view !== 'about') return;
+        const stop = aboutStops().find((x) => x.kind === 'end');
+        if (stop && Math.abs(window.scrollY - stop.at) > 2) pageTo(stop, Math.sign(stop.at - window.scrollY));
+      }
       async function openDsBook(book) {
         if (dsBusy) return;
         const wasOpen = book && book.getAttribute('aria-expanded') === 'true';
-        if (wasOpen) { await closeDsBook(book); return; }
+        if (wasOpen) { await closeDsBook(book); dsRecentre(); return; }
         dsShut();
         if (!book) return;
         book.setAttribute('aria-expanded', 'true');
@@ -4101,7 +4111,7 @@
       document.querySelectorAll('.ds-book').forEach((b) => b.addEventListener('click', () => openDsBook(b)));
       document.querySelectorAll('.ds-close').forEach((b) => b.addEventListener('click', () => {
         const book = document.querySelector(`.ds-book[aria-controls="${b.closest('.ds-page').id}"]`);
-        openDsBook(book).then(() => book.focus());   // back on the shelf, then focus it
+        openDsBook(book).then(() => book.focus({ preventScroll: true }));   // back on the shelf, then focus it
       }));
       // steps appear one by one when they scroll into view
       let stepObserver = null;
