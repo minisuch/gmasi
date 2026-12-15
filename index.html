@@ -605,6 +605,8 @@
       .ticker .note-window { --note-h: 5em; margin-left: var(--space-1); font-size: var(--t-body); }   /* up to four lines beside the keyword on the narrowest phones */
       .note-window .keep { white-space: normal; }
       .note-window .unit { white-space: nowrap; }   /* too narrow for a whole phrase: it breaks only between "Open for" and "direct light," */
+      @media (max-width: 389px) { .ticker .note-window { --note-h: 7.4em; } }   /* small phones: Record's two sentences take six short lines */
+      @media (max-width: 359px) { .ticker .note-window { margin-left: 0; font-size: var(--t-caption); } }   /* the narrowest phones: the caption size, so each phrase still fits whole on its line (12 < side words 14) */
     }
     .ticker-lead { flex: none; color: var(--ink-60); font-size: var(--t-h2); }
     .ticker-window { flex: none; }
@@ -1189,7 +1191,7 @@
           <div class="ticker" id="ticker">
             <span class="ticker-lead">Folio is about</span>
             <span class="ticker-window" aria-hidden="true"><span class="ticker-list" id="tickerList"><span></span><span>Fold</span><span>Page</span><span>Record</span><span></span></span></span>
-            <span class="note-window" aria-hidden="true"><span class="note-list" id="noteList"><span><span><span class="keep"><span class="unit">Open for</span> <span class="unit">direct light,</span></span> <span class="keep"><span class="unit">fold for</span> <span class="unit">indirect light.</span></span></span></span><span><span>Each book gets a page for its time and notes.</span></span><span><span>Time with the light on counts as reading time. The Report shows your reader type.</span></span></span></span>
+            <span class="note-window" aria-hidden="true"><span class="note-list" id="noteList"><span><span><span class="keep"><span class="unit">Open for</span> <span class="unit">direct light,</span></span> <span class="keep"><span class="unit">fold for</span> <span class="unit">indirect light.</span></span></span></span><span><span>Each book gets a page for its time and notes.</span></span><span><span><span class="keep"><span class="unit">Time with</span> <span class="unit">the light on</span></span> <span class="keep"><span class="unit">counts as</span> <span class="unit">reading time.</span></span><br><span class="keep"><span class="unit">The Report shows</span> <span class="unit">your reader type.</span></span></span></span></span></span>
             <p class="sr-only">Fold: open the Leaf for direct light, fold it for indirect light. Page: each book gets a page for its time and notes. Record: time with the light on counts as reading time. The Report shows your reader type.</p>
           </div>
         </div>
