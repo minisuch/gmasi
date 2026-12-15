@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Folio | About</title>
   <meta name="description" content="Turn on the Folio lamp, log what you read, and see your reading week: live brightness, a bookshelf, and a weekly report.">
-  <!-- the folded lamp cover, the same shape as the fold graphic on About -->
+  <!-- the folded lamp Leaf, the same shape as the fold graphic on About -->
   <link rel="icon" href="icons/folio.svg" type="image/svg+xml">
   <link rel="icon" href="icons/folio-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="icons/folio-180.png">
@@ -772,7 +772,7 @@
       #view-about { --screen: calc(100svh - 56px); }   /* the tabs sit in the header from here up */
       .rec-list { grid-template-columns: repeat(6, minmax(0, 1fr)); }   /* tablets and up: one row of six */
       .reader-viz { grid-template-columns: 180px minmax(0, 1fr); align-items: center; column-gap: var(--space-6); }   /* clock and card side by side */
-      /* the cover stands beside "Fold light, page by page." */
+      /* the Leaf stands beside "Fold light, page by page." */
       .about-hero { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
       .hero-title { font-size: var(--t-hero); }
       .hero-text { gap: var(--space-6); }
@@ -807,7 +807,7 @@
       /* Three keywords fills a screen too (below the 56 px header), title and line centred together like the hero */
       .about-grid { min-height: var(--screen); align-content: center; align-items: start; }
       .about-grid > .about-card { min-height: 0; }   /* side by side: the two cards share one screen */   /* eats the page's bottom padding so it fills the last screen exactly: same gap above and below */   /* How to use + Open on your phone: one screen, centred */   /* truly centred: the same gap above and below */
-      /* the first screen is only the headline and the cover: the hero fills the window below the page title (260 px from the top),
+      /* the first screen is only the headline and the Leaf: the hero fills the window below the page title (260 px from the top),
          so Three keywords starts just under the fold */
       .about-hero { min-height: calc(var(--screen) - 204px); padding-bottom: 110px; align-content: center; }
       .hero-title { font-size: var(--t-metric); }   /* the padding lifts the centre a little: the eye sits above the middle */
@@ -1167,10 +1167,10 @@
           <h2 class="hero-title" id="heroTitle" aria-label="Fold light, page by page."><span aria-hidden="true" id="heroType">Fold light,<br>page by page.</span><span class="caret" aria-hidden="true"></span></h2>
           <p class="hero-lead"><span class="lead-line"><strong>Folio</strong> means a leaf of a book.</span><span class="lead-line">A reading lamp <span class="keep">you fold like a page.</span></span></p>
         </div>
-        <!-- the cover: seen from the front (two leaves and the spine), it tips forward until only its top edge shows,
+        <!-- the Leaf: seen from the front (two leaves and the spine), it tips forward until only its top edge shows,
              then settles as the side view (Figma "visual / close"); scrolling on opens it ("visual / open") -->
         <div class="fold-stage" id="foldStage">
-          <div class="fold-scene" id="foldScene" role="img" aria-label="The lamp cover, folded for indirect light">
+          <div class="fold-scene" id="foldScene" role="img" aria-label="The lamp's Leaf, folded for indirect light">
             <span class="fold-box" aria-hidden="true"><span class="fold-front"><i></i><i></i><i></i></span><span class="fold-lid"></span></span>
             <svg class="fold-visual" viewBox="-36.75 -6 84 84" aria-hidden="true"><polyline id="foldLine" points="0,72 0,0 10.5,0 10.5,72"/></svg>
             <p class="fold-welcome" id="foldWelcome" aria-live="polite"></p>
@@ -1185,7 +1185,7 @@
             <span class="ticker-lead">Folio is about</span>
             <span class="ticker-window" aria-hidden="true"><span class="ticker-list" id="tickerList"><span></span><span>Fold</span><span>Page</span><span>Record</span><span></span></span></span>
             <span class="note-window" aria-hidden="true"><span class="note-list" id="noteList"><span><span><span class="keep"><span class="unit">Open for</span> <span class="unit">direct light,</span></span> <span class="keep"><span class="unit">fold for</span> <span class="unit">indirect light.</span></span></span></span><span><span>Each book gets a page for its time and notes.</span></span><span><span>Time with the light on becomes reading time.</span></span></span></span>
-            <p class="sr-only">Fold: open the cover for direct light, fold it for indirect light. Page: each book gets a page for its time and notes. Record: time with the light on becomes reading time.</p>
+            <p class="sr-only">Leaf: open it for direct light, fold it for indirect light. Page: each book gets a page for its time and notes. Record: time with the light on becomes reading time.</p>
           </div>
         </div>
       </section>
@@ -1224,7 +1224,7 @@
               <div class="map-item">
                 <span class="map-word is-small">Keywords to features</span>
                 <ol class="feature-list">
-                  <li><strong>Fold</strong><span>Brightness is set in the app. The cover switches between direct and indirect light.</span></li>
+                  <li><strong>Leaf</strong><span>Brightness is set in the app. The Leaf switches between direct and indirect light.</span></li>
                   <li><strong>Page</strong><span>Tap a book on the Shelf to see <span class="list">each day's time, light and note</span>.</span></li>
                   <li><strong>Record</strong><span>The Report adds up each week's reading time and gives you a reader type and a library card.</span></li>
                 </ol>
@@ -1240,14 +1240,14 @@
                 <div class="plan-shots">
                   <figure style="--r: 0.996"><img src="photos/plan-moodboard.jpg" width="1394" height="1400" alt="Moodboard: small e-ink screens and devices by other makers" loading="lazy"><figcaption>Moodboard</figcaption></figure>
                   <figure style="--r: 1.340"><img src="photos/plan-bedside.jpg" width="1400" height="1045" alt="Rendering: the lamp on a bedside table next to a reader in bed" loading="lazy"><figcaption>Rendering, at the bedside</figcaption></figure>
-                  <figure style="--r: 1.258"><img src="photos/plan-fold.jpg" width="1400" height="1113" alt="Rendering: a hand opening the lamp's cover" loading="lazy"><figcaption>Rendering, opening the cover</figcaption></figure>
+                  <figure style="--r: 1.258"><img src="photos/plan-fold.jpg" width="1400" height="1113" alt="Rendering: a hand opening the lamp's Leaf" loading="lazy"><figcaption>Rendering, opening the Leaf</figcaption></figure>
                 </div>
               </div>
               <div class="map-item">
                 <span class="map-word is-small">Since the midterm</span>
                 <ol class="feature-list">
                   <li><strong>3D printed box</strong><span>The box was only a plastic frame. Now it is 3D printed and hides the whole circuit.</span></li>
-                  <li><strong>Metal chain</strong><span>A metal chain replaces the thread and holds the folded cover in place.</span></li>
+                  <li><strong>Metal chain</strong><span>A metal chain replaces the thread and holds the folded Leaf in place.</span></li>
                 </ol>
               </div>
               <div class="map-item">
@@ -1375,7 +1375,7 @@
           <ol class="steps">
             <li><div><strong>Use the lamp</strong><span>Turn the light on and set its brightness. Plug in the USB lamp and press Connect.</span></div></li>
             <li><div><strong>Switch to Reading</strong><span>Search a book and press Start.</span></div></li>
-            <li><div><strong>Fold the cover</strong><span>Shape the light by hand while you read.</span></div></li>
+            <li><div><strong>Fold the Leaf</strong><span>Shape the light by hand while you read.</span></div></li>
             <li><div><strong>See shelf and report</strong><span>Books you read stand on the Shelf. The Report shows your week.</span></div></li>
           </ol>
         </section>
@@ -3443,7 +3443,7 @@
       let foldOpen = 0, foldTarget = 0, foldTimer = 0;   // 0 = closed … 1 = open
       function drawFold(t) {
         const a = (1 - t) * Math.PI / 2;     // leaf angle: 90° down when closed, 0° flat when open
-        const s = SPINE * (1 - t);           // the spine closes up as the cover opens
+        const s = SPINE * (1 - t);           // the spine closes up as the Leaf opens
         const pts = [[0, LEAF], [0, 0], [s, 0], [s + LEAF * Math.cos(a), LEAF * Math.sin(a)]];
         $('#foldLine').setAttribute('points', pts.map((p) => p.map((v) => v.toFixed(2)).join(',')).join(' '));
       }
@@ -3453,7 +3453,7 @@
         const pts = [[cx - SPINE / 2 - len * c, y0 + len * sn], [cx - SPINE / 2, y0], [cx + SPINE / 2, y0], [cx + SPINE / 2 + len * c, y0 + len * sn]];
         $('#foldLine').setAttribute('points', pts.map((p) => p.map((v) => v.toFixed(2)).join(',')).join(' '));
       }
-      // the cover opens onto Folio: the words are typed in as it opens and taken away as it folds
+      // the Leaf opens onto Folio: the words are typed in as it opens and taken away as it folds
       let welcomeTimer = 0;
       function showWelcome(on) {
         const host = $('#foldWelcome');
@@ -3470,7 +3470,7 @@
         if (foldTarget === target) return;
         foldTarget = target;
         if ((foldOpen >= 0.5) !== open) showWelcome(open);
-        $('#foldScene').setAttribute('aria-label', open ? 'The lamp cover, opened for direct light' : 'The lamp cover, folded for indirect light');
+        $('#foldScene').setAttribute('aria-label', open ? "The lamp's Leaf, opened for direct light" : "The lamp's Leaf, folded for indirect light");
         cancelAnimationFrame(foldTimer);
         const from = foldOpen;
         if (from === target || reduceMotion.matches) { foldOpen = target; drawFold(target); return; }
@@ -3487,14 +3487,19 @@
       }
       /* Cover intro on entering About, then the scroll opens and closes it:
          open once the cover has moved up past 40 % of the screen, closed again below 50 % (a gap so it doesn't flicker). */
-      let foldReady = false, foldIntroTimer = 0, foldBase = null, foldReadyAt = 0, foldOpenWhenReady = false;
+      let foldReady = false, foldIntroTimer = 0, foldBase = null, foldOpenWhenReady = false;
+      // the cover has settled: a scroll that came while the headline was typing or the cover was turning opens it now, then the page waits for the words
+      function foldSettled() {
+        foldReady = true;
+        if (foldOpenWhenReady) { foldOpenWhenReady = false; setFold(true); pageBusyUntil = performance.now() + HERO_HOLD; }
+        foldFromScroll();
+      }
       function introFold() {
         const scene = $('#foldScene');
         clearTimeout(foldIntroTimer);
         cancelAnimationFrame(foldTimer); foldOpen = 0; foldTarget = 0; drawFold(0); showWelcome(false);
-        if (reduceMotion.matches) { foldReady = true; foldFromScroll(); return; }
-        foldReady = false; foldBase = null; foldOpenWhenReady = false;
-        foldReadyAt = performance.now() + 2350;
+        if (reduceMotion.matches) { foldSettled(); return; }
+        foldReady = false; foldBase = null;
         scene.classList.remove('is-intro'); void scene.offsetWidth; scene.classList.add('is-intro');
         // the cover line: flat (as wide as the front view) until 1.16 s, then it folds at the spine down to Π by 1.9 s
         const t0 = performance.now();
@@ -3507,7 +3512,7 @@
           if (k < 1) foldTimer = requestAnimationFrame(tick);
         };
         foldTimer = requestAnimationFrame(tick);
-        foldIntroTimer = setTimeout(() => { scene.classList.remove('is-intro'); drawFold(0); foldReady = true; if (foldOpenWhenReady) setFold(true); foldFromScroll(); }, 2350);   // a scroll during the intro: the cover opens as soon as it has settled
+        foldIntroTimer = setTimeout(() => { scene.classList.remove('is-intro'); drawFold(0); foldSettled(); }, 2350);
       }
       function foldFromScroll() {
         if (!foldReady || state.view !== 'about') return;
@@ -3560,6 +3565,7 @@
       let heroRun = 0;
       async function heroSequence() {
         const run = ++heroRun;
+        foldOpenWhenReady = false;
         const lines = [...document.querySelectorAll('#view-about .lead-line')];
         const scene = $('#foldScene');
         if (reduceMotion.matches) { typeHero(); lines.forEach((l) => l.classList.remove('is-hidden')); scene.classList.remove('is-waiting'); introFold(); return; }
@@ -3616,7 +3622,7 @@
            1 the idea (the first gesture opens the cover and the page stays until "Welcome to Folio." is typed)  2 Three keywords (one gesture per keyword)
            3 Project notes.
          From Project notes on (How to use and Open on your phone come after it), the page scrolls freely; scrolling back up above it turns pages again. */
-      const PAGE_MS = 760, HERO_HOLD = 1300;   // the cover opens (420 ms) and "Welcome to Folio." is typed (about 800 ms) before the page may turn
+      const PAGE_MS = 760, HERO_HOLD = 1300;   // the Leaf opens (420 ms) and "Welcome to Folio." is typed (about 800 ms) before the page may turn
       let pageBusyUntil = 0, pageAnim = 0, wheelAt = 0, wheelAbs = 0;
       function aboutStops() {
         const head = $('.topbar').offsetHeight;
@@ -3651,10 +3657,10 @@
         if (!fresh) return true;                              // the rest of the same swipe
         const here = stops.find((x) => Math.abs(x.at - y) <= 2);
         // the first screen: the first gesture (swipe, wheel or key) opens the cover and the page waits until "Welcome to Folio." has been typed.
-        // During the intro the gesture is kept: the cover opens once it has settled, then the same wait
+        // During the intro the gesture is kept: the Leaf opens once it has settled, then the same wait
         if (here && here.kind === 'hero' && dir > 0 && foldTarget === 0 && foldOpen < 0.5) {
           if (foldReady) { setFold(true); pageBusyUntil = now + HERO_HOLD; }
-          else { foldOpenWhenReady = true; pageBusyUntil = foldReadyAt + HERO_HOLD; }
+          else { foldOpenWhenReady = true; pageBusyUntil = Infinity; }   // until the cover has settled (foldSettled)
           return true;
         }
         if (here && here.kind === 'kw') {
@@ -3955,7 +3961,7 @@
         book.style.visibility = 'hidden';   // its slot on the shelf stays empty while it is out
         await fly.animate([px(from), px(g.book)], { duration: 640, easing: EASE_IO, fill: 'forwards' }).finished;
         Object.assign(fly.style, px(g.book));
-        // 2. the first page lies under the cover, at the book's size; the cover turns over to the left, hinged on the spine,
+        // 2. the first page lies under the Leaf, at the book's size; the Leaf turns over to the left, hinged on the spine,
         //    and while it turns the pages grow out to the full spread
         right.style.zIndex = 3;
         right.style.clipPath = g.rightSmall;
@@ -3976,7 +3982,7 @@
         host.removeChild(left); host.removeChild(right);
         dsBusy = false;   // the book stays off the shelf while it is open
       }
-      // close: the same film backwards; the left page turns back over as the cover, and the book goes back up to its shelf
+      // close: the same film backwards; the left page turns back over as the Leaf, and the book goes back up to its shelf
       async function closeDsBook(book) {
         const page = dsPageOf(book);
         if (reduceMotion.matches || page.hidden) { dsShut(); return; }
