@@ -575,6 +575,8 @@
     }
     @keyframes fold-side { 0%, 51.9% { opacity: 0; } 52%, 100% { opacity: 1; } }
     .keywords-head { margin-bottom: var(--space-8); padding-bottom: 0; border-bottom: 0; }   /* more air above the line: 24 + 32 */
+    .keywords-head { flex-direction: column; align-items: flex-start; gap: var(--space-2); }   /* the line under the title belongs to it: close under it, far from the keyword line */
+    .keywords-sub { color: var(--ink-60); font-size: var(--t-body); }
     /* the typed lines come first; the keyword and its note rise in a little later in the scroll (kwReveal) */
     .ticker-window, .note-window { transition: opacity 600ms cubic-bezier(.2, .7, .3, 1), transform 600ms cubic-bezier(.2, .7, .3, 1); }
     .about-keywords:not(.kw-shown) .ticker-window, .about-keywords:not(.kw-shown) .note-window { opacity: 0; transform: translateY(12px); }   /* a one-screen scene like the hero: no rule under its title */
@@ -815,6 +817,7 @@
       .ticker { gap: 40px; }
       .ticker-lead { font-size: var(--t-display); }
       .ticker-window { --line: 80px; --peek: 45px; --word: var(--t-metric); --word-side: var(--t-display); }
+      .keywords-sub { font-size: var(--t-title); }
       .ticker .note-window { margin-left: 48px; font-size: clamp(16px, 0.0254 * 100vw - 10px, 20px); }   /* 16px at 1024, 20px from about 1180: one line beside the word */
       .about-card .steps { gap: var(--space-8); }
       .about-card .steps li { grid-template-columns: 48px 1fr; }
@@ -1180,7 +1183,7 @@
 
       <section class="about-keywords ticker-track" id="tickerTrack" aria-labelledby="keywordsTitle">
         <div class="section keywords-pin" id="tickerPin">
-          <div class="section-head keywords-head"><h2 class="section-title" id="keywordsTitle">Three keywords</h2></div>
+          <div class="section-head keywords-head"><h2 class="section-title" id="keywordsTitle">Three keywords</h2><p class="keywords-sub">All three come from a book.</p></div>
           <div class="ticker" id="ticker">
             <span class="ticker-lead">Folio is about</span>
             <span class="ticker-window" aria-hidden="true"><span class="ticker-list" id="tickerList"><span></span><span>Fold</span><span>Page</span><span>Record</span><span></span></span></span>
@@ -3782,9 +3785,9 @@
       });
       /* Typewriter lines: when a part of About scrolls into view, its lines are typed one after another
          with the square caret (one line finishes, then the next starts). */
-      const TYPE_LINES = '.section-title, .ticker-lead, .steps strong, .steps li div > span, .qr-row .hint';
+      const TYPE_LINES = '.section-title, .keywords-sub, .ticker-lead, .steps strong, .steps li div > span, .qr-row .hint';
       const TYPE_MS = 16;   // per letter
-      const PLAIN_LINES = '.steps li div > span, .qr-row .hint';   // these appear without the typewriter
+      const PLAIN_LINES = '.keywords-sub, .steps li div > span, .qr-row .hint';   // these appear without the typewriter
       function typeLine(node) {
         return new Promise((done) => {
           if (node._typeFull === undefined) node._typeFull = node.innerHTML;
