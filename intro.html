@@ -700,7 +700,10 @@
     .plan-shots figure { display: grid; flex: var(--r) 1 0; gap: var(--space-2); align-content: start; min-width: 0; margin: 0; }
     .plan-shots img { display: block; width: 100%; height: auto; }
     .plan-shots figcaption { color: var(--ink-60); font-size: var(--t-caption); }
-    @media (max-width: 639px) { .plan-shots { flex-direction: column; } }   /* phones: one picture under the other */
+    @media (max-width: 639px) {   /* phones: every picture keeps its own shape at one shared height, two to a row (the moodboard and the bedside fill the first) */
+      .plan-shots { --h: calc((100cqw - var(--space-4)) / 2.336); flex-wrap: wrap; container-type: inline-size; }
+      .plan-shots figure { flex: none; width: calc(var(--h) * var(--r)); }
+    }
     .py-figure img { display: block; width: 100%; height: auto; }
     .py-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
     @media (max-width: 639px) { .py-scroll img { width: 600px; max-width: none; } }   /* phones: the wide chart keeps readable labels and scrolls sideways */
@@ -3620,10 +3623,10 @@
 
       /* About pager: the first parts turn like pages. One scroll gesture (a wheel or trackpad swipe, one touch swipe,
          an arrow / space key) glides the page to the next part in 760 ms (ease in-out, quart) and nothing in between:
-           1 the idea (the first gesture opens the cover and turns to the next part)  2 Three keywords (one gesture per keyword)
+           1 the idea (the first gesture opens the cover: a swipe on a phone stays to show it, a wheel or key turns on)  2 Three keywords (one gesture per keyword)
            3 How to use + Open on your phone  4 Project notes.
          From Project notes on, the page scrolls freely; scrolling back up above it turns pages again. */
-      const PAGE_MS = 760;
+      const PAGE_MS = 760, HERO_HOLD = 900;
       let pageBusyUntil = 0, pageAnim = 0, wheelAt = 0, wheelAbs = 0;
       function aboutStops() {
         const head = $('.topbar').offsetHeight;
@@ -3650,7 +3653,7 @@
         pageAnim = requestAnimationFrame(step);
       }
       // true: the gesture was used here and the page must not scroll by itself
-      function aboutGesture(dir, fresh) {
+      function aboutGesture(dir, fresh, touch = false) {
         if (state.view !== 'about') return false;
         const now = performance.now();
         if (now < pageBusyUntil) return true;                 // a page is still turning
@@ -3658,7 +3661,10 @@
         if (y > last + 2 || (y >= last - 2 && dir > 0)) return false;   // Project notes and below: free scrolling
         if (!fresh) return true;                              // the rest of the same swipe
         const here = stops.find((x) => Math.abs(x.at - y) <= 2);
-        if (here && here.kind === 'hero' && dir > 0 && foldReady && foldOpen < 0.5) setFold(true);   // the cover opens as the page turns on: the first screen never holds the scroll
+        if (here && here.kind === 'hero' && dir > 0 && foldReady && foldOpen < 0.5) {
+          setFold(true);
+          if (touch) { pageBusyUntil = now + HERO_HOLD; return true; }   // phones: the first swipe opens the cover and the page waits for "Welcome to Folio."
+        }                                                                // wheel and keys: the cover opens as the page turns on, so the first screen never holds the scroll
         if (here && here.kind === 'kw') {
           if (now - kwStepAt < KW_HOLD) return true;
           const next = tickerIndex + dir;
@@ -3689,7 +3695,7 @@
         if (Math.abs(dy) < 12) { if (y < last - 2) e.preventDefault(); return; }   // wait until the swipe has a direction
         if (y >= last - 2 && dy > 0) return;
         touchUsed = true;
-        if (aboutGesture(dy > 0 ? 1 : -1, true)) e.preventDefault();
+        if (aboutGesture(dy > 0 ? 1 : -1, true, true)) e.preventDefault();
         else touchUsed = false;
       }, { passive: false });
       window.addEventListener('keydown', (e) => {
