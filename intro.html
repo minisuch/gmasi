@@ -3117,8 +3117,9 @@
         // grid only: the inner ring the bars stand on and a faint ring for the longest bar
         $('#readerClock').innerHTML = `<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r0}" fill="none" stroke="var(--ink-30)" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${c}" cy="${c}" r="${rMax}" fill="none" stroke="var(--ink-10)" stroke-width="1"/>${bars}${ticks}${nowMark}</svg>`;
         $('#readerClock').setAttribute('aria-label', max ? `Reading time by hour. Most at ${pad(byHour.indexOf(max))}:00.` : 'Reading time by hour: nothing yet.');
-        $('#clockNote').hidden = Boolean(max) || allSessions().length > 0;   // speaks only before the first reading; an empty period is already told under the bars
-        $('#clockNote').textContent = 'Your reading hours appear here after your first session.';
+        // with reading: one line saying what the clock is. Before the first reading: what will appear. An empty period: nothing, the bars above already say it
+        $('#clockNote').hidden = !max && allSessions().length > 0;
+        $('#clockNote').textContent = max ? 'Your reading by the hour' : 'Your reading hours appear here after your first session.';
       }
       /* Library card: first read (the first reading in the period), usual start, longest sitting, the light you keep in your hours */
       const sinceFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });   // Dec 14: the year is added only when it is not this year, so the field never cuts it off
