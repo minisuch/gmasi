@@ -9,6 +9,9 @@
 # photos for the About page go here and are published
 !photos/
 !photos/**
+# the iPad mockup for ipad.html
+!mockup/
+!mockup/**
 # the site icon
 !icons/
 !icons/**

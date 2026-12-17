@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Folio | Light on iPad</title>
+  <link rel="icon" href="icons/folio.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/folio-32.png" sizes="32x32" type="image/png">
+  <style>
+    html, body { margin: 0; height: 100%; background: #d3d3d3; overflow: hidden; }
+    /* The stage is the Figma frame "MacBook Pro 16" - 1" at 1728 x 1117, scaled to fit the window */
+    .stage {
+      position: absolute; left: 50%; top: 50%;
+      width: 1728px; height: 1117px;
+      transform: translate(-50%, -50%) scale(var(--fit, 1));
+      background: url("mockup/macbook.png") 0 0 / 100% 100% no-repeat;
+    }
+    /* iPad screen, same box as the Figma frame "iPad Pro M4 11"" */
+    .screen {
+      position: absolute; left: 560.706px; top: 119px;
+      width: 605.294px; height: 878.185px;
+      overflow: hidden; background: #ebebeb;
+    }
+    /* The app runs at the iPad Pro 11" size in points, then scales down into the screen */
+    .screen iframe {
+      width: 834px; height: 1210px; border: 0; display: block;
+      transform: scale(0.72577); transform-origin: 0 0;
+    }
+    /* Bezel sits on top so its rounded screen edge masks the app corners */
+    .bezel {
+      position: absolute; left: 522.24px; top: 79.083px;
+      width: 682.226px; height: 958.02px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="screen">
+      <iframe src="index.html#light" title="Folio Light" allow="serial"></iframe>
+    </div>
+    <img class="bezel" src="mockup/ipad-bezel.png" alt="">
+  </div>
+  <script>
+    const stage = document.getElementById('stage');
+    function fit() {
+      const s = Math.min(innerWidth / 1728, innerHeight / 1117);
+      stage.style.setProperty('--fit', s);
+    }
+    addEventListener('resize', fit);
+    fit();
+  </script>
+</body>
+</html>
